@@ -3180,10 +3180,10 @@
 		)
 		(uuid "62e813e7-ccf4-5f85-8030-0abef15931e8")
 	)
-	(text_box "AUX STAGE (2026-11-13) -- U14 POD SWITCH, U15 YELLOW BUFFER, J10/J11 POD TAILS\nSpec: docs/superpowers/specs/2026-11-13-aux-stage-design.md.  Pods measured 2026-11-12: 3.2 A each\nworst case (12 V, full beam), drawn as 100 Hz pulses at the PWM rate; yellow = 5 V PWM, ~100 Hz.\nU14 (BTS7008-2EPA) switches both pods from VBAT_B (feed B): OUT0 -> POD_L_P, OUT1 -> POD_R_P.  7.5 A nominal per channel and an\noverload trip of 77-99 A (IL(OVL0), Rev. 1.21 p.33), so the pods' input- capacitor inrush cannot trip it -- the bench inrush test\nconfirms this, it does not size it.  IN0/IN1 take OUT_AUX_L/R through R76/R77 (4.7 k) with R74/R75 (47 k) pull-downs: 3.0 V high\nagainst VDI(TH) 2.0 V max, low at reset.  DEN and DSEL are pulled down (R78, R79): no GPIO is left for pod diagnosis, so IS only\ncarries RSENSE R80 (1.2 k, Infineon typical, > 820 Ohm required).  C67 100 nF 100 V and C68 220 uF 63 V hold VBAT_B against the pulses;\nC69/C70 10 nF 100 V at the outputs.  Pod returns: GND_B.\nU15/U16 (Nexperia 74AHCT1G126GV, SOT-23-5, +5V, TTL inputs; one per pod -- the dual 2G126DC had no stock) buffer AUX_PWM (GPIO 13, R81\npull-down) to the left yellow and AUX_PWM_R (GPIO 12, R36 strap pull-down on mcu_can) to the right: one LEDC channel per pod.  Each\nbuffer's ACTIVE-HIGH enable is that pod's OUT_AUX_x, so yellow is driven only while its pod is powered -- never into an unpowered pod\n-- and idles low on R86/R87 (100 k).\nYELLOW PROTECTION: Y -> R82/R83 330 R -> clamp node (D26/D27 BZT52C5V6 to GND) -> R84/R85 220 R 1206 -> wire.  A yellow shorted to 12 V\nputs 29 mA into the Zener and 0.19 W into the 1206.  The 330 R holds the buffer's output clamp current inside IOK = 20 mA even with +5V\noff (6 V - 0.6 V) / 330 = 16 mA.  SERIES VALUES ARE PROVISIONAL until the pod's yellow input current is measured (spec 9.1 item 1): 550\nR total drops 0.55 V at 1 mA.\nBLUE (J10.4, J11.4) is unconnected until its role is measured (spec 9.1 item 1)."
+	(text_box "AUX STAGE (2026-11-13) -- U14 POD SWITCH, U15/U16 PWM BUFFERS, J10/J11 POD TAILS\nSpec: docs/superpowers/specs/2026-11-13-aux-stage-design.md.  Pods measured 2026-11-12: 3.2 A each\nworst case (12 V, full beam), drawn as pulses at the PWM rate.  Re-measured 2026-12-02: BLUE is the PWM input (2.4 k to black), 150 Hz;\nYELLOW is a second +12 V input, which Oxford's harness ties to red (2026-11-12's \"yellow = PWM\" was a labelling slip).\nU14 (BTS7008-2EPA) switches both pods from VBAT_B (feed B): OUT0 -> POD_L_P, OUT1 -> POD_R_P.  7.5 A nominal per channel and an\noverload trip of 77-99 A (IL(OVL0), Rev. 1.21 p.33), so the pods' input- capacitor inrush cannot trip it -- the bench inrush test\nconfirms this, it does not size it.  IN0/IN1 take OUT_AUX_L/R through R76/R77 (4.7 k) with R74/R75 (47 k) pull-downs: 3.0 V high\nagainst VDI(TH) 2.0 V max, low at reset.  DEN and DSEL are pulled down (R78, R79): no GPIO is left for pod diagnosis, so IS only\ncarries RSENSE R80 (1.2 k, Infineon typical, > 820 Ohm required).  C67 100 nF 100 V and C68 220 uF 63 V hold VBAT_B against the pulses;\nC69/C70 10 nF 100 V at the outputs.  Pod returns: GND_B.\nU15/U16 (Nexperia 74AHCT1G126GV, SOT-23-5, +5V, TTL inputs; one per pod -- the dual 2G126DC had no stock) buffer AUX_PWM (GPIO 13, R81\npull-down) to the left pod's PWM (POD_L_PWM) and AUX_PWM_R (GPIO 12, R36 strap pull-down on mcu_can) to the right: one LEDC channel per\npod.  Each buffer's ACTIVE-HIGH enable is that pod's OUT_AUX_x, so the PWM is driven only while its pod is powered -- never into an\nunpowered pod -- and idles low on R86/R87 (100 k).\nPWM PROTECTION: Y -> R82/R83 330 R -> clamp node (D26/D27 BZT52C5V6 to GND) -> R84/R85 220 R 1206 -> wire.  A PWM wire shorted to 12 V\n(e.g. pod yellow on pad 3) puts 29 mA into the Zener and 0.19 W into the 1206.  The 330 R holds the buffer's output clamp current\ninside IOK = 20 mA even with +5V off (6 V - 0.6 V) / 330 = 16 mA.  The pod's PWM input is 2.4 k to black (measured 2026-12-02): 550 R\nin series gives 5 V x 2.4 k / 2.95 k = 4.07 V high at 1.7 mA, against Oxford's ~4.2 V.\nHARNESS: pad 1 -> pod red AND pod yellow, spliced at the plug (1.0 mm2, crimp or solder + heatshrink, no tap connectors: yellow likely\ncarries the main-beam current).  Pad 2 -> black.  Pad 3 -> blue.  Pad 4 (J10.4, J11.4) not connected."
 		(exclude_from_sim no)
 		(at 460.0 83.78 0)
-		(size 103.19 28.64)
+		(size 103.19 31.6)
 		(margins 0.9525 0.9525 0.9525 0.9525)
 		(stroke
 			(width 0)
@@ -3202,7 +3202,7 @@
 	)
 	(text_box "HARNESS TAILS (D5) -- SOLDERED WIRE, NOT CONNECTORS\nJ3 front: FL_DRL, FL_IND, FR_DRL, FR_IND, GND.  J4 rear part 1: RL_DRL, RL_IND, RL_BRK, GND.\nJ5 rear part 2: RR_DRL, RR_IND, RR_BRK.  J8: CAN twisted pair.\nJ4 and J5 are one 7-core cable through one gland, split across two tails only because KiCad's Connector_Wire relief footprints stop at\n1x06; the 7-core run has one return (spec 3.1), on J4. The Superseal joints sit out on the harness.  The _Relief footprints' second,\nunplated hole per conductor is the strain relief: nothing else mechanically restrains these wires."
 		(exclude_from_sim no)
-		(at 460.0 113.92 0)
+		(at 460.0 116.88 0)
 		(size 103.19 10.88)
 		(margins 0.9525 0.9525 0.9525 0.9525)
 		(stroke
@@ -3218,9 +3218,9 @@
 			)
 			(justify left top)
 		)
-		(uuid "76de22d2-b795-5cf3-a7b0-4bc1b56fd134")
+		(uuid "76602bcd-e47c-5067-8c57-a4dec04f931c")
 	)
-	(text_box "U13 CH3, CH4 -- SPARE.  (CH3 was held for AUX_MODE, superseded 2026-11-13: the pods take PWM on yellow.)\nBoth spare inputs are pulled down (R60, R61) and both spare outputs are no-connect."
+	(text_box "U13 CH3, CH4 -- SPARE.  (CH3 was held for AUX_MODE, superseded 2026-11-13: the pods take PWM on blue.)\nBoth spare inputs are pulled down (R60, R61) and both spare outputs are no-connect."
 		(exclude_from_sim no)
 		(at 460.0 28.34 0)
 		(size 103.19 4.96)
@@ -5896,16 +5896,6 @@
 		)
 		(uuid "12099403-de27-5d7d-9b39-eddbeca2f6d8")
 	)
-	(label "YEL_R"
-		(at 33.02 317.5 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "17c9ef50-eebd-54f0-967c-0adf2b6a6cf6")
-	)
 	(label "IN_FL_IND"
 		(at 50.8 45.72 0)
 		(effects
@@ -6386,16 +6376,6 @@
 		)
 		(uuid "8dec606d-a59d-5be4-bf70-a7bb2bab44cc")
 	)
-	(label "YEL_R"
-		(at 317.5 368.3 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "8f4a88d8-272e-5a02-94f0-f8afd38e92bb")
-	)
 	(label "RR_BRK"
 		(at 172.72 261.62 0)
 		(effects
@@ -6435,16 +6415,6 @@
 			(justify left bottom)
 		)
 		(uuid "93f86eb8-739a-555f-b48e-a9463ed16423")
-	)
-	(label "YEL_L"
-		(at 317.5 335.28 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "948d7217-92a2-506b-bdf7-05b07a9f1444")
 	)
 	(label "IN_RR_BRK"
 		(at 50.8 167.64 0)
@@ -6486,6 +6456,16 @@
 		)
 		(uuid "9abf337c-8c1a-586d-8851-252c4e6bee5d")
 	)
+	(label "POD_L_PWM"
+		(at 388.62 340.36 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "9bedc953-91da-5d8d-8820-f78f94e1cfff")
+	)
 	(label "ILIM_C"
 		(at 132.08 276.86 180)
 		(effects
@@ -6495,6 +6475,16 @@
 			(justify right bottom)
 		)
 		(uuid "9d526977-1272-5c62-a759-013821533796")
+	)
+	(label "POD_R_PWM"
+		(at 317.5 368.3 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "9df4ffb7-d070-5ddd-bcce-be8715f748c7")
 	)
 	(label "RL_DRL"
 		(at 172.72 63.5 0)
@@ -6525,16 +6515,6 @@
 			(justify left bottom)
 		)
 		(uuid "a0a2969d-6569-59cc-9429-ff43a17ab041")
-	)
-	(label "YEL_R"
-		(at 388.62 365.76 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "a51aa057-5c0e-5a93-997d-ca55b1b7354b")
 	)
 	(label "IN_FL_IND"
 		(at 132.08 53.34 180)
@@ -6666,6 +6646,16 @@
 		)
 		(uuid "bfe6e22f-32c1-57f0-ad82-3f871b44f57f")
 	)
+	(label "POD_R_PWM"
+		(at 33.02 317.5 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "c26e49a2-6f98-545d-a348-4c6a0c5898a8")
+	)
 	(label "IN_RR_DRL"
 		(at 50.8 121.92 0)
 		(effects
@@ -6726,26 +6716,6 @@
 		)
 		(uuid "caf3cfe3-f678-5672-bdcf-ccb11a89e2bf")
 	)
-	(label "YEL_L"
-		(at 33.02 309.88 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "cbb1cda4-1c7f-56cf-ad47-3178aaeb733c")
-	)
-	(label "YEL_L"
-		(at 388.62 340.36 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "ce69834d-b993-5038-825f-63dd410a7953")
-	)
 	(label "ILIM_A"
 		(at 132.08 73.66 180)
 		(effects
@@ -6795,6 +6765,26 @@
 			(justify left bottom)
 		)
 		(uuid "d669b966-6d63-5589-9818-3f301f565902")
+	)
+	(label "POD_L_PWM"
+		(at 317.5 335.28 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d83de03c-dbdd-565d-83ed-808455be70df")
+	)
+	(label "POD_R_PWM"
+		(at 388.62 365.76 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "dafbe4b1-8aa9-5456-a0c8-276053eaa13c")
 	)
 	(label "RR_DRL"
 		(at 299.72 137.16 0)
@@ -6885,6 +6875,16 @@
 			(justify right bottom)
 		)
 		(uuid "e7d0f27f-53cc-5c88-8981-6057ab4d2417")
+	)
+	(label "POD_L_PWM"
+		(at 33.02 309.88 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "e8fbb823-18e4-5f64-b8e2-738c44544631")
 	)
 	(label "FR_IND"
 		(at 172.72 157.48 0)
@@ -9436,7 +9436,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "YEL_R"
+		(property "Value" "POD_R_PWM"
 			(at 22.86 311.15 0)
 			(hide yes)
 			(show_name no)
@@ -12647,7 +12647,7 @@
 				)
 			)
 		)
-		(property "Description" "Soldered wire tail, pod R: red +12 V, black return, yellow PWM, blue (n.c.)"
+		(property "Description" "Soldered wire tail, pod R: red + yellow +12 V (spliced), black return, blue PWM, pad 4 n.c."
 			(at 368.3 363.22 0)
 			(hide yes)
 			(show_name no)
@@ -12815,7 +12815,7 @@
 				)
 			)
 		)
-		(property "Description" "Soldered wire tail, pod L: red +12 V, black return, yellow PWM, blue (n.c.)"
+		(property "Description" "Soldered wire tail, pod L: red + yellow +12 V (spliced), black return, blue PWM, pad 4 n.c."
 			(at 368.3 337.82 0)
 			(hide yes)
 			(show_name no)
@@ -12869,7 +12869,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "YEL_L"
+		(property "Value" "POD_L_PWM"
 			(at 22.86 303.53 0)
 			(hide yes)
 			(show_name no)

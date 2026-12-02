@@ -1,4 +1,4 @@
-# Aux stage: pod switch, yellow PWM buffer, pod tails
+# Aux stage: pod switch, pod PWM buffer, pod tails
 
 **Date:** 2026-11-13. **Status:** drawn on `plan4-emarked-modules`. ERC is clean and every
 `check_netlist.py` group passes.
@@ -15,8 +15,24 @@ The bench measurements from 2026-11-12 are in redesign §2.2.1. The pod plug has
 |---|---|
 | Red | Supply. It also lights the DRL LEDs. |
 | Black | Return |
-| Yellow | A 5 V PWM signal at about 150 Hz (measured 2026-11-15). It sets main-LED brightness. |
-| Blue | Role unknown |
+| Yellow | **Corrected 2026-12-02:** a second +12 V input, separate from red inside the pod. Oxford's harness ties it to red; ours splices it to red at the plug (pad 1). It likely carries the main-beam current. |
+| Blue | **Corrected 2026-12-02:** the PWM brightness input, 2.4 kΩ to black. About 150 Hz (measured 2026-11-15, then recorded as "yellow" by a labelling slip). Oxford drives it at ~4.2 V (DC average at full). |
+
+**Bench, 2026-12-02 (owner):** multimeter DC volts, black lead on black, under Oxford's harness
+and dial with the pod connected:
+
+| Wire | DRL only | Full | Min |
+|---|---|---|---|
+| Red | 12.2 V | 11.6 V | 12.1 V |
+| Yellow | 12.2 V | 11.7 V | 12.1 V |
+| Blue | 0.6 V | 4.2 V | 0.9 V |
+
+- Pod unpowered: blue to black 2.4 kΩ, both polarities, unchanged after a 5-minute run (a fixed
+  pull-down). Blue is open to red and to yellow.
+- Red-to-yellow continuity: beeps through Oxford's harness; **open** at the pod's own plug.
+- Lead colours match across Oxford's plug, so the harness follows the pod's colours.
+- Both pods at full, direct on the supply: 6.3 A at 12.3 V (3.2 A per pod, unchanged).
+- Blue's readings are averages of the PWM; a scope gives its true high level.
 
 - At worst case, each pod draws **3.2 A**: 12 V at full beam. The supply current comes in
   pulses at the PWM rate.
@@ -31,9 +47,9 @@ The bench measurements from 2026-11-12 are in redesign §2.2.1. The pod plug has
 | A2 | Inputs: `OUT_AUX_x` → 4.7 k series (R76/R77) → `IN_AUX_x`, with a 47 k pull-down (R74/R75). | This is the same pattern as the signal quads. A driven input sits at 3.0 V, and the input is low at reset. |
 | A3 | DEN and DSEL are pulled down (R78/R79). IS has only RSENSE R80 (1.2 k). | No GPIO is free for pod diagnosis. **Changed from what was proposed:** the proposal had a DNP link from IS to `SNS_C`. It was dropped because DEN has no control line, and borrowing `DIAG_EN_Q` would put IS and U13's CS on `SNS_C` at the same time. Pod lamp-out needs a pin first. |
 | A4 | **U15 Nexperia 74AHCT2G126DC** (VSSOP-8, SOT765-1), powered from `+5V`. `AUX_PWM` (GPIO 13) drives both A inputs and has a 47 k pull-down (R81). Each **active-high enable** is that pod's `OUT_AUX_x`. | The PWM goes through one shared LEDC channel, as the firmware already does. The pod's own power-on signal gates its yellow line, so yellow is never driven into an unpowered pod. This closes the earlier back-feed concern with no extra GPIO. The TTL inputs (VIH 2.0 V) accept 3.3 V. Pinout verified against Nexperia Rev. 9. Only the AHCT part works here: the TSSOP-8 "DP" is AHC, with CMOS input levels. |
-| A5 | Yellow chain: Y → 330 Ω (R82/R83) → clamp node → 220 Ω 1206 (R84/R85) → wire. The clamp node has a BZT52C5V6 to GND (D26/D27) and a 100 k pull-down (R86/R87). | If yellow shorts to 12 V, the Zener takes 29 mA and the 1206 takes 0.19 W. The 330 Ω keeps the buffer's output clamp current within its 20 mA `IOK` limit, even with `+5V` off: (6 − 0.6) V / 330 Ω = 16 mA. (It was 100 Ω, changed on 2026-11-13 after the datasheet was read.) Yellow idles low. **The series values are provisional** until the yellow input current is measured. |
+| A5 | Pod PWM chain: Y → 330 Ω (R82/R83) → clamp node → 220 Ω 1206 (R84/R85) → wire. The clamp node has a BZT52C5V6 to GND (D26/D27) and a 100 k pull-down (R86/R87). | If yellow shorts to 12 V, the Zener takes 29 mA and the 1206 takes 0.19 W. The 330 Ω keeps the buffer's output clamp current within its 20 mA `IOK` limit, even with `+5V` off: (6 − 0.6) V / 330 Ω = 16 mA. (It was 100 Ω, changed on 2026-11-13 after the datasheet was read.) The PWM idles low. **Checked 2026-12-02:** into the pod's 2.4 kΩ input, 550 Ω in series gives 5 V × 2.4 k / 2.95 k ≈ 4.07 V high at 1.7 mA, against Oxford's ~4.2 V. Values kept. The clamp also covers the old mis-wire (pod yellow, 12 V, on pad 3). |
 | A6 | Supply parts on `VBAT_B`: C67 is 100 nF 100 V; C68 is 220 µF 63 V aluminium (10×10.5). Each output has a 10 nF 100 V capacitor (C69/C70). All of them return to `GND_B`. | These carry the 150 Hz pulse current. They are 63 V or more because the SMBJ24A clamps at 50.6 V. |
-| A7 | Pod tails **J10/J11**: soldered 4-core tails (`SolderWire-1sqmm_1x04_P5.4mm`, relief). Pin 1 is red (`POD_x_P`), 2 is black (`GND_B`), 3 is yellow (`YEL_x`), 4 is blue (**not connected**). | This follows the D5 tail convention. 1.0 mm² copes with 3.2 A. Blue waits until its role is measured. |
+| A7 | Pod tails **J10/J11**: soldered 4-core tails (`SolderWire-1sqmm_1x04_P5.4mm`, relief). Pin 1 is red **and yellow, spliced at the plug** (`POD_x_P`), 2 is black (`GND_B`), 3 is **blue** (`POD_x_PWM`, renamed from `YEL_x` 2026-12-02), 4 is **not connected**. | This follows the D5 tail convention. 1.0 mm² copes with 3.2 A. Make the splice a crimp or solder + heatshrink, no tap connectors. |
 | A8 | `GND_B` leaves the power_input sheet as the pods' return. U14's own GND pin goes to `GND`. | Pod current stays on feed B's return, while the logic levels are referenced to the MCU's ground. |
 | A9 | GPIO 13 (module pad 16) changes from `LED_STAT` to `AUX_PWM`. D5 and R27 are deleted. | The user approved this on 2026-11-12. There is no status LED any more. |
 | A10 | **R100 changes from 5.6 mΩ to 33 mΩ**, which sets feed A's limit at 1.36–1.67 A. | No pod is on feed A any more. The limit sits above feed A's ≈0.87 A worst case and below its ≈2 A fuse. Re-check it against the start-up current measured at bring-up (§9.1 item 2a). |
@@ -43,8 +59,8 @@ The bench measurements from 2026-11-12 are in redesign §2.2.1. The pod plug has
 ## 3. Still open
 
 These come from the bench measurements (redesign §9.1):
-- **Yellow input threshold and current:** they confirm or resize the R82–R85 series values.
-- **Blue's role:** it decides what J10.4 and J11.4 connect to.
+- ~~Yellow input threshold and current~~ / ~~Blue's role~~: **closed 2026-12-02.** Blue is the PWM
+  input (2.4 kΩ); yellow is +12 V spliced to red. R82–R85 kept; J10.4/J11.4 stay not connected.
 - **Pod inrush** (`docs/bench/2026-11-13-pod-inrush-procedure.md`): this confirms A1. It also
   sizes how much C68 has to carry.
 
@@ -54,8 +70,8 @@ These come from the bench measurements (redesign §9.1):
   `gen_root.py` were run. A second run of each produces byte-identical output.
 - **ERC** (`kicad-cli` 10.0.2): 0 violations.
 - **`check_netlist.py`:** all seven groups pass. The `outputs` group now checks the whole aux
-  stage: enables, series and pull-down resistors, the U14 pins, the yellow clamp chain, and that
-  `AUX_PWM` has a pull-down. The `harness` group checks J10/J11 and that blue is open.
+  stage: enables, series and pull-down resistors, the U14 pins, the PWM clamp chain, and that
+  `AUX_PWM` has a pull-down. The `harness` group checks J10/J11 and that pad 4 is open.
 - **Mutation check:** swapping U15's two enables fails the `outputs` group with 4 findings.
-- **Netlist read by hand:** `AUX_PWM`, `OUT_AUX_x`, `IN_AUX_x`, `POD_x_P`, `YEL_x`, the clamp
+- **Netlist read by hand:** `AUX_PWM`, `OUT_AUX_x`, `IN_AUX_x`, `POD_x_P`, `POD_x_PWM` (was `YEL_x`), the clamp
   nodes, `VBAT_B` and `GND_B` all hold exactly the intended pins.

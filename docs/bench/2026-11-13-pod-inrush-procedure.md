@@ -30,7 +30,8 @@ Test **one pod at a time**. The board switches each pod separately.
        scope GND (both)      CH1 tip  (current: V ÷ 0.1 = A)
 
  CH2 tip on pod RED (pod voltage), ground also at Supply −
- Yellow wire → Oxford dial as normal.  Blue left open.
+ Pod plugged into Oxford's harness and dial as normal: the harness ties
+ yellow to red and drives blue (the PWM input).
 ```
 
 - Connect **both probe grounds to Supply −**, on the supply side of the shunt.
@@ -79,7 +80,7 @@ lower than the first.
 | # | Dial before switching | What it tells us |
 |---|---|---|
 | A | **Main off** (DRL only) | The spike when the board turns the switch on with the pod dark |
-| B | **Stage 5** | The worst case. The firmware sets the yellow duty *before* switching on the pod, so the pod can power up with main beam already requested. |
+| B | **Stage 5** | The worst case. The firmware sets the PWM (blue) duty *before* switching on the pod, so the pod can power up with main beam already requested. |
 | C | **Stage 1** | Low-beam night mode (about 15 % duty) |
 | D | Pod already powered, dial **off → stage 5** | The spike when main beam starts on a pod that is already powered (switch on, no new switch-on spike) |
 

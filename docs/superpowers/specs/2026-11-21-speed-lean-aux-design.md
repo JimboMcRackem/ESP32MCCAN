@@ -29,7 +29,7 @@ road users. Owner decisions so far:
 Goals
 - Read speed and lean as numbers from configurable CAN signals, with a live readout
   in the web app so the owner can confirm sign and scale on the bike.
-- Independent left/right yellow duty.
+- Independent left/right pod PWM duty (the pods' blue wire; corrected 2026-12-02).
 - The two behaviours above, each with an on/off switch and a few settings.
 
 Non-goals
@@ -49,7 +49,7 @@ Anti-goals (failure even if it "works")
 ## 3. Constraints
 
 - One pod brightness per side; pod power is the existing on/off switch per side
-  (`OUT_AUX_L/R`), brightness is the yellow PWM duty.
+  (`OUT_AUX_L/R`), brightness is the pod PWM duty (blue wire).
 - GPIO 12 rules (from the main-board session): attach its LEDC channel only
   **after** `g_bus.begin()` (TWAI briefly claims it as TX; `CanBus::begin` hands it
   back as input + pull-down); never drive it before reset; R36 stays as the strap

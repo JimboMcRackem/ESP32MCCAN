@@ -4,7 +4,7 @@
 
 Plan4 phase A, Task 7: ten signal outputs on three TI TPS4HC120A-Q1 quad smart high-side
 switches (TPS4H160B-Q1 until 2026-11-13) (U11-U13, channel allocation D1), their input, sense and control networks, the aux
-stage (2026-11-13: U14 pod switch on feed B, U15/U16 yellow PWM buffers, pod tails J10/J11), and
+stage (2026-11-13: U14 pod switch on feed B, U15/U16 pod PWM buffers, pod tails J10/J11), and
 the harness tails J3/J4/J5 (D5) plus the CAN tail J8.
 Pads and application values come from quadpins.py; nothing is re-typed here.
 """
@@ -429,14 +429,14 @@ for pads, net, cref in ((("14", "13", "12"), "POD_L_P", "C69"), (("10", "9", "8"
     lab(net, xend, top[1])
     _, cb = vpart(cref, "Device:C", "10nF 100V", xcap, top[1]); glab_b(cb)
 
-# --- U15 (left) / U16 (right), 74AHCT1G126GV: AUX_PWM (GPIO 13) -> left yellow, AUX_PWM_R
-# (GPIO 12, pulled down by R36 on mcu_can) -> right yellow, each enabled only while that pod
+# --- U15 (left) / U16 (right), 74AHCT1G126GV: AUX_PWM (GPIO 13) -> left pod PWM, AUX_PWM_R
+# (GPIO 12, pulled down by R36 on mcu_can) -> right pod PWM, each enabled only while that pod
 # is powered.  One single gate per pod (the dual 74AHCT2G126DC had no stock).
 X2 = 266.7
 _first = True
 for (bref, cref, ypos, oe_net, ser1, pd, dz, ser2, net) in (
-        ("U15", "C71", 335.28, "OUT_AUX_L", "R82", "R86", "D26", "R84", "YEL_L"),
-        ("U16", "C72", 368.3, "OUT_AUX_R", "R83", "R87", "D27", "R85", "YEL_R")):
+        ("U15", "C71", 335.28, "OUT_AUX_L", "R82", "R86", "D26", "R84", "POD_L_PWM"),
+        ("U16", "C72", 368.3, "OUT_AUX_R", "R83", "R87", "D27", "R85", "POD_R_PWM")):
     Qb = place(bref, "mccan_parts:74AHCT1G126", "74AHCT1G126GV", X2, ypos, 0, BUF,
                [("Reference", bref, X2 + 2.54, ypos + 10.16, 0),
                 ("Value", "74AHCT1G126GV", X2 + 2.54, ypos + 12.7, 0)],
@@ -460,7 +460,7 @@ for (bref, cref, ypos, oe_net, ser1, pd, dz, ser2, net) in (
     else:
         # right pod: its own GPIO 12 channel; pull-down is the strap resistor R36 on mcu_can
         w(pa, (xin, pa[1])); xlab("AUX_PWM_R", xin, pa[1], 180)
-    # Y -> 330 R -> clamp node (5.6 V Zener, 100 k) -> 220 R 1206 -> YEL_x
+    # Y -> 330 R -> clamp node (5.6 V Zener, 100 k) -> 220 R 1206 -> POD_x_PWM
     p = Qb["4"]; yrow = p[1]
     x0 = round(p[0] + 2.54, 4)
     w(p, (x0, yrow))
@@ -479,7 +479,8 @@ for (bref, cref, ypos, oe_net, ser1, pd, dz, ser2, net) in (
     xe = round(r2b[0] + 5.08, 4)
     w(r2b, (xe, yrow)); lab(net, xe, yrow)
 
-# --- pod tails J10 / J11: red, black, yellow, blue (blue unconnected until measured)
+# --- pod tails J10 / J11: 1 red + yellow (spliced at the plug), 2 black, 3 blue (PWM), 4 n.c.
+# Measured 2026-12-02: BLUE is the pod's PWM input; yellow is a second +12 V input.
 TX2, ty2 = 368.3, 337.82
 for jref, side in (("J10", "L"), ("J11", "R")):
     n = 4
@@ -487,8 +488,8 @@ for jref, side in (("J10", "L"), ("J11", "R")):
     Jn = place(jref, "Connector:Conn_01x04_Pin", "POD %s tail (4-core)" % side, TX2, ty2, 0, CONN[n],
                [("Reference", jref, TX2 - 5.08, round(ty2 + top - 6.35, 4), 0),
                 ("Value", "POD %s tail (4-core)" % side, TX2 - 5.08, round(ty2 + top - 3.81, 4), 0)],
-               desc="Soldered wire tail, pod %s: red +12 V, black return, yellow PWM, blue (n.c.)" % side)
-    for i, net in enumerate(("POD_%s_P" % side, "GND_B", "YEL_%s" % side, None), 1):
+               desc="Soldered wire tail, pod %s: red + yellow +12 V (spliced), black return, blue PWM, pad 4 n.c." % side)
+    for i, net in enumerate(("POD_%s_P" % side, "GND_B", "POD_%s_PWM" % side, None), 1):
         p = Jn[str(i)]
         if net is None:
             nc(p)
@@ -506,7 +507,7 @@ for jref, side in (("J10", "L"), ("J11", "R")):
 # TP29 on mcu_can, TP30 (GND_IN) on power_input.  Every net here already has its hierarchical
 # label on this sheet, so a local label of the same name joins it.
 TPPIN = pins_of(_tp)
-TP_NETS = ["VBAT", "VBAT_B", "GND_B", "+3V3_ALW", "+5V", "GND", "AUX_PWM", "YEL_L", "YEL_R",
+TP_NETS = ["VBAT", "VBAT_B", "GND_B", "+3V3_ALW", "+5V", "GND", "AUX_PWM", "POD_L_PWM", "POD_R_PWM",
            "POD_L_P", "POD_R_P", "SNS_A", "SNS_B", "SNS_C", "CANH", "CANL",
            "FL_DRL", "FL_IND", "FR_DRL", "FR_IND", "RL_DRL", "RL_IND", "RL_BRK",
            "RR_DRL", "RR_IND", "RR_BRK"]
@@ -545,7 +546,7 @@ Both OUT pads of each channel are tied to the channel's net.  No output capacito
 application shows none for resistive loads.  VS is VBAT (feed A, behind the LTC4380) with one 100 nF
 100 V 0805 per chip (C41-C43) -- the SMBJ24A clamps at 50.6 V, so nothing on VBAT is under 63 V.""")
 
-note("""|U13 CH3, CH4 -- SPARE.  (CH3 was held for AUX_MODE, superseded 2026-11-13: the pods take PWM on yellow.)
+note("""|U13 CH3, CH4 -- SPARE.  (CH3 was held for AUX_MODE, superseded 2026-11-13: the pods take PWM on blue.)
 Both spare inputs are pulled down (R60, R61) and both spare outputs are no-connect.""")
 
 note("""|INPUTS -- WHY EVERY IN NET IS LOW AT RESET
@@ -579,9 +580,10 @@ node it would have no series resistor to limit its current.""",
 tau = (4.7 k + 5.11 k) x 10 nF = 98 us, so firmware waits >= 600 us after any DIAG_SEL or DIAG_EN change before reading.  A reading above
 ~2.8 V means fault, not current.""")
 
-note("""|AUX STAGE (2026-11-13) -- U14 POD SWITCH, U15 YELLOW BUFFER, J10/J11 POD TAILS
+note("""|AUX STAGE (2026-11-13) -- U14 POD SWITCH, U15/U16 PWM BUFFERS, J10/J11 POD TAILS
 Spec: docs/superpowers/specs/2026-11-13-aux-stage-design.md.  Pods measured 2026-11-12: 3.2 A each
-worst case (12 V, full beam), drawn as 100 Hz pulses at the PWM rate; yellow = 5 V PWM, ~100 Hz.""",
+worst case (12 V, full beam), drawn as pulses at the PWM rate.  Re-measured 2026-12-02: BLUE is the PWM input (2.4 k to black), 150 Hz;
+YELLOW is a second +12 V input, which Oxford's harness ties to red (2026-11-12's "yellow = PWM" was a labelling slip).""",
 """U14 (BTS7008-2EPA) switches both pods from VBAT_B (feed B): OUT0 -> POD_L_P, OUT1 -> POD_R_P.  7.5 A
 nominal per channel and an overload trip of 77-99 A (IL(OVL0), Rev. 1.21 p.33), so the pods' input-
 capacitor inrush cannot trip it -- the bench inrush test confirms this, it does not size it.  IN0/IN1
@@ -590,14 +592,15 @@ take OUT_AUX_L/R through R76/R77 (4.7 k) with R74/R75 (47 k) pull-downs: 3.0 V h
 so IS only carries RSENSE R80 (1.2 k, Infineon typical, > 820 Ohm required).  C67 100 nF 100 V and C68
 220 uF 63 V hold VBAT_B against the pulses; C69/C70 10 nF 100 V at the outputs.  Pod returns: GND_B.""",
 """U15/U16 (Nexperia 74AHCT1G126GV, SOT-23-5, +5V, TTL inputs; one per pod -- the dual 2G126DC had no stock) buffer AUX_PWM (GPIO 13, R81 pull-down) to the
-left yellow and AUX_PWM_R (GPIO 12, R36 strap pull-down on mcu_can) to the right: one LEDC channel per pod.  Each buffer's ACTIVE-HIGH enable is that pod's OUT_AUX_x, so yellow is driven only
+left pod's PWM (POD_L_PWM) and AUX_PWM_R (GPIO 12, R36 strap pull-down on mcu_can) to the right: one LEDC channel per pod.  Each buffer's ACTIVE-HIGH enable is that pod's OUT_AUX_x, so the PWM is driven only
 while its pod is powered -- never into an unpowered pod -- and idles low on R86/R87 (100 k).""",
-"""YELLOW PROTECTION: Y -> R82/R83 330 R -> clamp node (D26/D27 BZT52C5V6 to GND) -> R84/R85 220 R
-1206 -> wire.  A yellow shorted to 12 V puts 29 mA into the Zener and 0.19 W into the 1206.  The 330 R
+"""PWM PROTECTION: Y -> R82/R83 330 R -> clamp node (D26/D27 BZT52C5V6 to GND) -> R84/R85 220 R
+1206 -> wire.  A PWM wire shorted to 12 V (e.g. pod yellow on pad 3) puts 29 mA into the Zener and 0.19 W into the 1206.  The 330 R
 holds the buffer's output clamp current inside IOK = 20 mA even with +5V off (6 V - 0.6 V) / 330 =
-16 mA.  SERIES VALUES ARE PROVISIONAL until the pod's yellow input current is measured (spec 9.1
-item 1): 550 R total drops 0.55 V at 1 mA.""",
-"""BLUE (J10.4, J11.4) is unconnected until its role is measured (spec 9.1 item 1).""")
+16 mA.  The pod's PWM input is 2.4 k to black (measured 2026-12-02): 550 R in series gives
+5 V x 2.4 k / 2.95 k = 4.07 V high at 1.7 mA, against Oxford's ~4.2 V.""",
+"""HARNESS: pad 1 -> pod red AND pod yellow, spliced at the plug (1.0 mm2, crimp or solder + heatshrink, no tap
+connectors: yellow likely carries the main-beam current).  Pad 2 -> black.  Pad 3 -> blue.  Pad 4 (J10.4, J11.4) not connected.""")
 
 note("""|HARNESS TAILS (D5) -- SOLDERED WIRE, NOT CONNECTORS
 J3 front: FL_DRL, FL_IND, FR_DRL, FR_IND, GND.  J4 rear part 1: RL_DRL, RL_IND, RL_BRK, GND.

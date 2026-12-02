@@ -153,7 +153,9 @@ word so tests still assert the whole output state. There is one level per pod, b
 
 The kit was measured on the bench (earlier spec §2.2.1):
 
-- **Yellow** takes a **5 V PWM at about 150 Hz** that sets the main LEDs' brightness. Oxford's dial
+> **Corrected 2026-12-02 (bench, owner):** **blue** is the pod's PWM brightness input (2.4 kΩ to black, Oxford drives it at ~4.2 V DC-average at full); **yellow** is a second +12 V input, separate from red inside the pod, which Oxford's harness ties to red. 2026-11-12's "yellow = PWM" was a labelling slip; the 150 Hz and 15/35/55/80/100 % duty data describe the blue line.
+
+- **Yellow** *(read: blue, see the correction above)* takes a **5 V PWM at about 150 Hz** that sets the main LEDs' brightness. Oxford's dial
   gives about 15 / 35 / 55 / 80 / 100% for stages 1–5, and 0 V with main beam off.
 - **Red and black** are the supply. Power alone lights the **DRL LEDs** beside the aux light, which do not dim.
 - **Blue** sits at about 0 V in every state and is open circuit to black. Its role is still open
@@ -161,7 +163,7 @@ The kit was measured on the bench (earlier spec §2.2.1):
 
 So the board can make every level itself:
 
-| `AuxLevel` | Pod supply | Yellow duty |
+| `AuxLevel` | Pod supply | PWM (blue) duty |
 |---|---|---|
 | Off | Off | 0% (held low) |
 | Low | On | `auxLowDuty` |
@@ -171,16 +173,16 @@ So the board can make every level itself:
   web app's control sets the percentage directly. Oxford's stages are a reference, not a limit.
 - **`auxFullDuty`**, default 100%, caps Full. It exists as a power fallback (earlier spec
   §4.1.1) and is not expected to be lowered with the pods on a 15 A circuit.
-- **Each pod has its own yellow wire**, so §3.1's darkening is available as designed.
+- **Each pod has its own PWM wire** (blue), so §3.1's darkening is available as designed.
 - **Oxford's dial and harness are not used.** The earlier spec's "bypass Oxford's harness" stands.
 - **Both pods share the Experia's 15 A aux 3 circuit as board feed B**, each with its own switch
   (earlier spec §4.1.1; rating to be confirmed on the bike). The Experia has no 12 V battery, so
   Oxford's battery-direct feed is not possible.
 - **Board hardware:** **one shared ESP32 LEDC channel** at about 150 Hz (measured 2026-11-15; first read as 100 Hz), through a 5 V buffer
-  powered from the gated `+5V` rail, with one buffered output per pod's yellow wire. One channel
+  powered from the gated `+5V` rail, with one buffered output per pod's PWM (blue) wire. One channel
   is enough because every pod that is not Off carries the same level: §3.1's darkening makes a
-  pod Off, which is its switch, never a different duty. The buffer must hold yellow low at reset
-  and with its input open (earlier spec §3.2), and must survive yellow being shorted to 12 V in
+  pod Off, which is its switch, never a different duty. The buffer must hold the PWM low at reset
+  and with its input open (earlier spec §3.2), and must survive the PWM wire being shorted to 12 V in
   the harness. The U13 CH3/CH4 reservation below is no longer needed for this.
 - **There is no free GPIO on the phase-A pin map** (every bonded GPIO is assigned). The PWM needs
   one. **Proposed: GPIO 13**, freed by removing status LED D5 and moving the factory-reset
@@ -260,7 +262,7 @@ On the bike:
 1. ~~**Kit:** wires at the pod plug and between dial and pods; what the dial does at each stage;
    whether stages are reachable from the board. Decides §6.~~ **ANSWERED 2026-11-12: Branch A
    (§6.1).** Still open: blue's role (open circuit to black; see earlier spec §9.1 item 1); the
-   exact PWM frequency and duty; yellow's input threshold
+   exact PWM frequency and duty; the PWM input's threshold **(all closed 2026-12-02: blue is the 2.4 kΩ PWM input, yellow is +12 V)**
    (whether 3.3 V logic is enough) and its current at 5 V.
 2. **Is day/night on CAN?** Decides which §4 path is used. The fallback covers either answer.
 3. **Bench check of both Oxford units before making the harness.** Confirm wire functions. A
