@@ -23,7 +23,7 @@ Use **automotive-grade TXL or GXL** (thin-wall, cross-linked, 125 deg C) -- not 
 | Front shared return (J3 pin 5) | **160 mA** worst case | **22 AWG** | Two modules at 0.08 A each |
 | Rear shared return (J4 pin 4) | **200 mA** worst case | **22 AWG** | Two modules at 0.10 A each. One return for the whole 7-core run |
 | Signal wires, 4 front + 6 rear | 80 mA (20 mA on `RL_DRL`, `RR_DRL`) | **22 AWG** | One per function |
-| Pod runs, J10 (L) and J11 (R) | **3.2 A** per pod (measured 2026-11-12) | **1.0 mm² 4-core** (the J10/J11 pad size) | + , return (`GND_B`), yellow PWM, blue (not connected). Pod returns do **not** share with signal returns |
+| Pod runs, J10 (L) and J11 (R) | **3.2 A** per pod (measured 2026-11-12) | **1.0 mm² 4-core** (the J10/J11 pad size) | Pad 1 `POD_x_P`: pod **red and yellow spliced at the plug** (1.0 mm², crimp or solder + heatshrink, no tap connectors: yellow likely carries the main-beam current). Pad 2 `GND_B`: black. Pad 3 `POD_x_PWM`: **blue**, the PWM input. Pad 4: not connected (measured 2026-12-02). Pod returns do **not** share with signal returns |
 | CAN H / CAN L | signal | **22 AWG twisted pair** | Twist is required, not optional -- see §5 |
 
 **Fuse each feed at its own wire, not above it.** Feed A's ≈ 2 A fuse sits above its ≈ 0.87 A
@@ -51,8 +51,8 @@ tight conductor here -- but do not "save" a wire by sharing the pod returns with
 | Rear modules, part 1 | **J4** | 4 | one 7-core 22 AWG cable, one gland | `RL_DRL`, `RL_IND`, `RL_BRK`, `GND` |
 | Rear modules, part 2 | **J5** | 3 | (same 7-core cable) | `RR_DRL`, `RR_IND`, `RR_BRK` |
 | CAN | **J8** | 2 | 22 AWG twisted pair | `CANH`, `CANL` |
-| Pod L | **J10** | 4 | 4-core 1.0 mm² | `POD_L_P` (red), `GND_B` (black), `YEL_L` (yellow), blue: not connected |
-| Pod R | **J11** | 4 | 4-core 1.0 mm² | `POD_R_P` (red), `GND_B` (black), `YEL_R` (yellow), blue: not connected |
+| Pod L | **J10** | 4 | 4-core 1.0 mm² | 1 `POD_L_P` (red + yellow spliced), 2 `GND_B` (black), 3 `POD_L_PWM` (blue), 4 not connected |
+| Pod R | **J11** | 4 | 4-core 1.0 mm² | 1 `POD_R_P` (red + yellow spliced), 2 `GND_B` (black), 3 `POD_R_PWM` (blue), 4 not connected |
 
 ### Pad row and glands (plan4 board, 140 × 100 mm)
 
@@ -238,7 +238,6 @@ for feed A's circuit, and aux 3's 15 A for feed B, so feed B's pre-fuse run must
 |---|---|
 | Experia peripheral connector part number | Vehicle inspection or Energica documentation |
 | Whether the two aux circuits are independently fused / ignition-switched | Vehicle inspection (spec §9.3 item 4a) |
-| Pod blue wire's role (J10.4 / J11.4, not connected) | Bench measurement (aux spec) |
 | Harness fuse position and holder | Catalogue lookup, trial fit |
 | Gland sizes, cable ODs, Superseal way-counts and housings, terminals, seals, cavity plugs | Catalogue lookup |
 | Whether keyed module-joint variants exist | Catalogue lookup -- would supersede colour coding |

@@ -216,10 +216,10 @@ supply.** These figures replace the 26 W listing figure everywhere in this spec.
 | Wire | What it carries |
 |---|---|
 | Red, black | Pod supply. Powering them lights the pod's **DRL LEDs**, a separate set beside the aux light that does not dim |
-| Yellow | **Main-LED brightness: a 5 V PWM signal at about 150 Hz.** 0 V with main beam off |
-| Blue | About 0 V in every state measured, **open circuit to black** (2026-11-12). Role unknown (§9.1 item 1) |
+| Yellow | **Corrected 2026-12-02:** a second +12 V input, separate from red in the pod; Oxford's harness ties it to red (12.2 V in every state). *(Recorded 2026-11-12 as the PWM: a labelling slip.)* |
+| Blue | **Corrected 2026-12-02:** main-LED brightness, a PWM input at about 150 Hz, 2.4 kΩ to black. Multimeter DC average under Oxford: 0.6 V DRL only, 0.9 V stage 1, 4.2 V full. |
 
-Yellow's duty, read off the scope trace widths at Oxford's five dial stages with main beam on:
+The PWM's duty (blue; recorded as yellow), read off the scope trace widths at Oxford's five dial stages with main beam on:
 about **15 / 35 / 55 / 80 / 100%**. The pulse spacing is the same at every stage and at two
 timebases, so the spacing is taken as real, not aliased. It was first read as about 100 Hz.
 **MEASURED 2026-11-15** (`hardware/Oscilliscope/4.bmp`, 10 ms/div, stage 3): 17 periods span
@@ -262,7 +262,7 @@ design.
 | `RL_IND`, `RR_IND` | ≤167 mA | as above |
 | `RL_BRK`, `RR_BRK` | ≤167 mA | matrix requires brake on the *non*-indicating side only |
 | `AUX_L`, `AUX_R` | 3.2 A worst case (§2.2.1; was 2.17 A) | per-pod, for fault isolation and future asymmetry |
-| `AUX_MODE` | — | **superseded 2026-11-12:** each pod's yellow wire takes a 5 V PWM signal, driven per pod (night-mode spec §6) |
+| `AUX_MODE` | — | **superseded 2026-11-12:** each pod's blue wire takes a 5 V PWM signal (corrected 2026-12-02; recorded as yellow), driven per pod (night-mode spec §6) |
 
 (Currents are the 2 W-per-function budget of §2.1, not measurements. The quads' 0.5 A current
 limit is 3× that figure.)
@@ -278,7 +278,7 @@ loom from 14 wires to 12.
 |---|---|---|
 | Front | 5 | 2× DRL, 2× IND, 1 shared return (333 mA worst case with EL359). **Left unwired until EL359 is fitted**; J3 stays on the board |
 | Rear | 7 | 2× DRL, 2× IND, 2× BRK, 1 shared return (333 mA worst case). **One 7-core cable through one gland, landed on the board as two tails**: J4 (4 pins: `RL_DRL`, `RL_IND`, `RL_BRK`, return) and J5 (3 pins: `RR_DRL`, `RR_IND`, `RR_BRK`), because KiCad's wire-relief footprints stop at 1×06. The return stays single |
-| Pods | 4 per pod | per pod: +12 V (red), return (black), PWM (yellow), blue (role unknown; treated as Oxford's harness treats it). Pod returns do **not** share with signal returns or the logic ground |
+| Pods | 4 per pod | per pod: +12 V (red, with yellow spliced to it), return (black), PWM (blue). Corrected 2026-12-02. Pod returns do **not** share with signal returns or the logic ground |
 | CAN | 2 | CAN H / CAN L |
 | Feed A | 2 | aux circuit +, − — logic and the ten signal channels. **Revised 2026-11-12:** no longer carries `AUX_L`; on aux 1 or aux 2 (§4.1.1) |
 | Feed B | 2 | aux circuit +, − — **revised 2026-11-12:** both pods, `AUX_L` and `AUX_R`, on the 15 A aux 3; 6.4 A worst case (§4.1.1) |
@@ -784,9 +784,10 @@ These are verification items, not assumptions. Each names who or what can settle
    whether it is a steady level, a switched line or a pulsed signal. Oxford's instruction sheet
    is unchanged and gives no pod pinout.
    **Mostly ANSWERED 2026-11-12 (§2.2.1):** red and black are the supply and light the DRL LEDs;
-   yellow is a 5 V, about 150 Hz PWM that sets main-LED brightness. This is night-mode §6
+   ~~yellow~~ **blue** (corrected 2026-12-02) is a 5 V, about 150 Hz PWM that sets main-LED brightness. This is night-mode §6
    Branch A. **Still open:**
-   - **Blue's role.** Open circuit to black at the pod (2026-11-12), and about 0 V under Oxford's
+   - **CLOSED 2026-12-02:** **Corrected 2026-12-02 (bench, owner):** **blue** is the pod's PWM brightness input (2.4 kΩ to black, Oxford drives it at ~4.2 V DC-average at full); **yellow** is a second +12 V input, separate from red inside the pod, which Oxford's harness ties to red. 2026-11-12's "yellow = PWM" was a labelling slip; the 150 Hz and 15/35/55/80/100 % duty data describe the blue line.
+   - ~~Blue's role.~~ Open circuit to black at the pod (2026-11-12), and about 0 V under Oxford's
      harness, so it is either an input Oxford holds low or an undriven wire. To check: on the
      harness half of the plug, resistance blue to black and blue to red; on the pod half, blue to
      red unpowered; and blue to black on DC volts with the pod powered from the bench and blue

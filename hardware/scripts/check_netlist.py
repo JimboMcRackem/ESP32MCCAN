@@ -198,9 +198,9 @@ HARNESS = {  # D5: ref -> (footprint, [net per pin 1..n])
     # Aux stage (2026-11-13): one 4-core tail per pod.  Pin 4 is blue, unconnected until its
     # role is measured (spec 9.1 item 1).
     "J10": ("SolderWire-1sqmm_1x04_P5.4mm_D1.4mm_OD2.7mm_Relief",
-            ["POD_L_P", "GND_B", "YEL_L", None]),
+            ["POD_L_P", "GND_B", "POD_L_PWM", None]),
     "J11": ("SolderWire-1sqmm_1x04_P5.4mm_D1.4mm_OD2.7mm_Relief",
-            ["POD_R_P", "GND_B", "YEL_R", None]),
+            ["POD_R_P", "GND_B", "POD_R_PWM", None]),
 }
 
 
@@ -524,12 +524,12 @@ def chk_signal_channels(nl):
 # Aux stage (2026-11-13, spec: docs/superpowers/specs/2026-11-13-aux-stage-design.md).
 # U14 BTS7008-2EPA: pins 2 IN0, 6 IN1, 3 DEN, 5 DSEL, 4 IS, 1 GND, 15 VS (EP),
 # 12-14 OUT0, 8-10 OUT1, 7/11 n.c.
-# Yellow buffers (2026-11-13, 74AHCT2G126DC had no stock): U15 = left, U16 = right, each a
+# Pod PWM buffers (2026-11-13, 74AHCT2G126DC had no stock): U15 = left, U16 = right, each a
 # Nexperia 74AHCT1G126GV, SOT-23-5 (Rev. 1.0 Table 2): 1 OE, 2 A, 3 GND, 4 Y, 5 VCC.
 BUF_PART, BUF_FP = "74AHCT1G126GV", "Package_TO_SOT_SMD:SOT-23-5"
-AUX = {  # side -> (GPIO net, IN net, U14 IN pin, U14 OUT pins, pod net, buffer, yellow net)
-    "L": ("OUT_AUX_L", "IN_AUX_L", "2", ("12", "13", "14"), "POD_L_P", "U15", "YEL_L"),
-    "R": ("OUT_AUX_R", "IN_AUX_R", "6", ("8", "9", "10"), "POD_R_P", "U16", "YEL_R"),
+AUX = {  # side -> (GPIO net, IN net, U14 IN pin, U14 OUT pins, pod net, buffer, PWM net)
+    "L": ("OUT_AUX_L", "IN_AUX_L", "2", ("12", "13", "14"), "POD_L_P", "U15", "POD_L_PWM"),
+    "R": ("OUT_AUX_R", "IN_AUX_R", "6", ("8", "9", "10"), "POD_R_P", "U16", "POD_R_PWM"),
 }
 
 
@@ -566,7 +566,7 @@ def chk_aux_outputs(nl):
         f += _pulldown(nl, in_net, "U14 IN" + side)
         for p in out_pins:
             f += expect_pin(nl, "U14", p, pod)
-        # yellow: U15 Y -> series R -> clamp node (Zener K to GND, pull-down) -> series R -> yel
+        # PWM: U15 Y -> series R -> clamp node (Zener K to GND, pull-down) -> series R -> yel
         ynode = nl.net_of(buf, y)
         nodes = [o for r, o in resistors_on(nl, ynode)] if ynode else []
         clamp = [n for n in nodes
@@ -577,7 +577,7 @@ def chk_aux_outputs(nl):
                      "found nodes %s" % (buf, y, ynode, nodes))
         else:
             if not resistors_between(nl, clamp[0], "GND"):
-                f.append("%s has no pull-down to GND (yellow must idle low)" % clamp[0])
+                f.append("%s has no pull-down to GND (the pod PWM must idle low)" % clamp[0])
             if not resistors_between(nl, clamp[0], yel):
                 f.append("%s does not reach %s through a series resistor" % (clamp[0], yel))
     for pin, net in (("15", "VBAT_B"), ("1", "GND")):
@@ -594,7 +594,7 @@ def chk_aux_outputs(nl):
             f.append("U14.%s is n.c. but sits on %s" % (pin, nl.net_of("U14", pin)))
     if not resistors_between(nl, "AUX_PWM", "GND"):
         f.append("AUX_PWM has no pull-down to GND (GPIO 13 floats at reset)")
-    for net in ("VBAT_B", "POD_L_P", "POD_R_P", "YEL_L", "YEL_R"):
+    for net in ("VBAT_B", "POD_L_P", "POD_R_P", "POD_L_PWM", "POD_R_PWM"):
         if any(m.split(".")[0] == "U5" for m in members(nl, net)):
             f.append("%s touches the ESP32 directly" % net)
     return f
@@ -763,7 +763,7 @@ def chk_out_strapping(nl):
 # Phase B (spec goal 8): one bare SMD test pad per net below.  Lamp nets get pads too: once the
 # harness is soldered the wire-tail pads are covered.
 TESTPOINTS = ["VBAT", "VBAT_B", "VLOGIC_IN", "+3V3_ALW", "+5V", "GND", "GND_B", "GND_IN",
-              "EN_5V", "CAN_RXD", "CANH", "CANL", "AUX_PWM", "YEL_L", "YEL_R", "POD_L_P",
+              "EN_5V", "CAN_RXD", "CANH", "CANL", "AUX_PWM", "POD_L_PWM", "POD_R_PWM", "POD_L_P",
               "POD_R_P", "SNS_A", "SNS_B", "SNS_C", "FL_DRL", "FL_IND", "FR_DRL", "FR_IND",
               "RL_DRL", "RL_IND", "RL_BRK", "RR_DRL", "RR_IND", "RR_BRK"]
 TP_FOOTPRINT = "TestPoint_Pad_D1.5mm"

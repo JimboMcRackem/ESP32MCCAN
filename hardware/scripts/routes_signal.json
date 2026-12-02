@@ -14700,7 +14700,7 @@
     ]
    ]
   },
-  "/outputs/YEL_L": {
+  "/outputs/POD_L_PWM": {
    "segments": [
     [
      115.7,
@@ -14902,7 +14902,7 @@
     ]
    ]
   },
-  "/outputs/YEL_R": {
+  "/outputs/POD_R_PWM": {
    "segments": [
     [
      133.3,

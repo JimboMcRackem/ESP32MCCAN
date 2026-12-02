@@ -18,13 +18,13 @@ unexplained result. Every expected value is written down before the board exists
   P-FETs Q13/Q14 and the SMBJ18A clamp D25. The returns meet only at the net tie NT1.
 - **Two rails.** `+3V3_ALW` (U1, always on, from `VLOGIC_IN` = `VBAT` through Schottky D3) and
   `+5V` (U2, enabled by `EN_5V` on GPIO4, 100 k pull-down R19). `+5V` feeds the CAN
-  transceiver and the yellow-wire buffers.
+  transceiver and the pod PWM buffers.
 - **Ten signal outputs** on three TPS4HC120A quad switches (U11–U13; U13 has two spare channels).
   Each channel limits at **0.25 A (0.19–0.32 A)** and latches off after a thermal fault until its
   input toggles. Each chip's current-sense line reaches the ADC (`SNS_A/B/C` on GPIO 34/36/39),
   but the firmware holds `DIAG_EN` low and does not read them yet.
-- **Two pod outputs** on U14, a BTS7008-2EPA dual switch on `VBAT_B`. Each pod's yellow brightness
-  wire is a 5 V, 150 Hz PWM from GPIO13 through U15/U16 (74AHCT1G126), enabled only while that
+- **Two pod outputs** on U14, a BTS7008-2EPA dual switch on `VBAT_B`. Each pod's brightness
+  input (its **blue** wire) is a 5 V, 150 Hz PWM from GPIO13 through U15/U16 (74AHCT1G126), enabled only while that
   pod's output is on.
 - **CAN is listen-only in hardware.** The TJA1042's TXD is pulled up by R24 and no GPIO reaches it.
   The 120 Ω terminator R26 is not fitted.
@@ -34,7 +34,7 @@ unexplained result. Every expected value is written down before the board exists
   is off (spec §6, item 2), so the board is unpowered when parked. Ignition sense was deleted.
 
 **Test pads:** TP1 `VBAT`, TP2 `VBAT_B`, TP3 `GND_B`, TP4 `+3V3_ALW`, TP5 `+5V`, TP6 `GND`,
-TP7 `AUX_PWM`, TP8/TP9 `YEL_L`/`YEL_R`, TP10/TP11 `POD_L_P`/`POD_R_P`, TP12–TP14 `SNS_A`–`SNS_C`,
+TP7 `AUX_PWM`, TP8/TP9 `POD_L_PWM`/`POD_R_PWM`, TP10/TP11 `POD_L_P`/`POD_R_P`, TP12–TP14 `SNS_A`–`SNS_C`,
 TP15/TP16 `CANH`/`CANL`, TP17–TP26 the ten lamp outputs (`FL_DRL` … `RR_BRK`), TP27 `VLOGIC_IN`,
 TP28 `EN_5V`, TP29 `CAN_RXD`, TP30 `GND_IN`. Each label is on the silkscreen.
 
@@ -69,7 +69,7 @@ Feed B is not connected. Set the bench supply to 12.0 V, **current limit 200 mA*
 | `GND_IN` (TP30) to `GND` (TP6) | ~0 mV (joined through L2's return winding) | | |
 | All ten lamp outputs (TP17–TP26) | 0 V | | |
 | `SNS_A`–`SNS_C` (TP12–TP14) | ~0 V | | |
-| `AUX_PWM`, `YEL_L`, `YEL_R` (TP7–TP9) | 0 V | | |
+| `AUX_PWM`, `POD_L_PWM`, `POD_R_PWM` (TP7–TP9) | 0 V | | |
 | GPIO12 at R36 | 0 V (strap pull-down: 3.3 V flash) | | |
 | Supply at 10.5 V, then 14.4 V | `+3V3_ALW` stays 3.30 V ± 3 % | | |
 | **Reverse feed A** (limit 100 mA) | No current beyond leakage, no heat, board works again when corrected | | |
@@ -140,13 +140,13 @@ First with dummy loads, then with the real pods. Raise the feed B supply limit t
 | Check | Expected | Measured | Pass |
 |---|---|---|---|
 | `POD_L_P` / `POD_R_P` with a 4.7 Ω, 50 W load (≈ 2.6 A) | Output follows its command; `VBAT_B` minus under 0.1 V | | |
-| `YEL_L` / `YEL_R` (TP8/TP9) while that pod is **off** | 0 V: the buffer is disabled and R86/R87 hold it low | | |
-| `YEL_x` while that pod is **on** | 5 V PWM at **150 Hz ± 5 %**, duty as commanded (night Low default 15 %) | | |
+| `POD_L_PWM` / `POD_R_PWM` (TP8/TP9) while that pod is **off** | 0 V: the buffer is disabled and R86/R87 hold it low | | |
+| `POD_x_PWM` while that pod is **on**, pod connected | PWM at **150 Hz ± 5 %**, duty as commanded (night Low default 15 %); high level ≈ **4.1 V** into the pod's 2.4 kΩ input (≈ 5 V unloaded) | | |
 | `AUX_PWM` (TP7, left pod) and `AUX_PWM_R` (GPIO12, right pod; no test pad, probe U16.2) | 3.3 V PWM at 150 Hz, each at its own pod's duty | | |
 | Real pod inrush (`docs/bench/2026-11-13-pod-inrush-procedure.md`, with U14 switching) | U14 does not trip (overload trip 77–99 A); record the peak | | |
-| Yellow input current, 5 V drive | Record. It confirms or resizes R82–R85 (provisional) | | |
+| Pod PWM input (blue), loaded | High ≈ 4.07 V (5 V × 2.4 k / 2.95 k), ≈ 1.7 mA. Main LEDs follow the duty | | |
 | Both pods at full beam: feed B current | ≈ 6.4 A (3.2 A per pod, measured 2026-11-12) | | |
-| Blue wire (J10.4/J11.4) | Not connected on the board. Record its role if measured | | |
+| Pod yellow | Spliced to red at the plug, so it reads `POD_x_P`. Pad 4 (J10.4/J11.4) not connected | | |
 
 ## Stage 6: CAN on the bench
 

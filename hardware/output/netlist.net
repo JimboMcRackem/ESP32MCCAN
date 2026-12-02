@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "D:\\Projects\\ESP32MCCAN\\hardware\\mccan.kicad_sch")
-		(date "2026-11-21T10:12:27")
+		(date "2026-12-02T23:49:03")
 		(tool "Eeschema 10.0.2")
 		(sheet
 			(number "1")
@@ -6757,7 +6757,7 @@
 			(ref "J10")
 			(value "POD L tail (4-core)")
 			(footprint "Connector_Wire:SolderWire-1sqmm_1x04_P5.4mm_D1.4mm_OD2.7mm_Relief")
-			(description "Soldered wire tail, pod L: red +12 V, black return, yellow PWM, blue (n.c.)")
+			(description "Soldered wire tail, pod L: red + yellow +12 V (spliced), black return, blue PWM, pad 4 n.c.")
 			(fields
 				(field
 					(name "Footprint") "Connector_Wire:SolderWire-1sqmm_1x04_P5.4mm_D1.4mm_OD2.7mm_Relief")
@@ -6765,7 +6765,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Soldered wire tail, pod L: red +12 V, black return, yellow PWM, blue (n.c.)")
+					(name "Description") "Soldered wire tail, pod L: red + yellow +12 V (spliced), black return, blue PWM, pad 4 n.c.")
 			)
 			(libsource
 				(lib "Connector")
@@ -6820,7 +6820,7 @@
 			(ref "J11")
 			(value "POD R tail (4-core)")
 			(footprint "Connector_Wire:SolderWire-1sqmm_1x04_P5.4mm_D1.4mm_OD2.7mm_Relief")
-			(description "Soldered wire tail, pod R: red +12 V, black return, yellow PWM, blue (n.c.)")
+			(description "Soldered wire tail, pod R: red + yellow +12 V (spliced), black return, blue PWM, pad 4 n.c.")
 			(fields
 				(field
 					(name "Footprint") "Connector_Wire:SolderWire-1sqmm_1x04_P5.4mm_D1.4mm_OD2.7mm_Relief")
@@ -6828,7 +6828,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Soldered wire tail, pod R: red +12 V, black return, yellow PWM, blue (n.c.)")
+					(name "Description") "Soldered wire tail, pod R: red + yellow +12 V (spliced), black return, blue PWM, pad 4 n.c.")
 			)
 			(libsource
 				(lib "Connector")
@@ -9689,7 +9689,7 @@
 		)
 		(comp
 			(ref "TP8")
-			(value "YEL_L")
+			(value "POD_L_PWM")
 			(footprint "TestPoint:TestPoint_Pad_D1.5mm")
 			(description "Test point, bare SMD pad")
 			(fields
@@ -9743,7 +9743,7 @@
 		)
 		(comp
 			(ref "TP9")
-			(value "YEL_R")
+			(value "POD_R_PWM")
 			(footprint "TestPoint:TestPoint_Pad_D1.5mm")
 			(description "Test point, bare SMD pad")
 			(fields
@@ -14699,6 +14699,28 @@
 		)
 		(net
 			(code "66")
+			(name "/outputs/POD_L_PWM")
+			(class "Default")
+			(node
+				(ref "J10")
+				(pin "3")
+				(pinfunction "Pin_3_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "R84")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "TP8")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "67")
 			(name "/outputs/POD_R_P")
 			(class "Default")
 			(node
@@ -14738,7 +14760,29 @@
 			)
 		)
 		(net
-			(code "67")
+			(code "68")
+			(name "/outputs/POD_R_PWM")
+			(class "Default")
+			(node
+				(ref "J11")
+				(pin "3")
+				(pinfunction "Pin_3_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "R85")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "TP9")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "69")
 			(name "/outputs/RL_BRK")
 			(class "Default")
 			(node
@@ -14767,7 +14811,7 @@
 			)
 		)
 		(net
-			(code "68")
+			(code "70")
 			(name "/outputs/RL_DRL")
 			(class "Default")
 			(node
@@ -14796,7 +14840,7 @@
 			)
 		)
 		(net
-			(code "69")
+			(code "71")
 			(name "/outputs/RL_IND")
 			(class "Default")
 			(node
@@ -14825,7 +14869,7 @@
 			)
 		)
 		(net
-			(code "70")
+			(code "72")
 			(name "/outputs/RR_BRK")
 			(class "Default")
 			(node
@@ -14854,7 +14898,7 @@
 			)
 		)
 		(net
-			(code "71")
+			(code "73")
 			(name "/outputs/RR_DRL")
 			(class "Default")
 			(node
@@ -14883,7 +14927,7 @@
 			)
 		)
 		(net
-			(code "72")
+			(code "74")
 			(name "/outputs/RR_IND")
 			(class "Default")
 			(node
@@ -14908,50 +14952,6 @@
 				(ref "U12")
 				(pin "16")
 				(pinfunction "OUT4_16")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "73")
-			(name "/outputs/YEL_L")
-			(class "Default")
-			(node
-				(ref "J10")
-				(pin "3")
-				(pinfunction "Pin_3_3")
-				(pintype "passive")
-			)
-			(node
-				(ref "R84")
-				(pin "2")
-				(pintype "passive")
-			)
-			(node
-				(ref "TP8")
-				(pin "1")
-				(pinfunction "1_1")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "74")
-			(name "/outputs/YEL_R")
-			(class "Default")
-			(node
-				(ref "J11")
-				(pin "3")
-				(pinfunction "Pin_3_3")
-				(pintype "passive")
-			)
-			(node
-				(ref "R85")
-				(pin "2")
-				(pintype "passive")
-			)
-			(node
-				(ref "TP9")
-				(pin "1")
-				(pinfunction "1_1")
 				(pintype "passive")
 			)
 		)
