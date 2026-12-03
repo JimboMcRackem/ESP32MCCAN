@@ -64,6 +64,13 @@ def build():
     s.append(line(-BODY_W / 2 + 0.6, -yl, BODY_W / 2, -yl, "F.SilkS", 0.12))
     s.append(line(-BODY_W / 2, yl, BODY_W / 2, yl, "F.SilkS", 0.12))
     s.append(line(-ROW / 2 - PW / 2, -yl, -BODY_W / 2 + 0.6, -yl, "F.SilkS", 0.12))
+    # Filled pin-1 triangle in KiCad's stock style and size (as Package_SO TSSOP/SOIC): 0.68 mm
+    # base, 0.47 mm tall, pointing down at pad 1 from just above the top silk line, so it sits
+    # outside pad 1's copper and mask opening (pad top edge y = -3.4).
+    x1 = -ROW / 2
+    s.append('\t(fp_poly (pts (xy %s %s) (xy %s %s) (xy %s %s)) (stroke (width 0.12) (type solid)) '
+             '(fill yes) (layer "F.SilkS"))\n'
+             % (f(x1), f(-yl - 0.02), f(x1 - 0.34), f(-yl - 0.49), f(x1 + 0.34), f(-yl - 0.49)))
     for num, x, y in pads():
         s.append('\t(pad "%s" smd roundrect (at %s %s) (size %s %s) (layers "F.Cu" "F.Paste" "F.Mask") '
                  '(roundrect_rratio 0.15))\n' % (num, f(x), f(y), f(PW), f(PH)))

@@ -1,23 +1,23 @@
 OK 1.2k|Resistor_SMD:R_0603_1608Metric C22765 stock=1371177 need=10 fallback=-
 OK 1.5uH|Inductor_SMD:L_Vishay_IHLP-4040 C845071 stock=272 need=10 fallback=GLOBAL
-OK 100k|Resistor_SMD:R_0603_1608Metric C25803 stock=15981976 need=25 fallback=-
-OK 100nF 100V|Capacitor_SMD:C_0603_1608Metric C15725 stock=690319 need=10 fallback=C77058
-OK 100nF 100V|Capacitor_SMD:C_0805_2012Metric C28233 stock=3564654 need=50 fallback=C85866
-OK 100nF|Capacitor_SMD:C_0603_1608Metric C14663 stock=34576632 need=35 fallback=-
-OK 10R|Resistor_SMD:R_0603_1608Metric C22859 stock=4703810 need=10 fallback=-
-OK 10k|Resistor_SMD:R_0603_1608Metric C25804 stock=37611080 need=45 fallback=-
+OK 100k|Resistor_SMD:R_0603_1608Metric C25803 stock=15981949 need=25 fallback=-
+OK 100nF 100V|Capacitor_SMD:C_0603_1608Metric C15725 stock=690339 need=10 fallback=C77058
+OK 100nF 100V|Capacitor_SMD:C_0805_2012Metric C28233 stock=3564670 need=50 fallback=C85866
+OK 100nF|Capacitor_SMD:C_0603_1608Metric C14663 stock=34576655 need=35 fallback=-
+OK 10R|Resistor_SMD:R_0603_1608Metric C22859 stock=4703768 need=10 fallback=-
+OK 10k|Resistor_SMD:R_0603_1608Metric C25804 stock=37610978 need=45 fallback=-
 OK 10nF 100V|Capacitor_SMD:C_0805_2012Metric C18741 stock=93969 need=15 fallback=-
-OK 10nF|Capacitor_SMD:C_0603_1608Metric C57112 stock=3468661 need=20 fallback=-
-OK 10uF|Capacitor_SMD:C_0603_1608Metric C19702 stock=11061055 need=10 fallback=-
+OK 10nF|Capacitor_SMD:C_0603_1608Metric C57112 stock=3468496 need=20 fallback=-
+OK 10uF|Capacitor_SMD:C_0603_1608Metric C19702 stock=11061105 need=10 fallback=-
 OK 133k|Resistor_SMD:R_0603_1608Metric C22870 stock=29257 need=10 fallback=-
 OK 174k|Resistor_SMD:R_0603_1608Metric C22890 stock=9725 need=10 fallback=-
 OK 1N4148|Diode_SMD:D_SOD-323 C2128 stock=3898856 need=15 fallback=-
-OK 1uF|Capacitor_SMD:C_0603_1608Metric C15849 stock=15209263 need=10 fallback=-
+OK 1uF|Capacitor_SMD:C_0603_1608Metric C15849 stock=15209276 need=10 fallback=-
 OK 1uF|Capacitor_SMD:C_1206_3216Metric C13832 stock=177766 need=10 fallback=-
-OK 2.2nF|Capacitor_SMD:C_0603_1608Metric C1604 stock=731040 need=25 fallback=-
+OK 2.2nF|Capacitor_SMD:C_0603_1608Metric C1604 stock=731020 need=25 fallback=-
 OK 2.2uF|Capacitor_SMD:C_1206_3216Metric C170101 stock=246914 need=15 fallback=-
 OK 20.5k|Resistor_SMD:R_0603_1608Metric C22910 stock=7963 need=10 fallback=-
-OK 200k|Resistor_SMD:R_0603_1608Metric C25811 stock=2125900 need=15 fallback=-
+OK 200k|Resistor_SMD:R_0603_1608Metric C25811 stock=2125850 need=15 fallback=-
 OK 220nF|Capacitor_SMD:C_0603_1608Metric C107083 stock=137600 need=10 fallback=-
 OK 220uF 63V|Capacitor_SMD:CP_Elec_10x10.5 C56151978 stock=3325 need=15 fallback=C42393541
 OK 220|Resistor_SMD:R_1206_3216Metric C17957 stock=112750 need=15 fallback=-
@@ -27,13 +27,13 @@ OK 22uF|Capacitor_SMD:C_0603_1608Metric C86295 stock=2947496 need=20 fallback=-
 OK 240k|Resistor_SMD:R_1206_3216Metric C18001 stock=40404 need=15 fallback=-
 OK 30k|Resistor_SMD:R_1206_3216Metric C17999 stock=47907 need=10 fallback=-
 OK 31.6k|Resistor_SMD:R_0603_1608Metric C25967 stock=214852 need=10 fallback=-
-OK 330|Resistor_SMD:R_0603_1608Metric C23138 stock=2235673 need=15 fallback=-
-OK 33R|Resistor_SMD:R_0603_1608Metric C23140 stock=4375844 need=10 fallback=-
+OK 330|Resistor_SMD:R_0603_1608Metric C23138 stock=2235669 need=15 fallback=-
+OK 33R|Resistor_SMD:R_0603_1608Metric C23140 stock=4375757 need=10 fallback=-
 OK 33m 1% 1W|Resistor_SMD:R_2512_6332Metric C2985721 stock=22763 need=10 fallback=C2903495
 OK 348k|Resistor_SMD:R_0603_1608Metric C23006 stock=4162 need=10 fallback=-
 OK 39pF|Capacitor_SMD:C_0603_1608Metric C1666 stock=104950 need=10 fallback=C107049
-OK 4.7k|Resistor_SMD:R_0603_1608Metric C23162 stock=17194393 need=99 fallback=-
-OK 47k|Resistor_SMD:R_0603_1608Metric C25819 stock=5079909 need=99 fallback=-
+OK 4.7k|Resistor_SMD:R_0603_1608Metric C23162 stock=17194453 need=99 fallback=-
+OK 47k|Resistor_SMD:R_0603_1608Metric C25819 stock=5079777 need=99 fallback=-
 OK 47nF|Capacitor_SMD:C_0805_2012Metric C17074 stock=8327 need=10 fallback=C107126
 OK 5.11k|Resistor_SMD:R_0603_1608Metric C23067 stock=38692 need=20 fallback=-
 OK 56.2k|Resistor_SMD:R_0603_1608Metric C23080 stock=42505 need=20 fallback=-
@@ -44,10 +44,10 @@ GLOBAL 7448031002|mccan:Wurth_WE-CMBNC_7448031002 C1519839 stock=7 need=10 fallb
 OK 74AHCT1G126GV|Package_TO_SOT_SMD:SOT-23-5 C52140416 stock=10981 need=12 fallback=C842288
 OK ACT45B-510-2P-TL003|mccan:TDK_ACT45B C76584 stock=14544 need=10 fallback=-
 OK BAT54|Diode_SMD:D_SOD-123 C699107 stock=18272 need=20 fallback=C131469
-OK BOOT|Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A C318884 stock=542112 need=14 fallback=-
+OK BOOT|Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A C318884 stock=542064 need=14 fallback=-
 OK BTS7008-2EPA|Package_SO:Infineon_PG-TSDSO-14-22 C534830 stock=2679 need=7 fallback=-
 OK BZT52C5V6|Diode_SMD:D_SOD-123 C2119 stock=54578 need=15 fallback=C12770
-OK EN/RESET|Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A C318884 stock=542112 need=14 fallback=-
+OK EN/RESET|Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A C318884 stock=542064 need=14 fallback=-
 OK ESP32-WROOM-32E-N8|RF_Module:ESP32-WROOM-32E C701342 stock=27100 need=7 fallback=-
 OK IPT007N06N|Package_TO_SOT_SMD:Infineon_PG-HSOF-8-1 C122552 stock=4239 need=12 fallback=C531199
 OK LM5164QDDARQ1|Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.62x3.51mm C2072225 stock=145 need=12 fallback=GLOBAL
