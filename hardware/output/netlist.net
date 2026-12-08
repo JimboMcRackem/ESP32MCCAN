@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "D:\\Projects\\ESP32MCCAN\\hardware\\mccan.kicad_sch")
-		(date "2026-12-02T23:49:03")
+		(date "2026-12-08T15:55:34")
 		(tool "Eeschema 10.0.2")
 		(sheet
 			(number "1")
@@ -8069,7 +8069,7 @@
 		)
 		(comp
 			(ref "R62")
-			(value "56.2k")
+			(value "43.2k")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
@@ -8123,7 +8123,7 @@
 		)
 		(comp
 			(ref "R63")
-			(value "56.2k")
+			(value "43.2k")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
@@ -8177,7 +8177,7 @@
 		)
 		(comp
 			(ref "R64")
-			(value "56.2k")
+			(value "43.2k")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field

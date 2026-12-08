@@ -20,7 +20,7 @@ unexplained result. Every expected value is written down before the board exists
   `+5V` (U2, enabled by `EN_5V` on GPIO4, 100 k pull-down R19). `+5V` feeds the CAN
   transceiver and the pod PWM buffers.
 - **Ten signal outputs** on three TPS4HC120A quad switches (U11–U13; U13 has two spare channels).
-  Each channel limits at **0.25 A (0.19–0.32 A)** and latches off after a thermal fault until its
+  Each channel limits at **0.5 A** (R62–R64, 43.2 k) and latches off after a thermal fault until its
   input toggles. Each chip's current-sense line reaches the ADC (`SNS_A/B/C` on GPIO 34/36/39),
   but the firmware holds `DIAG_EN` low and does not read them yet.
 - **Two pod outputs** on U14, a BTS7008-2EPA dual switch on `VBAT_B`. Each pod's brightness
@@ -46,7 +46,7 @@ Measure every rail against TP6 (`GND`) unless the row says otherwise.
 
 | Check | Expected | Measured | Pass |
 |---|---|---|---|
-| **Before ordering:** current of each EL360 function (running light, indicator, brake) at 14.4 V on the bench, steady and peak | **Steady ≤ ~0.13 A per function.** The channels now limit at 0.19 A minimum (R62–R64, 56.2 k). The spec still budgets 0.167 A per function (2 W, unmeasured), and a lamp that steady near the limit runs the switch in current limit and latches it off. If any function exceeds ~0.13 A, return R62–R64 to 43.2 k (0.5 A) before ordering | | |
+| **Before ordering:** current of each EL360 function (running light, indicator, brake) at 14.4 V on the bench, steady and peak | **DONE 2026-12-08:** at ~12.3 V all on 0.17 A, indicator 0.12 A, brake 0.03 A; **at 14.4 V the indicator peaks at 0.19 A** (it is sequential and climbs as it lights). That is the 56.2 k band's minimum, so R62–R64 went **back to 43.2 k (0.5 A)**. See `part-selection.md`, "ILIM back to 43.2 k" | 0.19 A peak at 14.4 V | Decided |
 | JLCPCB placement preview: every row of `output/jlcpcb/rotation-review.txt` (39 parts) | Pin 1 and polarity match the assembly drawing (`fabrication.md` §8) | | |
 | On arrival, under a loupe: D2, D25 (SMB clamps), D3, D21, D23, D24, D26/D27 | Cathode bands as on `assembly.pdf` | | |
 | J2 and L2 fitted (THT); R26 not fitted | As stated | | |

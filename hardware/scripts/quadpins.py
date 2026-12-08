@@ -47,17 +47,20 @@ PINS = {
 R_IN_SERIES = "4.7k"
 R_IN_PULLDOWN = "47k"
 
-# Current limit, one per chip (shared by its four channels).  Table 7-1: 54.9-60.4 k -> 250 mA
-# (0.19-0.32 A, s.6.5).  56.2 k 1 % spans 55.6-56.8 k, inside the band.  0.25 A is 3x the 80 mA
-# steady load.  Was 43.2 k / 0.5 A until 2026-11-15: feed A's eFuse limit (R100, 1.36 A min)
-# sits only ~0.5 A above the board's 0.87 A worst case, so one shorted channel at 0.5 A (peaking
-# 1.4x in linear mode) could trip it and take the MCU (VLOGIC_IN is behind it) into a reset loop.
-# At 0.25 A a single short stays under the limit (~1.24 A) and the channel latches off.
-R_ILIM = "56.2k"
+# Current limit, one per chip (shared by its four channels).  Table 7-1: 41.2-45.3 k -> 500 mA.
+# 43.2 k 1 % spans 42.8-43.6 k, inside the band.
+# History: 43.2 k until 2026-11-15, then 56.2 k / 0.25 A (0.19-0.32 A) to keep one shorted channel
+# under feed A's eFuse limit (R100, 1.36 A min).  Back to 43.2 k 2026-12-08: the EL360's sequential
+# indicator was MEASURED at 0.19 A peak at 14.4 V (owner, bench), the 0.25 A band's minimum, so a
+# working lamp could run its channel into current limit and latch it off.  Table 7-1 has no band
+# between 0.25 and 0.5 A.  Feed A with a shorted channel at 0.5 A, re-tallied with measured lamps
+# (part-selection.md, 2026-12-08): ~1.1 A outside hazards; up to ~1.25 A typ / ~1.4 A worst with
+# hazards on and an indicator output shorted -- at U10's 1.36 A minimum only in that corner, and
+# the channel's own thermal latch-off ends it.  Firmware fault latch-off (spec 6.3) closes it.
+R_ILIM = "43.2k"
 
-# Current sense.  K(SNS) = 1040 at 1 A (s.6.5).  Full scale 1.23 V at the 0.25 A limit
-# (2.46 V at the 0.5 A limit this was sized for; kept so the fault level below still reads):
-#   5.11 k x 0.25 A / 1040 = 1.23 V;  80 mA -> 0.39 V;  20 mA (rear *_DRL) -> 0.10 V.
+# Current sense.  K(SNS) = 1040 at 1 A (s.6.5).  Full scale 2.46 V at the 0.5 A limit:
+#   5.11 k x 0.5 A / 1040 = 2.46 V;  EL360 indicator 0.19 A -> 0.93 V;  20 mA -> 0.10 V.
 # Fault level VSNSFH = 3.2-3.9 V with DIAG_EN at ~3 V (s.6.5), so a reading above ~2.8 V means
 # fault.  Eq.1: R(SNS) <= (VSNSFH - VHR) x K / Imax = (3.2 - VHR) x 1040 / 0.5 = 6.6 k - margin.
 R_SNS = "5.11k"
