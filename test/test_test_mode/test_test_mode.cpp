@@ -109,12 +109,19 @@ void test_scenario_cannot_corrupt_the_real_engine_state(void) {
   TEST_ASSERT_FALSE(est.flashPrev);
 }
 
+// Pods start staged and the right pod staggers in, so read once both are up.
+static OutputIntent settledTest(const LogicalState& real, const TestMode& t) {
+  resolveOutputs(real, t, cfg, 0, est, testEst);
+  resolveOutputs(real, t, cfg, 200, est, testEst);
+  return resolveOutputs(real, t, cfg, 1000, est, testEst);
+}
+
 void test_night_scenario_shows_night_with_daynight_unassigned(void) {
   LogicalState real;
   TestMode t;
   TEST_ASSERT_TRUE(scenarioByName("lowBeam", t.scenario));
   t.kind = TestKind::Scenario;
-  OutputIntent o = resolveOutputs(real, t, cfg, 0, est, testEst);
+  OutputIntent o = settledTest(real, t);
   TEST_ASSERT_EQUAL_UINT16(outMask(OUT_RL_DRL, OUT_RR_DRL, OUT_AUX_L, OUT_AUX_R), o.on);
   TEST_ASSERT_EQUAL_INT((int)AuxLevel::Low, (int)o.auxL);
   TEST_ASSERT_EQUAL_UINT8(15, o.auxDutyL);
@@ -178,14 +185,46 @@ void test_lean_scenario_obeys_setting(void) {
   TestMode t;
   TEST_ASSERT_TRUE(scenarioByName("leanRightNight", t.scenario));
   t.kind = TestKind::Scenario;
-  OutputIntent o = resolveOutputs(real, t, cfg, 0, est, testEst);
+  OutputIntent o = settledTest(real, t);
   TEST_ASSERT_EQUAL_UINT8(15, o.auxDutyL);
   TEST_ASSERT_EQUAL_UINT8(15, o.auxDutyR);
   cfg.leanEnable = true;
   testEst = EngineState{};
-  o = resolveOutputs(real, t, cfg, 0, est, testEst);
+  o = settledTest(real, t);
   TEST_ASSERT_EQUAL_UINT8(5, o.auxDutyL);
   TEST_ASSERT_EQUAL_UINT8(60, o.auxDutyR);
+}
+
+// Review fix: while a test runs the real engine is frozen with its pods
+// marked on, but the test has switched them off. Leaving the test is a cold
+// start: DRL only, and the right pod staggers in, not both at full at once.
+static void assertLeavingTestIsStaged(TestMode& t) {
+  mapFor(cfg, Function::DayNight).count = 1;
+  LogicalState real; real.run = true; real.night = true;
+  TestMode off;
+  resolveOutputs(real, off, cfg, 0, est, testEst);
+  resolveOutputs(real, off, cfg, 200, est, testEst);
+  TEST_ASSERT_EQUAL_UINT8(15, resolveOutputs(real, off, cfg, 1000, est, testEst).auxDutyR);
+  resolveOutputs(real, t, cfg, 10000, est, testEst);
+  resolveOutputs(real, t, cfg, 20000, est, testEst);
+  OutputIntent o = resolveOutputs(real, off, cfg, 40000, est, testEst);
+  TEST_ASSERT_TRUE(o.isOn(OUT_AUX_L));
+  TEST_ASSERT_EQUAL_UINT8(0, o.auxDutyL);
+  TEST_ASSERT_FALSE(o.isOn(OUT_AUX_R));
+  TEST_ASSERT_TRUE(resolveOutputs(real, off, cfg, 40150, est, testEst).isOn(OUT_AUX_R));
+}
+
+void test_leaving_a_scenario_restarts_pods_staged(void) {
+  TestMode t;
+  TEST_ASSERT_TRUE(scenarioByName("allOff", t.scenario));
+  t.kind = TestKind::Scenario;
+  assertLeavingTestIsStaged(t);
+}
+
+void test_leaving_zones_restarts_pods_staged(void) {
+  TestMode t;
+  t.kind = TestKind::Zones;          // zones all off
+  assertLeavingTestIsStaged(t);
 }
 
 int main(int, char**) {
@@ -205,5 +244,7 @@ int main(int, char**) {
   RUN_TEST(test_every_advertised_scenario_name_resolves);
   RUN_TEST(test_lean_scenarios_resolve);
   RUN_TEST(test_lean_scenario_obeys_setting);
+  RUN_TEST(test_leaving_a_scenario_restarts_pods_staged);
+  RUN_TEST(test_leaving_zones_restarts_pods_staged);
   return UNITY_END();
 }

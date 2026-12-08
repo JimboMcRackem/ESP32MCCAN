@@ -104,6 +104,19 @@ OutputIntent computeOutputs(const LogicalState& s, const Config& cfg,
                       (base == AuxLevel::Full && cfg.auxOffOnIndicateHighBeam);
   o.auxL = (darken && li) ? AuxLevel::Off : base;
   o.auxR = (darken && ri) ? AuxLevel::Off : base;
+
+  // Stagger. A pod that wants power but is off may power up only if the other
+  // pod is off or has been on for kPodStaggerMs; until then it stays Off.
+  // Left is decided first, so on a shared tick it wins.
+  auto gate = [&](AuxLevel& lvl, bool& on, uint32_t& start, bool& done,
+                  bool otherOn, uint32_t otherStart) {
+    if (lvl == AuxLevel::Off) { on = false; return; }
+    if (on) return;
+    if (otherOn && (uint32_t)(nowMs - otherStart) < kPodStaggerMs) { lvl = AuxLevel::Off; return; }
+    on = true; start = nowMs; done = false;
+  };
+  gate(o.auxL, est.podOnL, est.podStartL, est.rampDoneL, est.podOnR, est.podStartR);
+  gate(o.auxR, est.podOnR, est.podStartR, est.rampDoneR, est.podOnL, est.podStartL);
   // A pod that is not Off is powered; its brightness is its yellow duty.
   o.set(OUT_AUX_L, o.auxL != AuxLevel::Off);
   o.set(OUT_AUX_R, o.auxR != AuxLevel::Off);
@@ -120,16 +133,25 @@ OutputIntent computeOutputs(const LogicalState& s, const Config& cfg,
   const float maxStep = est.dutyInit
       ? kAuxSlewPctPerS * (float)(uint32_t)(nowMs - est.dutyMs) / 1000.0f : 0.0f;
   // Only speed and lean move a pod within its level, so only they glide.
-  auto glide = [&](AuxLevel lvl, float target, float& cur, AuxLevel& prev) {
+  auto glide = [&](AuxLevel lvl, float target, float& cur, AuxLevel& prev,
+                   uint32_t start, bool& done) {
+    const uint32_t up = (uint32_t)(nowMs - start);   // time since power-up
     if (lvl == AuxLevel::Off)                cur = 0.0f;     // off is immediate
+    else if (!done) {                                         // start-up ramp
+      const float f = up < kPodDrlHoldMs ? 0.0f
+                    : up >= kPodDrlHoldMs + kPodRampMs ? 1.0f
+                    : (float)(up - kPodDrlHoldMs) / (float)kPodRampMs;
+      cur = target * f;
+      done = f >= 1.0f;
+    }
     else if (!est.dutyInit || lvl != prev)   cur = target;   // level change: instant
     else if (target > cur)                   cur = (target - cur > maxStep) ? cur + maxStep : target;
     else                                     cur = (cur - target > maxStep) ? cur - maxStep : target;
     prev = lvl;
     return (uint8_t)lroundf(cur);
   };
-  o.auxDutyL = glide(o.auxL, tL, est.dutyL, est.prevL);
-  o.auxDutyR = glide(o.auxR, tR, est.dutyR, est.prevR);
+  o.auxDutyL = glide(o.auxL, tL, est.dutyL, est.prevL, est.podStartL, est.rampDoneL);
+  o.auxDutyR = glide(o.auxR, tR, est.dutyR, est.prevR, est.podStartR, est.rampDoneR);
   est.dutyMs = nowMs;
   est.dutyInit = true;
   return o;
