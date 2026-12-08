@@ -4,6 +4,7 @@
 #include "domain/config.h"
 #include "domain/can_state.h"
 #include "domain/wifi_settings.h"
+#include "domain/channel_faults.h"
 #include <ArduinoJson.h>
 #include <cstring>
 #include <cstdio>
@@ -191,8 +192,8 @@ void test_config_message_carries_the_night_settings() {
   TEST_ASSERT_NOT_NULL(strstr(m.c_str(), "\"auxFullDuty\":100"));
 }
 
-void test_protocol_version_is_seven() {
-  TEST_ASSERT_EQUAL_INT(8, kProtocolVersion);
+void test_protocol_version_is_nine() {
+  TEST_ASSERT_EQUAL_INT(9, kProtocolVersion);
 }
 
 void test_set_wifi_password_valid() {
@@ -222,7 +223,7 @@ void test_device_info_message() {
   JsonDocument doc;
   TEST_ASSERT_TRUE(deserializeJson(doc, deviceInfoMessage(d)) == DeserializationError::Ok);
   TEST_ASSERT_EQUAL_STRING("device_info", doc["type"].as<const char*>());
-  TEST_ASSERT_EQUAL_INT(8, doc["protocolVersion"].as<int>());
+  TEST_ASSERT_EQUAL_INT(9, doc["protocolVersion"].as<int>());
   TEST_ASSERT_EQUAL_STRING("1.0.0", doc["version"].as<const char*>());
   TEST_ASSERT_EQUAL_UINT32(1u, doc["build"].as<uint32_t>());
   TEST_ASSERT_EQUAL_STRING("MCCAN-3F2A", doc["ssid"].as<const char*>());
@@ -249,7 +250,7 @@ void test_config_message_carries_the_protocol_version(void) {
   JsonDocument doc;
   TEST_ASSERT_TRUE(deserializeJson(doc, msg) == DeserializationError::Ok);
   TEST_ASSERT_EQUAL_INT(kProtocolVersion, doc["protocolVersion"].as<int>());
-  TEST_ASSERT_EQUAL_INT(8, kProtocolVersion);
+  TEST_ASSERT_EQUAL_INT(9, kProtocolVersion);
 }
 
 void test_test_state_message_shape(void) {
@@ -289,8 +290,65 @@ void test_test_state_remaining_clamps_at_zero(void) {
   TEST_ASSERT_EQUAL_UINT32(0, doc["remainingMs"].as<uint32_t>());
 }
 
+// Drive `o` on at t and confirm a fault at t + 21 (see test_channel_faults).
+static void faultAt(ChannelFaults& f, OutputIndex o, uint32_t t) {
+  f.apply(outMask(o), t);
+  f.onReading(o, 3300, t + 20);
+  f.onReading(o, 3300, t + 21);
+}
+
+void test_faults_message_empty(void) {
+  ChannelFaults f;
+  JsonDocument doc;
+  TEST_ASSERT_TRUE(deserializeJson(doc, faultsMessage(f, 0)) == DeserializationError::Ok);
+  TEST_ASSERT_EQUAL_STRING("faults", doc["type"].as<const char*>());
+  TEST_ASSERT_TRUE(doc["channels"].is<JsonArray>());
+  TEST_ASSERT_EQUAL_UINT32(0, doc["channels"].as<JsonArray>().size());
+}
+
+void test_faults_message_masked_has_countdown(void) {
+  ChannelFaults f;
+  faultAt(f, OUT_RL_IND, 0);                  // retry due at 1021
+  JsonDocument doc;
+  deserializeJson(doc, faultsMessage(f, 521));  // 500 ms left -> rounds up to 1 s
+  JsonArray ch = doc["channels"].as<JsonArray>();
+  TEST_ASSERT_EQUAL_UINT32(1, ch.size());
+  TEST_ASSERT_EQUAL_INT(5, ch[0]["index"].as<int>());
+  TEST_ASSERT_EQUAL_STRING("masked", ch[0]["state"].as<const char*>());
+  TEST_ASSERT_EQUAL_INT(1, ch[0]["retryInS"].as<int>());
+  faultAt(f, OUT_RL_IND, 1021);               // retry 1 fails at 1042, due 3042
+  deserializeJson(doc, faultsMessage(f, 1042));
+  TEST_ASSERT_EQUAL_INT(2, doc["channels"][0]["retryInS"].as<int>());
+  deserializeJson(doc, faultsMessage(f, 1043));
+  TEST_ASSERT_EQUAL_INT(2, doc["channels"][0]["retryInS"].as<int>());  // 1999 ms -> 2
+}
+
+void test_faults_message_latched_and_retrying(void) {
+  ChannelFaults f;
+  faultAt(f, OUT_FL_IND, 0);
+  f.apply(0, 1021);                           // FL_IND now retrying
+  uint32_t t = 2000;
+  for (int k = 1; k <= 6; ++k) {              // RR_IND: six faults -> latched
+    faultAt(f, OUT_RR_IND, t);
+    t += 21 + faultBackoffMs((uint8_t)k);
+  }
+  JsonDocument doc;
+  deserializeJson(doc, faultsMessage(f, t));
+  JsonArray ch = doc["channels"].as<JsonArray>();
+  TEST_ASSERT_EQUAL_UINT32(2, ch.size());
+  TEST_ASSERT_EQUAL_INT(OUT_FL_IND, ch[0]["index"].as<int>());
+  TEST_ASSERT_EQUAL_STRING("retrying", ch[0]["state"].as<const char*>());
+  TEST_ASSERT_FALSE(ch[0]["retryInS"].is<int>());
+  TEST_ASSERT_EQUAL_INT(OUT_RR_IND, ch[1]["index"].as<int>());
+  TEST_ASSERT_EQUAL_STRING("latched", ch[1]["state"].as<const char*>());
+  TEST_ASSERT_FALSE(ch[1]["retryInS"].is<int>());
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
+  RUN_TEST(test_faults_message_empty);
+  RUN_TEST(test_faults_message_masked_has_countdown);
+  RUN_TEST(test_faults_message_latched_and_retrying);
   RUN_TEST(test_get_config_requests_send);
   RUN_TEST(test_set_config_applies_and_parses);
   RUN_TEST(test_set_config_missing_body_is_error);
@@ -309,7 +367,7 @@ int main(int, char**) {
   RUN_TEST(test_test_state_message_reports_the_zone_mask);
   RUN_TEST(test_test_rejects_an_unknown_mode);
   RUN_TEST(test_config_message_carries_the_protocol_version);
-  RUN_TEST(test_protocol_version_is_seven);
+  RUN_TEST(test_protocol_version_is_nine);
   RUN_TEST(test_config_message_carries_the_night_settings);
   RUN_TEST(test_set_wifi_password_valid);
   RUN_TEST(test_set_wifi_password_short_refused);

@@ -176,3 +176,25 @@ std::string testStateMessage(const TestMode& t, const Config& cfg, uint32_t nowM
   serializeJson(doc, out);
   return out;
 }
+
+std::string faultsMessage(const ChannelFaults& f, uint32_t nowMs) {
+  JsonDocument doc;
+  doc["type"] = "faults";
+  JsonArray ch = doc["channels"].to<JsonArray>();
+  for (uint8_t i = 0; i < OUT_COUNT; ++i) {
+    const OutputIndex out = (OutputIndex)i;
+    const FaultState st = f.state(out);
+    if (st == FaultState::Ok) continue;
+    JsonObject e = ch.add<JsonObject>();
+    e["index"] = i;
+    if (st == FaultState::Masked) {
+      e["state"] = "masked";
+      e["retryInS"] = (f.retryInMs(out, nowMs) + 999u) / 1000u;
+    } else {
+      e["state"] = st == FaultState::Latched ? "latched" : "retrying";
+    }
+  }
+  std::string out;
+  serializeJson(doc, out);
+  return out;
+}

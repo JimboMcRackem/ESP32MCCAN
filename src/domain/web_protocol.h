@@ -2,6 +2,7 @@
 #include "domain/config.h"
 #include "domain/can_state.h"
 #include "domain/test_mode.h"
+#include "domain/channel_faults.h"
 #include <cstdint>
 #include <string>
 
@@ -17,7 +18,8 @@
 // with auxOffOnIndicateHighBeam (the indicating pod is always off at Low).
 // Version 8 added the speed and lean number signals (maps.speed, maps.lean),
 // the high-beam-by-speed and cornering settings, and `signals` on `frames`.
-constexpr int kProtocolVersion = 8;
+// Version 9 added the outbound `faults` message (shorted signal channels).
+constexpr int kProtocolVersion = 9;
 
 // Wire-name asymmetry, deliberate and load-bearing: an INBOUND test request
 // names its mode in "mode" (read at web_protocol.cpp:47), while the OUTBOUND
@@ -58,3 +60,9 @@ std::string framesMessage(const CanFrameSnapshot* frames, int count,
 std::string deviceInfoMessage(const DeviceInfo& d);
 std::string errorMessage(const std::string& msg);
 std::string testStateMessage(const TestMode& t, const Config& cfg, uint32_t nowMs);
+// Every output not Ok, in index order:
+// {"type":"faults","channels":[{"index":5,"state":"masked","retryInS":8},
+//                              {"index":8,"state":"latched"}]}
+// retryInS (whole seconds, rounded up) only for "masked"; "retrying" and
+// "latched" carry none. `channels` is [] when everything is Ok.
+std::string faultsMessage(const ChannelFaults& f, uint32_t nowMs);

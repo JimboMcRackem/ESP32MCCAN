@@ -5,7 +5,7 @@ const FUNCS = ["run","leftInd","rightInd","frontBrake","rearBrake",
                "lowBeam","highBeam","highBeamFlash","dayNight","kickStand"];
 const COMBINE = { 0: "Single", 1: "And", 2: "Or" };
 const MAX_BITS = 4;    // must match FunctionMap::MAX_BITS in config.h
-const PROTOCOL_VERSION = 8;   // must match kProtocolVersion in web_protocol.h
+const PROTOCOL_VERSION = 9;   // must match kProtocolVersion in web_protocol.h
 // Must match kScenarioNames in test_mode.cpp — the firmware table is
 // authoritative and rejects anything it does not know.
 const SCENARIOS = ["allOff","drlDay","leftInd","rightInd",
@@ -51,7 +51,8 @@ function connect() {
     if (onMappingTab || document.getElementById("discToggle").checked)
       send({ type: "discovery", enable: true });
   };
-  ws.onclose = () => { setStatus(false); setTimeout(connect, 1500); };
+  // A fault list from a dropped connection is stale: hide it until the device resends.
+  ws.onclose = () => { setStatus(false); renderFaultBanner([]); setTimeout(connect, 1500); };
   ws.onmessage = (ev) => onMessage(JSON.parse(ev.data));
 }
 
@@ -73,9 +74,26 @@ function onMessage(msg) {
     renderTestBanner();
     renderTestOutputs();
   }
+  else if (msg.type === "faults") { renderFaultBanner(msg.channels || []); }
   else if (msg.type === "error") { alert("Device error: " + msg.message); }
   // Anything else is ignored on purpose: a newer firmware broadcasting a
   // message this app does not know must be inert, not fatal.
+}
+
+// Shorted outputs the firmware has switched off (firmware: faultsMessage).
+function renderFaultBanner(channels) {
+  const el = document.getElementById("faultBanner");
+  el.replaceChildren();
+  for (const c of channels) {
+    const name = OUTPUT_NAMES[c.index] || ("output " + c.index);
+    const line = document.createElement("span");
+    line.textContent =
+      c.state === "masked"  ? name + " shorted — off, retrying in " + c.retryInS + " s" :
+      c.state === "latched" ? name + " shorted — off until power cycle" :
+                              name + " shorted — retrying";
+    el.appendChild(line);
+  }
+  el.hidden = channels.length === 0;
 }
 
 function checkVersion(v) {

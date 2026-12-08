@@ -15,6 +15,9 @@
 #include "domain/wifi_settings.h"
 #include "domain/reset_sequence.h"
 #include "domain/reset_feedback.h"
+#include "domain/channel_faults.h"
+#include "domain/diag_scan.h"
+#include "hal/switch_diag_gpio.h"
 #include "version.h"
 #include <esp_ota_ops.h>
 #include <esp_mac.h>
@@ -33,6 +36,16 @@ static const uint32_t kCanBitrate = 500000;
 static const int kEn5vPin   = 4;    // +5V enable: the CAN transceiver's VCC and the quads' THER
 static const int kCanStbPin = 14;   // TJA1042 STB, pulled up on the board (floating = standby)
 static const int kDiagEnPin = 2;    // quad switches' DIAG_EN, pulled down on the chip side
+// Shorted-channel detection (spec 6.3; 2026-12-08 switch-fault design): the
+// shared channel select and one sense line per quad switch, all ADC1 inputs.
+// GPIO 5 and 15 are straps, but are only driven after boot. DIAG_EN is high
+// while CAN is live or any sensed output is driven (test mode), so a sleeping
+// bike leaves the chips in low-power mode with no open-load pull-ups.
+static const int kDiagSel0Pin = 5;
+static const int kDiagSel1Pin = 15;
+static const int kSnsAPin = 34;     // U11: FL_DRL FL_IND RL_DRL RL_IND
+static const int kSnsBPin = 36;     // U12: FR_DRL FR_IND RR_DRL RR_IND
+static const int kSnsCPin = 39;     // U13: RL_BRK RR_BRK (CH3/CH4 spare)
 // Pod brightness PWM, one pin per yellow wire (night-mode spec 6.1). GPIO 13
 // (left) was status LED D5; the factory-reset feedback now shows on the
 // indicators. GPIO 12 (right) is the MTDI strap (HIGH at reset = 1.8 V flash,
@@ -63,6 +76,15 @@ static_assert(sizeof(kOutputPins) / sizeof(kOutputPins[0]) == (size_t)OUT_COUNT,
               "kOutputPins must have one pin per OutputIndex");
 static GpioOutputs g_out(kOutputPins, OUT_COUNT);
 static LedcAuxPwm  g_auxPwm(kAuxPwmPinL, kAuxPwmPinR, kAuxPwmHz);
+static SwitchDiagGpio g_diag(kDiagEnPin, kDiagSel0Pin, kDiagSel1Pin, kSnsAPin, kSnsBPin, kSnsCPin);
+static ChannelFaults  g_faults;    // forces shorted signal outputs off; nothing upstream overrides it
+static DiagScan       g_scan;
+
+// For the serial log only, in OutputIndex order (the app has its own labels).
+static const char* const kOutputNames[OUT_COUNT] = {
+  "FL_DRL", "FL_IND", "FR_DRL", "FR_IND", "RL_DRL", "RL_IND", "RL_BRK",
+  "RR_DRL", "RR_IND", "RR_BRK", "AUX_L", "AUX_R",
+};
 
 static Config      g_cfg;
 static CanState    g_can;
@@ -124,9 +146,16 @@ static void serviceLighting() {
     OutputIntent o = resolveOutputs(s, g_test, g_cfg, now, g_engine, g_testEngine);
     // Same parked gate as the restart: feedback never touches a riding bike.
     const bool parked = g_can.stale(now) || s.kickstand;
-    applyIntent(g_out, g_auxPwm, withResetFeedback(o, parked, g_reset.phase(), now));
+    OutputIntent driven = withResetFeedback(o, parked, g_reset.phase(), now);
+    // Last word on every output: a faulted channel stays off whatever the
+    // flasher, the brake/DRL logic, test mode or the reset feedback want.
+    driven.on = g_faults.apply(driven.on, now);
+    applyIntent(g_out, g_auxPwm, driven);
     g_tickRan = true;
   }
+  // Outside the 10 ms gate, so a sweep (four 1 ms steps) runs at loop speed,
+  // and keeps running between upload chunks.
+  g_scan.service(g_diag, g_faults, diagWanted(!g_can.stale(now), g_faults), micros(), now);
 }
 
 // The update gate. It runs inside an HTTP request, after the server has
@@ -186,8 +215,7 @@ void setup() {
     Serial.println("left aux PWM attach failed: left pod's main LEDs stay dark");
   g_out.begin();      // all twelve outputs LOW before anything else
 
-  pinMode(kDiagEnPin, OUTPUT);
-  digitalWrite(kDiagEnPin, LOW);    // switch diagnostics off until something reads them
+  g_diag.begin();                   // DIAG_EN and both selects low; diagnostics off until CAN is live
   pinMode(kCanStbPin, OUTPUT);
   digitalWrite(kCanStbPin, LOW);    // transceiver normal mode
   pinMode(kEn5vPin, OUTPUT);
@@ -218,6 +246,7 @@ void setup() {
     if (act.sendConfig) {
       g_web.sendTo(client, configMessage(g_cfg));
       g_web.sendTo(client, deviceInfoMessage(currentDeviceInfo()));
+      g_web.sendTo(client, faultsMessage(g_faults, millis()));
     }
     if (act.applyConfig) {
       g_cfg = act.cfgOut;                              // live apply (single-threaded)
@@ -346,6 +375,32 @@ void loop() {
 
   // Keep the app's countdown honest, and re-announce the override to any
   // client that connected after it was set.
+  // Shorted outputs: log each change, tell every phone, and keep the app's
+  // retry countdown moving while any channel is off.
+  static uint32_t lastFaults = 0;
+  if (g_faults.takeChanged()) {
+    for (uint8_t i = 0; i < OUT_COUNT; ++i) {
+      const OutputIndex out = (OutputIndex)i;
+      const FaultState st = g_faults.state(out);
+      if (st == FaultState::Ok) continue;
+      Serial.printf("fault: %s %s (last fault %u mV, fault %u of %u)",
+                    kOutputNames[i],
+                    st == FaultState::Masked ? "off" :
+                    st == FaultState::Latched ? "off until power cycle" : "retrying",
+                    (unsigned)g_faults.lastFaultMv(out), (unsigned)g_faults.faultCount(out),
+                    (unsigned)(kFaultMaxRetries + 1));
+      if (st == FaultState::Masked)
+        Serial.printf(", retry in %u ms", (unsigned)g_faults.retryInMs(out, now));
+      Serial.println();
+    }
+    if (!g_faults.anyFault()) Serial.println("fault: all outputs clear");
+    g_web.broadcast(faultsMessage(g_faults, now));
+    lastFaults = now;
+  } else if (g_faults.anyFault() && now - lastFaults >= 1000) {
+    g_web.broadcast(faultsMessage(g_faults, now));
+    lastFaults = now;
+  }
+
   static uint32_t lastTest = 0;
   if (g_test.kind != TestKind::Off && now - lastTest >= 1000) {
     lastTest = now;
