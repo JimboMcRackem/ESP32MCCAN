@@ -28,7 +28,7 @@ LCSC = {
     '33R|Resistor_SMD:R_0603_1608Metric': {"lcsc": 'C23140', "mpn": '0603WAF330JT5E', "fallback": None, "note": 'basic'},
     '348k|Resistor_SMD:R_0603_1608Metric': {"lcsc": 'C23006', "mpn": '0603WAF3483T5E', "fallback": None, "note": 'extended'},
     '4.7k|Resistor_SMD:R_0603_1608Metric': {"lcsc": 'C23162', "mpn": '0603WAF4701T5E', "fallback": None, "note": 'basic'},
-    '56.2k|Resistor_SMD:R_0603_1608Metric': {"lcsc": 'C23080', "mpn": '0603WAF5622T5E', "fallback": None, "note": 'extended; quad ILIM 0.25 A, must stay inside 54.9-60.4 k'},
+    '43.2k|Resistor_SMD:R_0603_1608Metric': {"lcsc": 'C23053', "mpn": '0603WAF4322T5E', "fallback": None, "note": 'quad ILIM 0.5 A, must stay inside 41.2-45.3 k (back from 56.2 k 2026-12-08: EL360 indicator 0.19 A peak at 14.4 V)'},
     '47k|Resistor_SMD:R_0603_1608Metric': {"lcsc": 'C25819', "mpn": '0603WAF4702T5E', "fallback": None, "note": 'basic'},
     '5.11k|Resistor_SMD:R_0603_1608Metric': {"lcsc": 'C23067', "mpn": '0603WAF5111T5E', "fallback": None, "note": 'extended; quad SNS scale'},
     '634k|Resistor_SMD:R_0603_1608Metric': {"lcsc": 'C65831', "mpn": '0603WAF6343T5E', "fallback": None, "note": 'extended'},

@@ -2253,6 +2253,61 @@ track; no part was added.
 
 | Ref | Was | Now | Why |
 |---|---|---|---|
-| R62–R64 | 43.2 k (C23053), ILIM 0.5 A | **56.2 k 1 %** (C23080, 0603WAF5622T5E), ILIM **0.25 A** (SLVSH18C Table 7-1 band 54.9–60.4 k; 0.19–0.32 A) | The MCU's rail sits behind U10, whose limit (R100, 1.36 A min) is only ~0.5 A above feed A's 0.87 A worst case. One shorted channel at 0.5 A (1.4× in linear mode) could trip U10 and reset the MCU in a loop. At 0.25 A a single short totals ~1.24 A and its channel latches off. 0.25 A is 3× the 80 mA figure of the superseded modules, but **only about 1.1× the 0.167 A per-function budget the spec still carries for the EL360/EL359** (unmeasured). **Before ordering, measure each EL360 function at 14.4 V** (`bring-up.md` Stage 0): if any draws more than ~0.13 A steady, a working lamp could run the channel in current limit and latch it off, and R62–R64 should go back to 43.2 k. Table 7-1 has no band between 0.25 A and 0.5 A. SNS full scale falls to 1.23 V; 80 mA still reads 0.39 V and the fault level is unchanged. |
+| R62–R64 | 43.2 k (C23053), ILIM 0.5 A | **Superseded 2026-12-08: back to 43.2 k (see below).** Was: **56.2 k 1 %** (C23080, 0603WAF5622T5E), ILIM **0.25 A** (SLVSH18C Table 7-1 band 54.9–60.4 k; 0.19–0.32 A) | The MCU's rail sits behind U10, whose limit (R100, 1.36 A min) is only ~0.5 A above feed A's 0.87 A worst case. One shorted channel at 0.5 A (1.4× in linear mode) could trip U10 and reset the MCU in a loop. At 0.25 A a single short totals ~1.24 A and its channel latches off. 0.25 A is 3× the 80 mA figure of the superseded modules, but **only about 1.1× the 0.167 A per-function budget the spec still carries for the EL360/EL359** (unmeasured). **Before ordering, measure each EL360 function at 14.4 V** (`bring-up.md` Stage 0): if any draws more than ~0.13 A steady, a working lamp could run the channel in current limit and latch it off, and R62–R64 should go back to 43.2 k. Table 7-1 has no band between 0.25 A and 0.5 A. SNS full scale falls to 1.23 V; 80 mA still reads 0.39 V and the fault level is unchanged. |
 | D25 | SMBJ24A (C123819) | **SMBJ18A** (C168805, MDD; fallback C151256 Littelfuse) | U14 (BTS7008) is rated 28 V continuous, 35 V suppressed load dump, and feed B has no surge stopper. SMBJ24A clamps at 38.9 V (10/1000 µs) and 50.6 V (8/20 µs); SMBJ18A clamps at 29.2 V at 20.6 A (10/1000 µs), about 38 V only at 103 A 8/20 µs. Standoff 18 V and breakdown ≥ 20 V stay clear of the DC-DC-fed 12 V rail. The 47 Ω R<sub>GND</sub> in Infineon's application circuit was not added: with the clamp under 35 V the internal clamp does not conduct, and adding it meant re-routing around U14. |
 | U10 pin 9 (ON) | open, on its internal 1 MΩ pull-up | **tied to `VCC10`** | Open, it needed < 1 µA leakage to GND (Pin Functions); ~400 kΩ of moisture would hold the whole board off. ON is rated to 80 V; `VCC10` is clamped at 22 V by D21. The -2 auto-retries, so ON never needs to toggle. |
+
+### ILIM back to 43.2 k, 2026-12-08 (EL360 measured)
+
+**This supersedes the R62–R64 row above.** The owner measured one rear EL360 on the bench
+(front units similar), from the supply's display:
+
+| Condition | Current |
+|---|---|
+| ~12.3 V, everything on (DRL + brake + indicator) | 0.17 A |
+| ~12.3 V, indicator alone | 0.12 A |
+| ~12.3 V, brake alone | 0.03 A |
+| ~12.3 V, DRL alone (by difference) | ~0.02 A |
+| **14.4 V, indicator peak** | **0.19 A** |
+
+The indicator is sequential: its current climbs to the peak as the amber LEDs light. 0.19 A is
+the **minimum** of the 56.2 k band (0.19–0.32 A), so a working indicator could run its channel
+into current limit and latch it off. That trips the rule above. Table 7-1 has no band between
+0.25 A and 0.5 A, so **R62–R64 go back to 43.2 k 1 % (C23053), ILIM 0.5 A** (band 41.2–45.3 k;
+43.2 k ± 1 % is 42.8–43.6 k). SNS full scale is 2.46 V again; 0.19 A reads 0.93 V.
+
+The lamp lights DRL and indicator together when both wires are powered. The firmware already
+blanks the indicating corner's DRL and brake (`behavior_engine.cpp`), so the board needs nothing
+for that, and no corner ever draws the 0.17 A "everything on" figure.
+
+**Feed A re-tallied with measured loads (14.4 V, the lamps' worst case):**
+
+- Logic: 3V3 ≤ 0.5 A (WiFi transmit peak taken as continuous) and 5 V ≤ 0.1 A is 2.15 W, about
+  2.5 W in at 85 %: **0.18 A** at 14.4 V (0.21 A at 12 V).
+- Worst normal load is **hazards**: four indicators at 0.19 A peak = 0.76 A (every corner is
+  indicating, so all DRLs and brakes are off). **Feed A ≈ 0.94 A**, against the old 0.87 A budget.
+- Without hazards: one side's two indicators 0.38 A + the other side's two DRLs and one brake
+  ~0.07 A + logic 0.18 A ≈ **0.63 A**.
+
+**One shorted channel at ILIM 0.5 A**, against U10's limit (R100 33 mΩ, **1.36–1.67 A**).
+Table 7-1 gives only a typical 0.5 A for this band; the 0.25 A band's spread (−24 %/+28 %) is
+assumed, so 0.38–0.64 A. Linear-mode peak is up to 1.4 × I<sub>CL</sub>.
+
+| Case | Typical I<sub>CL</sub> 0.5 A | I<sub>CL</sub> at +28 %, 0.64 A | Linear peak, 0.9 A |
+|---|---|---|---|
+| No hazards, an indicator, DRL or brake output shorted | ≈ 0.95–1.0 A | ≈ 1.1 A | ≈ 1.35 A (brief) |
+| Hazards on, one indicator output shorted (its lamp's 0.19 A replaced by the short) | ≈ 1.25 A | **≈ 1.39 A** | ≈ 1.65 A (brief) |
+
+**Verdict: 43.2 k is the right value and is safe for any single short except one corner.**
+Outside hazards a short stays under U10's 1.36 A minimum, even at the linear peak (just).
+With hazards on, a shorted indicator output is under the limit at typical values and reaches it
+only when I<sub>CL</sub> is at the top of its spread, U10 at the bottom of its, the lamps at the
+14.4 V peak and the WiFi at its transmit peak together. Even then U10 current-limits on its
+stress-scaled timer rather than cutting off at once, and the TPS4HC120A's own thermal shutdown
+latches the shorted channel off. **What remains is the firmware:** an indicator is re-enabled
+every flash, and a latched channel stays latched only until its EN toggles, so a dead short on
+an indicator would be re-struck about every 0.67 s. That is closed by the fault handling the
+spec already calls for (§6.3: log, retry with backoff), which the firmware does not have yet:
+read each quad's SNS line with DIAG_EN, treat > ~2.8 V on an enabled channel as a fault, stop
+driving that channel, and retry with backoff. Hardware fallback, only if the bench short test
+trips U10: R100 33 → 30 mΩ (1.50–1.83 A), still under the ≈ 2 A harness fuse.

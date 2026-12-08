@@ -3140,9 +3140,9 @@
 			(embedded_fonts no)
 		)
 	)
-	(text_box "SENSE PATH -- CS -> R_SNS -> 4.7 k -> SNS_x, CLAMPED ON THE ADC SIDE ONLY (Review Focus 4)\nR68-R70 = 5.11 kOhm set the scale: 1.23 V at the 0.25 A limit (K = 1040), 0.39 V at 80 mA.\nOn a fault the SNS pin goes to its 3.2-3.9 V fault level.  R71-R73 (4.7 kOhm)\nthen carry at most (3.9 - 3.3 - 0.3) / 4.7 k = 0.06 mA into the BAT54 (D8-D10, anode SNS_x, cathode\n+3V3_ALW), which holds the ADC pin at ~3.6 V.  The clamp sits on SNS_x deliberately: on the CS\nnode it would have no series resistor to limit its current.\nC44-C46 (10 nF) at the ADC end supply the SAR sample-and-hold charge locally; tau with 4.7 k is tau = (4.7 k + 5.11 k) x 10 nF = 98 us,\nso firmware waits >= 600 us after any DIAG_SEL or DIAG_EN change before reading.  A reading above ~2.8 V means fault, not current."
+	(text_box "SENSE PATH -- CS -> R_SNS -> 4.7 k -> SNS_x, CLAMPED ON THE ADC SIDE ONLY (Review Focus 4)\nR68-R70 = 5.11 kOhm set the scale: 2.46 V at the 0.5 A limit (K = 1040), 0.93 V at the EL360's 0.19 A.\nOn a fault the SNS pin goes to its 3.2-3.9 V fault level.  R71-R73 (4.7 kOhm)\nthen carry at most (3.9 - 3.3 - 0.3) / 4.7 k = 0.06 mA into the BAT54 (D8-D10, anode SNS_x, cathode\n+3V3_ALW), which holds the ADC pin at ~3.6 V.  The clamp sits on SNS_x deliberately: on the CS\nnode it would have no series resistor to limit its current.\nC44-C46 (10 nF) at the ADC end supply the SAR sample-and-hold charge locally; tau with 4.7 k is tau = (4.7 k + 5.11 k) x 10 nF = 98 us,\nso firmware waits >= 600 us after any DIAG_SEL or DIAG_EN change before reading.  A reading above ~2.8 V means fault, not current."
 		(exclude_from_sim no)
-		(at 460.0 68.44 0)
+		(at 460.0 69.92 0)
 		(size 103.19 13.84)
 		(margins 0.9525 0.9525 0.9525 0.9525)
 		(stroke
@@ -3158,12 +3158,12 @@
 			)
 			(justify left top)
 		)
-		(uuid "2f9282c4-ae08-599e-b084-0777024841d5")
+		(uuid "3688c253-22e2-5050-99f7-54a3caaa5eef")
 	)
-	(text_box "CURRENT LIMIT, THERMAL MODE, FAULT, GROUND\nILIM: R62-R64 = 56.2 kOhm 1 % -> 0.25 A per channel (Table 7-1 band 54.9-60.4 k).\nTHERMAL: Version A latches a channel off after thermal shutdown until its EN toggles, so the\nfirmware owns retry with backoff (spec 6.3) -- the same behaviour the old THER pull-up gave.\nFAULT, LPM: not connected -- no GPIO left; the per-chip sense line reports faults (3.2-3.9 V).\nLOW-POWER MODE: with DIAG_EN low and every ON channel under 83 mA the chip idles in LPM; above\n130-200 mA it wakes and the 0.25 A limit and thermal shutdown apply; a hard short trips at 3.5 A.\nVBB is rated 28 V continuous / 35 V load dump; VBAT exceeds 28 V only in a timer-limited surge.\nThe GND pad and the exposed pad go straight to GND: feed A's LTC4380 already blocks reverse\npolarity, so TI's GND resistor/diode network is not fitted."
+	(text_box "CURRENT LIMIT, THERMAL MODE, FAULT, GROUND\nILIM: R62-R64 = 43.2 kOhm 1 % -> 0.5 A per channel (Table 7-1 band 41.2-45.3 k).  Back from 56.2 k\n(0.25 A) 2026-12-08: the EL360 indicator peaks at 0.19 A at 14.4 V, the 0.25 A band's minimum.\nTHERMAL: Version A latches a channel off after thermal shutdown until its EN toggles, so the\nfirmware owns retry with backoff (spec 6.3) -- the same behaviour the old THER pull-up gave.\nFAULT, LPM: not connected -- no GPIO left; the per-chip sense line reports faults (3.2-3.9 V).\nLOW-POWER MODE: with DIAG_EN low and every ON channel under 83 mA the chip idles in LPM; above\n130-200 mA it wakes and the 0.5 A limit and thermal shutdown apply; a hard short trips at 3.5 A.\nVBB is rated 28 V continuous / 35 V load dump; VBAT exceeds 28 V only in a timer-limited surge.\nThe GND pad and the exposed pad go straight to GND: feed A's LTC4380 already blocks reverse\npolarity, so TI's GND resistor/diode network is not fitted."
 		(exclude_from_sim no)
 		(at 460.0 50.14 0)
-		(size 103.19 16.8)
+		(size 103.19 18.28)
 		(margins 0.9525 0.9525 0.9525 0.9525)
 		(stroke
 			(width 0)
@@ -3179,46 +3179,6 @@
 			(justify left top)
 		)
 		(uuid "62e813e7-ccf4-5f85-8030-0abef15931e8")
-	)
-	(text_box "AUX STAGE (2026-11-13) -- U14 POD SWITCH, U15/U16 PWM BUFFERS, J10/J11 POD TAILS\nSpec: docs/superpowers/specs/2026-11-13-aux-stage-design.md.  Pods measured 2026-11-12: 3.2 A each\nworst case (12 V, full beam), drawn as pulses at the PWM rate.  Re-measured 2026-12-02: BLUE is the PWM input (2.4 k to black), 150 Hz;\nYELLOW is a second +12 V input, which Oxford's harness ties to red (2026-11-12's \"yellow = PWM\" was a labelling slip).\nU14 (BTS7008-2EPA) switches both pods from VBAT_B (feed B): OUT0 -> POD_L_P, OUT1 -> POD_R_P.  7.5 A nominal per channel and an\noverload trip of 77-99 A (IL(OVL0), Rev. 1.21 p.33), so the pods' input- capacitor inrush cannot trip it -- the bench inrush test\nconfirms this, it does not size it.  IN0/IN1 take OUT_AUX_L/R through R76/R77 (4.7 k) with R74/R75 (47 k) pull-downs: 3.0 V high\nagainst VDI(TH) 2.0 V max, low at reset.  DEN and DSEL are pulled down (R78, R79): no GPIO is left for pod diagnosis, so IS only\ncarries RSENSE R80 (1.2 k, Infineon typical, > 820 Ohm required).  C67 100 nF 100 V and C68 220 uF 63 V hold VBAT_B against the pulses;\nC69/C70 10 nF 100 V at the outputs.  Pod returns: GND_B.\nU15/U16 (Nexperia 74AHCT1G126GV, SOT-23-5, +5V, TTL inputs; one per pod -- the dual 2G126DC had no stock) buffer AUX_PWM (GPIO 13, R81\npull-down) to the left pod's PWM (POD_L_PWM) and AUX_PWM_R (GPIO 12, R36 strap pull-down on mcu_can) to the right: one LEDC channel per\npod.  Each buffer's ACTIVE-HIGH enable is that pod's OUT_AUX_x, so the PWM is driven only while its pod is powered -- never into an\nunpowered pod -- and idles low on R86/R87 (100 k).\nPWM PROTECTION: Y -> R82/R83 330 R -> clamp node (D26/D27 BZT52C5V6 to GND) -> R84/R85 220 R 1206 -> wire.  A PWM wire shorted to 12 V\n(e.g. pod yellow on pad 3) puts 29 mA into the Zener and 0.19 W into the 1206.  The 330 R holds the buffer's output clamp current\ninside IOK = 20 mA even with +5V off (6 V - 0.6 V) / 330 = 16 mA.  The pod's PWM input is 2.4 k to black (measured 2026-12-02): 550 R\nin series gives 5 V x 2.4 k / 2.95 k = 4.07 V high at 1.7 mA, against Oxford's ~4.2 V.\nHARNESS: pad 1 -> pod red AND pod yellow, spliced at the plug (1.0 mm2, crimp or solder + heatshrink, no tap connectors: yellow likely\ncarries the main-beam current).  Pad 2 -> black.  Pad 3 -> blue.  Pad 4 (J10.4, J11.4) not connected."
-		(exclude_from_sim no)
-		(at 460.0 83.78 0)
-		(size 103.19 31.6)
-		(margins 0.9525 0.9525 0.9525 0.9525)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(fill
-			(type none)
-		)
-		(effects
-			(font
-				(size 0.8 0.8)
-			)
-			(justify left top)
-		)
-		(uuid "63d75489-09c0-5245-b261-97efbfcb6cc1")
-	)
-	(text_box "HARNESS TAILS (D5) -- SOLDERED WIRE, NOT CONNECTORS\nJ3 front: FL_DRL, FL_IND, FR_DRL, FR_IND, GND.  J4 rear part 1: RL_DRL, RL_IND, RL_BRK, GND.\nJ5 rear part 2: RR_DRL, RR_IND, RR_BRK.  J8: CAN twisted pair.\nJ4 and J5 are one 7-core cable through one gland, split across two tails only because KiCad's Connector_Wire relief footprints stop at\n1x06; the 7-core run has one return (spec 3.1), on J4. The Superseal joints sit out on the harness.  The _Relief footprints' second,\nunplated hole per conductor is the strain relief: nothing else mechanically restrains these wires."
-		(exclude_from_sim no)
-		(at 460.0 116.88 0)
-		(size 103.19 10.88)
-		(margins 0.9525 0.9525 0.9525 0.9525)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(fill
-			(type none)
-		)
-		(effects
-			(font
-				(size 0.8 0.8)
-			)
-			(justify left top)
-		)
-		(uuid "76602bcd-e47c-5067-8c57-a4dec04f931c")
 	)
 	(text_box "U13 CH3, CH4 -- SPARE.  (CH3 was held for AUX_MODE, superseded 2026-11-13: the pods take PWM on blue.)\nBoth spare inputs are pulled down (R60, R61) and both spare outputs are no-connect."
 		(exclude_from_sim no)
@@ -3260,6 +3220,26 @@
 		)
 		(uuid "8af0977f-9011-5cf2-b316-73541fab9d1f")
 	)
+	(text_box "HARNESS TAILS (D5) -- SOLDERED WIRE, NOT CONNECTORS\nJ3 front: FL_DRL, FL_IND, FR_DRL, FR_IND, GND.  J4 rear part 1: RL_DRL, RL_IND, RL_BRK, GND.\nJ5 rear part 2: RR_DRL, RR_IND, RR_BRK.  J8: CAN twisted pair.\nJ4 and J5 are one 7-core cable through one gland, split across two tails only because KiCad's Connector_Wire relief footprints stop at\n1x06; the 7-core run has one return (spec 3.1), on J4. The Superseal joints sit out on the harness.  The _Relief footprints' second,\nunplated hole per conductor is the strain relief: nothing else mechanically restrains these wires."
+		(exclude_from_sim no)
+		(at 460.0 118.36 0)
+		(size 103.19 10.88)
+		(margins 0.9525 0.9525 0.9525 0.9525)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(effects
+			(font
+				(size 0.8 0.8)
+			)
+			(justify left top)
+		)
+		(uuid "8e20589d-b21c-5ed2-b246-89e5faf2da30")
+	)
 	(text_box "INPUTS -- WHY EVERY IN NET IS LOW AT RESET\nEach OUT_* GPIO reaches its IN pin through R_IN_SERIES (4.7 kOhm, TI 7.3.7.5) and the IN net\ncarries R_IN_PULLDOWN (47 kOhm) to GND, so no channel can light while the ESP32 is in reset, in\ndownload mode or asleep.  Driven high: 3.3 V x 44.0 k / (44.0 k + 4.7 k) = 2.98 V against\nVIH = 1.5 V (47 k in parallel with the 0.7 M minimum internal pull-down).  Series R40-R49,\npull-downs R50-R61.\nDIAG_EN_Q, DIAG_SEL0_Q and DIAG_SEL1_Q are shared by all three chips.  Their 4.7 kOhm series resistors and the 47 kOhm DIAG_EN_Q pull-\ndown live on mcu_can; SEL0/SEL1 have no external pull (their level is irrelevant while DIAG_EN is low)."
 		(exclude_from_sim no)
 		(at 460.0 34.8 0)
@@ -3279,6 +3259,26 @@
 			(justify left top)
 		)
 		(uuid "c25342f8-6f29-55d3-9895-d79d6a0ecd8e")
+	)
+	(text_box "AUX STAGE (2026-11-13) -- U14 POD SWITCH, U15/U16 PWM BUFFERS, J10/J11 POD TAILS\nSpec: docs/superpowers/specs/2026-11-13-aux-stage-design.md.  Pods measured 2026-11-12: 3.2 A each\nworst case (12 V, full beam), drawn as pulses at the PWM rate.  Re-measured 2026-12-02: BLUE is the PWM input (2.4 k to black), 150 Hz;\nYELLOW is a second +12 V input, which Oxford's harness ties to red (2026-11-12's \"yellow = PWM\" was a labelling slip).\nU14 (BTS7008-2EPA) switches both pods from VBAT_B (feed B): OUT0 -> POD_L_P, OUT1 -> POD_R_P.  7.5 A nominal per channel and an\noverload trip of 77-99 A (IL(OVL0), Rev. 1.21 p.33), so the pods' input- capacitor inrush cannot trip it -- the bench inrush test\nconfirms this, it does not size it.  IN0/IN1 take OUT_AUX_L/R through R76/R77 (4.7 k) with R74/R75 (47 k) pull-downs: 3.0 V high\nagainst VDI(TH) 2.0 V max, low at reset.  DEN and DSEL are pulled down (R78, R79): no GPIO is left for pod diagnosis, so IS only\ncarries RSENSE R80 (1.2 k, Infineon typical, > 820 Ohm required).  C67 100 nF 100 V and C68 220 uF 63 V hold VBAT_B against the pulses;\nC69/C70 10 nF 100 V at the outputs.  Pod returns: GND_B.\nU15/U16 (Nexperia 74AHCT1G126GV, SOT-23-5, +5V, TTL inputs; one per pod -- the dual 2G126DC had no stock) buffer AUX_PWM (GPIO 13, R81\npull-down) to the left pod's PWM (POD_L_PWM) and AUX_PWM_R (GPIO 12, R36 strap pull-down on mcu_can) to the right: one LEDC channel per\npod.  Each buffer's ACTIVE-HIGH enable is that pod's OUT_AUX_x, so the PWM is driven only while its pod is powered -- never into an\nunpowered pod -- and idles low on R86/R87 (100 k).\nPWM PROTECTION: Y -> R82/R83 330 R -> clamp node (D26/D27 BZT52C5V6 to GND) -> R84/R85 220 R 1206 -> wire.  A PWM wire shorted to 12 V\n(e.g. pod yellow on pad 3) puts 29 mA into the Zener and 0.19 W into the 1206.  The 330 R holds the buffer's output clamp current\ninside IOK = 20 mA even with +5V off (6 V - 0.6 V) / 330 = 16 mA.  The pod's PWM input is 2.4 k to black (measured 2026-12-02): 550 R\nin series gives 5 V x 2.4 k / 2.95 k = 4.07 V high at 1.7 mA, against Oxford's ~4.2 V.\nHARNESS: pad 1 -> pod red AND pod yellow, spliced at the plug (1.0 mm2, crimp or solder + heatshrink, no tap connectors: yellow likely\ncarries the main-beam current).  Pad 2 -> black.  Pad 3 -> blue.  Pad 4 (J10.4, J11.4) not connected."
+		(exclude_from_sim no)
+		(at 460.0 85.26 0)
+		(size 103.19 31.6)
+		(margins 0.9525 0.9525 0.9525 0.9525)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(effects
+			(font
+				(size 0.8 0.8)
+			)
+			(justify left top)
+		)
+		(uuid "fe41d1ed-9296-501d-ad87-04c0a45c8ceb")
 	)
 	(no_connect
 		(at 165.1 175.26)
@@ -11205,7 +11205,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "56.2k"
+		(property "Value" "43.2k"
 			(at 230.251 60.96 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12701,7 +12701,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "56.2k"
+		(property "Value" "43.2k"
 			(at 230.251 264.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14637,7 +14637,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "56.2k"
+		(property "Value" "43.2k"
 			(at 230.251 162.56 0)
 			(show_name no)
 			(do_not_autoplace no)
