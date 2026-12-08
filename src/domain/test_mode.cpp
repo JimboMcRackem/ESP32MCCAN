@@ -74,6 +74,9 @@ bool scenarioByName(const char* name, LogicalState& out) {
 OutputIntent resolveOutputs(const LogicalState& real, const TestMode& t,
                             const Config& cfg, uint32_t nowMs,
                             EngineState& est, EngineState& testEst) {
+  // A test drives the pods itself, so the real engine's pods count as off:
+  // when the test ends they cold-start staged and staggered again.
+  if (t.kind != TestKind::Off) est.podOnL = est.podOnR = false;
   switch (t.kind) {
     case TestKind::Scenario:
       // A night scenario must show night even with DayNight unassigned.

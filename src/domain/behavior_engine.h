@@ -26,6 +26,12 @@ struct EngineState {
   AuxLevel prevL = AuxLevel::Off, prevR = AuxLevel::Off;
   uint32_t dutyMs = 0;
   bool     dutyInit = false;             // false until the first tick
+
+  // Staged start-up (see kPodDrlHoldMs): whether each pod is powered, when it
+  // was powered, and whether its start-up ramp has finished.
+  bool     podOnL = false, podOnR = false;
+  uint32_t podStartL = 0, podStartR = 0;
+  bool     rampDoneL = false, rampDoneR = false;
 };
 
 // Fastest a lit pod's duty may move, in percent per second, so a pod glides
@@ -34,6 +40,15 @@ struct EngineState {
 // turning on or off, or switching between Low and Full, goes straight to its
 // target, as it did before smoothing existed.
 constexpr float kAuxSlewPctPerS = 250.0f;
+
+// Staged start-up, matching Oxford's own switch: a pod that is powered from
+// off shows only its DRL (duty 0) for kPodDrlHoldMs, then its main beam ramps
+// in a straight line to its target over kPodRampMs. A pod that is already on
+// changes level instantly. A pod does not power up within kPodStaggerMs of
+// the other pod powering up; on the same tick, the left pod goes first.
+constexpr uint32_t kPodDrlHoldMs = 200;
+constexpr uint32_t kPodRampMs    = 300;
+constexpr uint32_t kPodStaggerMs = 150;
 
 OutputIntent computeOutputs(const LogicalState& s, const Config& cfg,
                             uint32_t nowMs, EngineState& est);
