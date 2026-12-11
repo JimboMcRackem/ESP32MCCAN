@@ -40,7 +40,7 @@ The zone is x 55.75–134.25, from 15 mm beyond the antenna edge to y 21.44, at 
 
 `build_housing.py` imports the board STEP (`ref/mccan-board.step`, 163 bodies) and places it on the
 standoffs. It adds envelope blocks (courtyard × height) for the 20 parts whose height does not come
-from a resolved 3D model, L2 among them at its datasheet 25.0 mm max. Then it runs Fusion's interference
+from a resolved 3D model, L2 among them at its datasheet 26.0 mm max (Würth 7448030509 since 2026-12-11; was 25.0 mm). Then it runs Fusion's interference
 analysis.
 
 | Check | Result |

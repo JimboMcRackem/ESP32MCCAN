@@ -47,7 +47,7 @@
 # 22 mOhm, because they carry the entire 7.0 A night load and their loss lands on the
 # 150 cm2 heat-spreader plate, which is sized for ~2.9 W total.
 #   L1 = Vishay IHLP-4040DZ-01, 1.5 uH   ->  5.80 mOhm max
-#   L2 = Wurth WE-CMBNC 7448031002       -> 6.3 mOhm max per winding = 12.6 mOhm
+#   L2 = Wurth WE-CMBNC 7448030509       -> 32 mOhm max per winding = 64 mOhm (was 7448031002, 6.3 mOhm, until 2026-12-11)
 #   total 18.40 mOhm, 0.90 W at 7.0 A, 16.4% inside the ceiling.
 # The eFuse pass pair and R100 add to that budget: 2 x 0.8 mOhm plus 33 mOhm (re-sized
 # 2026-11-13, no pod on feed A) -- 30 mW at feed A's 0.9 A worst case.  Spec 4.2 accounts for it; do not re-spend it here.
@@ -89,7 +89,7 @@ COMPS = [
 
     # ---- input filter, shifted right by SH
     ("D2", "Device:D_TVS",                66.04 + SH,  80.01, 270, "SMBJ24A", ""),
-    ("L2", "mccan_parts:CM_CHOKE_4T",     81.28 + SH,  78.74,   0, "7448031002", ""),
+    ("L2", "mccan_parts:CM_CHOKE_4T",     81.28 + SH,  78.74,   0, "7448030509", ""),
     ("R2", "Device:R",                    81.28 + SH,  69.85,  90, "0R (link)", ""),
     ("R3", "Device:R",                    81.28 + SH,  87.63,  90, "0R (link)", ""),
     ("C1", "Device:C",                    93.98 + SH,  80.01,   0, "100nF 100V", ""),
