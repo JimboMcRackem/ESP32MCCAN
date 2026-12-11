@@ -26,11 +26,11 @@ thermal record is §9 (kept at §9 because the generator scripts cite it there).
 | Hole centres, from the top-left corner (antenna edge at the top) | (5, 5), (135, 5), (5, 95), (135, 95) mm |
 | Tallest part, top side | **L2, 26.0 mm max** above the board (Würth 7448030509 choke, THT, seated on its own moulded base; no separate standoff; it replaced the 25.0 mm 7448031002 on 2026-12-11). Its body is 23.0 × 13.5 mm max. The KiCad 3D model stands only 21.3 mm, so size the enclosure from the datasheet, not the STEP. Next are C3 and C68, about 10.5 mm |
 | Bottom side | No parts. The THT leads of J2 and L2 and the soldered wire tails protrude: use standoffs of **at least 5 mm** |
-| Cable edge | The **bottom** 140 mm edge. All eight wire tails in one row (J1, J3, J4, J5, J8, J10, J9, J11), spanning about 122 mm |
+| Cable edge | The **bottom** 140 mm edge. All seven wire tails in one row (J3, J4, J5, J8, J10, J1, J11; eight until J9 went with the single feed, 2026-12-11), spanning about 108 mm (pads x 21–129) |
 | Antenna edge | The **top** edge, opposite the cables (§2) |
 | Internal depth | Standoff + 1.6 mm + 26 mm + clearance: **at least ~37 mm**. The layout spec assumed about 50 mm, which fits |
 | Service loop | Enough slack on every tail to lift the board out with the glands slackened. Nothing unplugs |
-| Lid-off access | J2 (programming), SW1 (BOOT) and SW2 (EN) beside it, and the 30 test pads. Normal updates are over WiFi, so the lid stays on in service |
+| Lid-off access | J2 (programming), SW1 (BOOT) and SW2 (EN) beside it, and the 29 test pads. Normal updates are over WiFi, so the lid stays on in service |
 
 ## 2. Antenna clearance
 
@@ -47,14 +47,14 @@ flush with the board edge (Espressif's module-on-edge placement).
 
 ## 3. Glands and the cable wall
 
-**Seven glands on the bottom wall**, one per sheathed cable: feed A, front, rear (J4 + J5 are one
-7-core cable), CAN, pod L, feed B, pod R. The pad row, cable sizes, sheathing rule and strain
+**Six glands on the bottom wall** (seven until the single feed, 2026-12-11), one per sheathed
+cable: front, rear (J4 + J5 are one 7-core cable), CAN, pod L, feed, pod R. The pad row, cable sizes, sheathing rule and strain
 relief are in `harness.md` §2. That is the authority; this section only adds the box's side.
 
-- The tails span about 122 mm of a 140 mm edge, about 17 mm per gland on average. Glands that do
+- The tails span about 108 mm of a 140 mm edge, about 18 mm per gland on average. Glands that do
   not fit one row can go in two rows on the same wall: the tails are soldered wires, not panel
   connectors, so they fan out inside the box.
-- Keep the CAN gland away from the two feed glands where the row allows.
+- Keep the CAN gland away from the feed gland where the row allows.
 - **[TO CONFIRM]** Gland sizes and cutout spacing, against the cables actually bought. The old
   M12/M16 figures belonged to the retired RGB, Denali and power runs.
 
@@ -65,7 +65,7 @@ once installed. Criteria, in priority order:
 
 1. Internal space for §1: 140 × 100 mm plus the service loop, and at least ~35 mm internal depth.
 2. Plastic throughout, with no metal inserts in the antenna zone (§2).
-3. A bottom wall that takes seven glands (§3).
+3. A bottom wall that takes six glands (§3).
 4. Mounting bosses or a flat floor for four standoffs at the §1 hole pattern.
 5. Fits the space under the fairing next to the charge board. **[TO CONFIRM]** by trial fit.
 
@@ -101,10 +101,10 @@ better and is kinder over thermal cycles.
 
 | Must be masked | Why |
 |---|---|
-| The wire-tail pads J1, J3, J4, J5, J8, J9, J10, J11 | Coating insulates; the wires are soldered after coating or need rework access |
+| The wire-tail pads J1, J3, J4, J5, J8, J10, J11 | Coating insulates; the wires are soldered after coating or need rework access |
 | J2, the programming header | Needed for flashing |
 | SW1 and SW2 | Coating inside a tactile switch stops it working |
-| Test pads TP1–TP30 | Needed for bring-up and fault-finding |
+| Test pads TP1–TP29 | Needed for bring-up and fault-finding |
 | The antenna keep-out (§2) | Coating over the antenna detunes it |
 | The vent | Coating would seal the membrane |
 
@@ -130,26 +130,27 @@ Espressif's circuit. Any adapter other than the programmer board needs its DTR a
 
 **Decided in the layout spec (§6): no heat-spreader plate; copper alone carries the heat, at an
 85 °C design ambient inside the box.** The box is an ordinary sealed plastic box. The tally that
-confirms the decision (2026-11-14):
+confirms the decision (2026-11-14; re-tallied 2026-12-11 for the single feed):
 
 | Part | Loss | θJA used | Tj at 85 °C | Verdict |
 |---|---|---|---|---|
-| Q13, Q14 SQJ461EP (feed B reverse-polarity P-FETs, in parallel), each | 3.2² × 25.6 mΩ (16 mΩ × 1.6, hot) = **0.26 W** | 65 °C/W, datasheet PCB-mounted, not scaled down | **≈ 102 °C** | PASS |
-| U14 BTS7008-2EPA (pod switch) | 2 × 3.2² × 16 mΩ (max, 150 °C) = 0.33 W | 30.9 K/W (JEDEC 2s2p); EP on the solid `VBAT_B` pours | ≈ 95 °C | PASS |
+| Q13, Q14 SQJ461EP (the feed's reverse-polarity P-FETs, in parallel), each | 3.75² × 25.6 mΩ (16 mΩ × 1.6, hot) = **0.36 W** (0.26 W at 3.2 A before the single feed) | 65 °C/W, datasheet PCB-mounted, not scaled down | **≈ 108 °C** | PASS |
+| U14 BTS7008-2EPA (pod switch) | 2 × 3.2² × 16 mΩ (max, 150 °C) = 0.33 W | 30.9 K/W (JEDEC 2s2p); EP on the solid `VBAT_PROT` pours | ≈ 95 °C | PASS |
 | U11–U13 TPS4HC120A | 4 × 0.08² × 250 mΩ (150 °C) = 6 mW per chip, plus quiescent (bounded at 10 mA × 14.4 V = 0.14 W, not read from the datasheet) | 32.1 °C/W | ≤ 90 °C | PASS |
 | U1 LM5164 (3V3) | 1.65 W out at an assumed 80 % → 0.41 W (bound) | 43.4 °C/W | ≈ 103 °C | PASS |
 | U2 LM5164 (5 V) | 0.5 W out at an assumed 75 % → 0.17 W | 43.4 °C/W | ≈ 92 °C | PASS |
-| R100 33 mΩ | 0.87² × 33 mΩ = 25 mW of 1 W | — | — | PASS |
-| Q10/Q11 IPT007N06N | 0.87² × 0.7 mΩ ≈ 0.5 mW each | — | — | PASS |
-| D2 SMBJ24A, D25 SMBJ18A, D24 Zener | 0 in steady state (standoff above 14.4 V) | — | — | PASS |
-| **Board total** | **≈ 1.4–1.6 W** | | | |
+| F1 Nano2 4 A (logic branch) | ≈ 1.2² × its cold resistance: tens of mW **[TO CONFIRM]** the resistance from the 452 datasheet | — | — | PASS |
+| D25 SMBJ18A, D24 Zener | 0 in steady state (standoff above 14.4 V) | — | — | PASS |
+| **Board total** | **≈ 1.6–1.8 W** | | | |
 
-Loads behind the tally: pods 3.2 A each (6.4 A on feed B), signal channels ≤ 0.08 A, feed A
-≤ 0.87 A, 3V3 ≤ 0.5 A (WiFi transmit peak taken as continuous), 5 V ≤ 0.1 A.
+Loads behind the tally: pods 3.2 A each (6.4 A), the logic branch ≤ 1.2 A (signal channels
+≤ 0.08 A each, 3V3 ≤ 0.5 A with the WiFi transmit peak taken as continuous, 5 V ≤ 0.1 A), all
+through Q13/Q14: 7.5 A. The LTC4380 and its FETs (R100, Q10/Q11, D2) went with feed A on
+2026-12-11.
 
-**Why two P-FETs.** One SQJ461EP carrying all 6.4 A loses 0.85–1.05 W once hot and reaches
-128–153 °C: over the 125 °C line. Two in parallel share current well (R<sub>DS(on)</sub> rises
-with temperature, so the hotter FET sheds current to the cooler one), and each sits near 102 °C.
+**Why two P-FETs.** One SQJ461EP carrying all 7.5 A loses about 1.4 W once hot and runs far
+over the 125 °C line (it was already 128–153 °C at 6.4 A). Two in parallel share current well (R<sub>DS(on)</sub> rises
+with temperature, so the hotter FET sheds current to the cooler one), and each sits near 108 °C.
 The options not taken were an N-FET ideal diode, reinstating a plate, and lowering the design
 ambient (65 °C still leaves one FET at about 125 °C).
 

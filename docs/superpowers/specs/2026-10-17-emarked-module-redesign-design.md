@@ -280,11 +280,10 @@ loom from 14 wires to 12.
 | Rear | 7 | 2× DRL, 2× IND, 2× BRK, 1 shared return (333 mA worst case). **One 7-core cable through one gland, landed on the board as two tails**: J4 (4 pins: `RL_DRL`, `RL_IND`, `RL_BRK`, return) and J5 (3 pins: `RR_DRL`, `RR_IND`, `RR_BRK`), because KiCad's wire-relief footprints stop at 1×06. The return stays single |
 | Pods | 4 per pod | per pod: +12 V (red, with yellow spliced to it), return (black), PWM (blue). Corrected 2026-12-02. Pod returns do **not** share with signal returns or the logic ground |
 | CAN | 2 | CAN H / CAN L |
-| Feed A | 2 | aux circuit +, − — logic and the ten signal channels. **Revised 2026-11-12:** no longer carries `AUX_L`; on aux 1 or aux 2 (§4.1.1) |
-| Feed B | 2 | aux circuit +, − — **revised 2026-11-12:** both pods, `AUX_L` and `AUX_R`, on the 15 A aux 3; 6.4 A worst case (§4.1.1) |
+| Feed | 2 | aux circuit +, − — **single feed since 2026-12-11:** everything (both pods, logic, signal lamps) on the 15 A aux 3 behind a 10 A slow-blow, 7.5 A worst case (§4.1.1). Until then two feeds: feed A (logic and signals, aux 1 or 2) and feed B (the pods, aux 3) |
 
-(Board references, 2026-10-18: Feed A J1, Feed B J9, Front J3 (5 pins), Rear J4 + J5, CAN J8.
-The pod tail is not on the board; it waits on the kit.)
+(Board references, 2026-12-11: Feed J1, Front J3 (5 pins), Rear J4 + J5, CAN J8, pods J10 / J11.
+J9, feed B's tail, went with the single feed; J1 took its place on the board.)
 
 (Shared-return currents are two units at the listed 2 W each: 2 × 0.167 A = 333 mA. That is each
 unit's headline figure, so it assumes 2 W is the unit's total. Re-check it against the §9.2
@@ -301,45 +300,39 @@ defect.
 
 ## 4. Hardware architecture
 
-```
- FEED A --[4 A]--+   1 of 2 available aux circuits (5 A each). 2.60 A @ 12 V
-                 v
-       +------------------+
-       | INPUT PROTECTION |  LTC4380 + 2 FETs, rev. polarity + overcurrent
-       | 24 V TVS, pi+CM  |
-       +--------+---------+
-             VBAT_A (~12 V)
-        +--------+---------+------------------+
-        v                  v                  v
- +-------------+   +-----------------+  +------------------+
- | 3V3 BUCK    |   | QUAD SMART HS   |  | SMART HS  AUX_L  |
- | +3V3_ALW    |   | x3: 10 ch+2 spr |  | limit 3.0-3.5 A: |
- | + 5V gated  |   | 80/20 mA, see §3|  | MUST trip before |
- +------+------+   +-----------------+  | feed A's 4 A fuse|
-        |                  ^ 10 GPIO    +------------------+
-        |     +------------+------------+        ^ 1 GPIO
-        +---->| ESP32-WROOM-32E-N8      |--------+
-              | 12 GPIO out, pulled dn  |
-              | deep sleep <- EXT1 wake |
-              +--+--------+----------+--+
-                 | TWAI              | 1 GPIO
-        +--------+-----+             v
-        | TJA1042T/3   |     +------------------+
-        | listen-only, |     | SMART HS  AUX_R  |
-        | HW-enforced  |     +--------+---------+
-        +------+-------+              ^ VBAT_B
-               |                 +----+----+
-               v                 | rev pol |
-          CAN H / L              | 24V TVS |
-                                 +----+----+
-                                      ^
-                       FEED B --[3 A]-+  2.17 A @ 12 V
+**Single feed since 2026-12-11** (§4.1.1). The two-feed diagram this replaced is in git history.
 
- Two power domains. VBAT_A and VBAT_B are NEVER diode-OR'd: joining them puts
- both pods back through one 5 A fuse (see 4.1.1). Returns common at a single
- star point; pod L's 2.17 A return does not share copper with the logic pour.
- A third aux circuit exists but is occupied -- if freed, pod L moves to it and
- feed A drops to 0.46 A, so keep AUX_L's switch on its own domain island.
+```
+ FEED (J1) --[10 A slow-blow, harness]--  aux 3, 15 A circuit. 7.5 A worst case
+                 |
+        +--------+---------+
+        | Q13 || Q14       |  SQJ461EP P-FETs, reverse polarity (D24 clamp, R108 pull-down)
+        | SMBJ18A (D25)    |  the only clamp: 29.2 V at 20.6 A
+        +--------+---------+
+             VBAT_PROT
+        +--------+-------------------------------+
+        |                                        v
+   [F1 4 A slow-blow]                    +------------------+
+        |                                | U14 BTS7008-2EPA |  AUX_L, AUX_R: 3.2 A each,
+   L2 common-mode, L1 pi                 | per-channel limit|  pod returns on GND_IN,
+        |                                +------------------+  connector side of L2
+       VBAT (~1.2 A)
+        +--------+-------------------+
+        v                            v
+ +-------------+            +-----------------+
+ | 3V3 BUCK    |            | QUAD SMART HS   |
+ | +3V3_ALW    |            | x3: 10 ch+2 spr |
+ | + 5V gated  |            +-----------------+
+ +------+------+                     ^ 10 GPIO
+        |     +-------------------------+
+        +---->| ESP32-WROOM-32E-N8      |---- 2 GPIO -> U14 (pod enables), 2 PWM -> pods
+              | deep sleep <- EXT1 wake |
+              +-----------+-------------+
+                          | TWAI
+                   TJA1042T/3 listen-only -> CAN H / L
+
+ Two grounds: GND_IN (the feed's return, the pod returns, the TVS) and GND (the logic),
+ joined only through L2's second winding (R3 is its DNP bypass).
 ```
 
 ### 4.1 Load budget
@@ -394,6 +387,57 @@ to stay under 5 A and = 13.9 V to stay inside the derated 3.75 A, so a circuit d
 pods together is no answer either.
 
 ### 4.1.1 Two feeds: pod R alone, everything else together
+
+**SUPERSEDED 2026-12-11: one feed, on aux 3.** Owner's decision: *the bike retains its own brake
+light, go single feed.* With the bike's own brake lamp kept, a fault that takes the whole board
+down no longer leaves the rider without one, and the fault containment that justified a second
+circuit, the LTC4380 eFuse and a split ground is not worth what it costs. The two boxes below are
+kept for their reasoning. The binding arrangement is now:
+
+| Bike circuit | Rating | Carries | Worst case | Harness fuse | Use of circuit |
+|---|---|---|---|---|---|
+| Aux 3 | **15 A** | everything: both pods, logic, signal lamps | **7.5 A** (pods 6.4 A + logic branch ≈1.2 A) | **10 A slow-blow** (133%) | 50% |
+| Aux 1 or aux 2 | 5 A / 10 A | Garmin Zumo XT2 alone | 1.5 A | the Zumo's own | — |
+
+**Confirmed by the owner, 2026-12-11:** aux 3 is a 15 A circuit, and the harness fuse is a 10 A
+slow-blow. These are no longer open items. The load is 75% of the fuse, inside the 80% rule for a
+continuous load, and the fuse is 133% of the load, inside the 120% rule above.
+
+- **On the board** (`power_input` sheet): J1 is the only feed. Q13 ∥ Q14 (SQJ461EP, about 3.75 A
+  and 0.36 W each, hot) do reverse polarity, with D24 clamping their gate and R108 pulling it down.
+  One SMBJ18A (D25) is the only clamp on `VBAT_PROT`. The pods take `VBAT_PROT` straight to U14.
+  The logic takes it through **F1, a 4 A slow-blow** (Littelfuse Nano2 0452004.MRL), then L2
+  (common-mode) and L1 (pi) to `VBAT`.
+- **Fault containment now.** A pod short is held by U14's per-channel overload protection (its
+  77–99 A trip and thermal shutdown). There is no firmware latch on the pods: PR #21's latch-off
+  covers the TPS4HC120 signal outputs only, and U14's IS line has no GPIO. A pod overload below
+  U14's trip but above 10 A can blow the harness fuse (bring-up bench test). A hard fault on the
+  logic branch blows F1. F1 does not fully protect L2 (5 A): a 4 A slow-blow can carry 4–6 A for
+  minutes to an hour, so a 4–6 A fault can persist. A fault on the feed's own copper ahead of F1 and U14
+  blows the 10 A harness fuse and takes the whole board down; with the bike's brake light
+  retained, that residue is accepted. F1 guards the main branch only: the traces beyond VBAT
+  rely on their own limits (the quads' ILIM, the bucks' switch limits).
+- **Pod inrush with the logic running** is the case to measure (bring-up), because the pods' surge
+  now lands on the same feed as the logic. The firmware already staggers the pods' start
+  (PR #20); the bench test confirms that holds the logic rail up.
+- **Grounds.** GND_B and NT1 are gone. The feed's return is `GND_IN`; the pod returns join it on the
+  connector side of L2, so pod current never crosses the logic ground. `GND_IN` and `GND` meet only
+  through L2's second winding (R3, DNP, is its bypass).
+- **Clamp.** With the LTC4380 gone, `VBAT` is clamped only by the SMBJ18A: 29.2 V at 20.6 A
+  (10/1000 µs), about 38 V at 103 A (8/20 µs). U14 has had the same exposure since 2026-11-15.
+  The quads (TPS4HC120, 28 V continuous, 35 V load dump) take the 10/1000 µs clamp inside their
+  load-dump rating, and L2, L1 and C3 blunt the 8/20 µs peak before it reaches them; the margin is
+  smaller than the LTC4380 gave (`hardware/scripts/quadpins.py`).
+- **EMC: the pre-choke run (resolved 2026-12-11).** The logic feed (F1 to L2) and its return run
+  about 65 mm across the board ahead of the choke, on In3 and B.Cu, because L2 stayed put at the
+  left edge while the feed moved to J1 at x 122.65. Over solid GND they were 0.1–0.2 mm from the
+  logic planes, about 85 pF in all (feed ≈ 42 pF, return ≈ 45 pF), a capacitive path round L2
+  that the power_input sheet's note forbids. The GND planes beside the run are now GND_IN
+  corridors (`layout_pcb.CORRIDORS`): In4 under the In3 feed and return, In6 under the B.Cu
+  return, with GND cut back 0.3 mm round them. Measured on the filled board, no logic GND remains
+  under the run. What is left is the 0.7 pF of F1's F.Cu stub over In1 and 3.8 pF of a GND_IN
+  F.Cu run near U14. The pod path (VBAT_PROT to U14, POD_L_P/POD_R_P to J10/J11, about 20 pF to
+  logic GND, mostly POD_L_P on In2 over In1) never went through L2, so this does not apply to it.
 
 **SUPERSEDED 2026-11-12: the pods ride together on their own circuit.** Two findings overturn the
 arrangement below. The pods draw 3.2 A each at worst (§2.2.1), so pod L plus the signals and logic
@@ -502,8 +546,9 @@ deep-sleep path stops being load-bearing.
 
 ### 4.2 Carried forward from plan3
 
-Proven, and reused without redesign: **LTC4380 + 2 FETs** input protection (reverse polarity,
-overcurrent), **24 V TVS**, **π + common-mode filter**, **3V3 buck** producing `+3V3_ALW`,
+Proven, and reused without redesign (**except the input protection: since 2026-12-11 it is two
+P-FETs, one SMBJ18A and a 4 A fuse on the logic branch, not the LTC4380, §4.1.1**): **LTC4380 +
+2 FETs** input protection (reverse polarity, overcurrent), **24 V TVS**, **π + common-mode filter**, **3V3 buck** producing `+3V3_ALW`,
 **gated `+5V`**, **TJA1042T/3** with hardware-enforced listen-only, and **deep sleep with EXT1
 wake on bus activity**.
 
@@ -804,7 +849,9 @@ These are verification items, not assumptions. Each names who or what can settle
    capacitive-load rating (§4.4). **Needs a shunt and the scope (kit in hand).** The switch must
    also carry the pod's 150 Hz pulsed draw: about 3.2 A peaks at any duty (§2.2.1).
 
-2a. **Re-size the feed-A current limit.** The LTC4380's sense resistor `R100` (5.6 mΩ) sets
+2a. **WITHDRAWN 2026-12-11: there is no eFuse on the single feed** (§4.1.1). F1 (4 A slow-blow)
+   protects the logic branch instead. Kept for the record:
+   **Re-size the feed-A current limit.** The LTC4380's sense resistor `R100` (5.6 mΩ) sets
    50 mV / 5.6 mΩ ≈ 9 A (LTC4380 VSNS 45–55 mV), behind feed A's 4 A fuse, so the limit can
    never act. It is recorded and left as built; once pod L's start-up current on feed A is
    measured (item 2), `R100` is re-sized to a limit that can act below the fuse. **Needs the

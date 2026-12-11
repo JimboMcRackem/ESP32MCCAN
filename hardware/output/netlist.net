@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "D:\\Projects\\ESP32MCCAN\\hardware\\mccan.kicad_sch")
-		(date "2026-12-11T14:44:34")
+		(date "2026-12-11T15:35:23")
 		(tool "Eeschema 10.0.2")
 		(sheet
 			(number "1")
@@ -517,222 +517,6 @@
 			)
 		)
 		(comp
-			(ref "C62")
-			(value "680nF")
-			(footprint "Capacitor_SMD:C_0603_1608Metric")
-			(fields
-				(field
-					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "C")
-				(description "Unpolarized capacitor")
-			)
-			(property
-				(name "Sheetname")
-				(value "power_input")
-			)
-			(property
-				(name "Sheetfile")
-				(value "sheets/power_input.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "cap capacitor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "C_*")
-			)
-			(sheetpath
-				(names "/power_input/")
-				(tstamps "/bb7f7a86-b153-4a57-9167-66f1a7c26371/")
-			)
-			(tstamps "2a4258d0-3137-5fc6-a615-e73bb322f0d5")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "C63")
-			(value "220nF")
-			(footprint "Capacitor_SMD:C_0603_1608Metric")
-			(fields
-				(field
-					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "C")
-				(description "Unpolarized capacitor")
-			)
-			(property
-				(name "Sheetname")
-				(value "power_input")
-			)
-			(property
-				(name "Sheetfile")
-				(value "sheets/power_input.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "cap capacitor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "C_*")
-			)
-			(sheetpath
-				(names "/power_input/")
-				(tstamps "/bb7f7a86-b153-4a57-9167-66f1a7c26371/")
-			)
-			(tstamps "39bc2d6e-8891-5d6d-b27f-ff63a15bb10a")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "C64")
-			(value "47nF")
-			(footprint "Capacitor_SMD:C_0805_2012Metric")
-			(fields
-				(field
-					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "C")
-				(description "Unpolarized capacitor")
-			)
-			(property
-				(name "Sheetname")
-				(value "power_input")
-			)
-			(property
-				(name "Sheetfile")
-				(value "sheets/power_input.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "cap capacitor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "C_*")
-			)
-			(sheetpath
-				(names "/power_input/")
-				(tstamps "/bb7f7a86-b153-4a57-9167-66f1a7c26371/")
-			)
-			(tstamps "721d0ce5-a221-5ada-a369-d397c7208c26")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "C65")
-			(value "22uF 63V")
-			(footprint "Capacitor_SMD:CP_Elec_6.3x7.7")
-			(fields
-				(field
-					(name "Footprint") "Capacitor_SMD:CP_Elec_6.3x7.7")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "C_Polarized")
-				(description "Polarized capacitor")
-			)
-			(property
-				(name "Sheetname")
-				(value "power_input")
-			)
-			(property
-				(name "Sheetfile")
-				(value "sheets/power_input.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "cap capacitor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "CP_*")
-			)
-			(sheetpath
-				(names "/power_input/")
-				(tstamps "/bb7f7a86-b153-4a57-9167-66f1a7c26371/")
-			)
-			(tstamps "d694ea57-c797-5d66-902d-2a814771f6d5")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
 			(ref "C66")
 			(value "100nF 100V")
 			(footprint "Capacitor_SMD:C_0805_2012Metric")
@@ -787,60 +571,6 @@
 			)
 		)
 		(comp
-			(ref "D2")
-			(value "SMBJ24A")
-			(footprint "Diode_SMD:D_SMB")
-			(fields
-				(field
-					(name "Footprint") "Diode_SMD:D_SMB")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "D_TVS")
-				(description "Bidirectional transient-voltage-suppression diode")
-			)
-			(property
-				(name "Sheetname")
-				(value "power_input")
-			)
-			(property
-				(name "Sheetfile")
-				(value "sheets/power_input.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "diode TVS thyrector")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "TO-???* *_Diode_* *SingleDiode* D_*")
-			)
-			(sheetpath
-				(names "/power_input/")
-				(tstamps "/bb7f7a86-b153-4a57-9167-66f1a7c26371/")
-			)
-			(tstamps "e2cccf91-99eb-599f-bb5f-16e1a799e327")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
 			(ref "D3")
 			(value "Schottky 40V")
 			(footprint "Diode_SMD:D_SMA")
@@ -880,168 +610,6 @@
 				(tstamps "/bb7f7a86-b153-4a57-9167-66f1a7c26371/")
 			)
 			(tstamps "410a538c-72f8-5763-8510-d3651406bdaa")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "D21")
-			(value "22V")
-			(footprint "Diode_SMD:D_SOD-123")
-			(fields
-				(field
-					(name "Footprint") "Diode_SMD:D_SOD-123")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "D_Zener")
-				(description "Zener diode")
-			)
-			(property
-				(name "Sheetname")
-				(value "power_input")
-			)
-			(property
-				(name "Sheetfile")
-				(value "sheets/power_input.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "diode")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "TO-???* *_Diode_* *SingleDiode* D_*")
-			)
-			(sheetpath
-				(names "/power_input/")
-				(tstamps "/bb7f7a86-b153-4a57-9167-66f1a7c26371/")
-			)
-			(tstamps "03f25a2d-4aca-544f-be00-b08f58ccd469")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "D22")
-			(value "1N4148")
-			(footprint "Diode_SMD:D_SOD-323")
-			(fields
-				(field
-					(name "Footprint") "Diode_SMD:D_SOD-323")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "D")
-				(description "Diode")
-			)
-			(property
-				(name "Sheetname")
-				(value "power_input")
-			)
-			(property
-				(name "Sheetfile")
-				(value "sheets/power_input.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "diode")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "TO-???* *_Diode_* *SingleDiode* D_*")
-			)
-			(sheetpath
-				(names "/power_input/")
-				(tstamps "/bb7f7a86-b153-4a57-9167-66f1a7c26371/")
-			)
-			(tstamps "5013924b-cddf-5bc2-a2c2-385ca6483f24")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "D23")
-			(value "1N4148")
-			(footprint "Diode_SMD:D_SOD-323")
-			(fields
-				(field
-					(name "Footprint") "Diode_SMD:D_SOD-323")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "D")
-				(description "Diode")
-			)
-			(property
-				(name "Sheetname")
-				(value "power_input")
-			)
-			(property
-				(name "Sheetfile")
-				(value "sheets/power_input.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "diode")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "TO-???* *_Diode_* *SingleDiode* D_*")
-			)
-			(sheetpath
-				(names "/power_input/")
-				(tstamps "/bb7f7a86-b153-4a57-9167-66f1a7c26371/")
-			)
-			(tstamps "0a7a8613-a01f-5317-a84d-e64f4f53d6e5")
 			(units
 				(unit
 					(name "A")
@@ -1165,8 +733,62 @@
 			)
 		)
 		(comp
+			(ref "F1")
+			(value "0452004.MRL")
+			(footprint "Fuse:Fuse_Littelfuse-NANO2-451_453")
+			(fields
+				(field
+					(name "Footprint") "Fuse:Fuse_Littelfuse-NANO2-451_453")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "Fuse")
+				(description "Fuse")
+			)
+			(property
+				(name "Sheetname")
+				(value "power_input")
+			)
+			(property
+				(name "Sheetfile")
+				(value "sheets/power_input.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "fuse")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "*Fuse*")
+			)
+			(sheetpath
+				(names "/power_input/")
+				(tstamps "/bb7f7a86-b153-4a57-9167-66f1a7c26371/")
+			)
+			(tstamps "f5aa8d93-948e-5df2-a6f2-4a54a6b63489")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "J1")
-			(value "PWR feed A -> SS1.5 2w")
+			(value "SS1.5 2w feed (aux 3)")
 			(footprint "Connector_Wire:SolderWire-1.5sqmm_1x02_P6mm_D1.7mm_OD3mm_Relief")
 			(fields
 				(field
@@ -1207,63 +829,6 @@
 				(tstamps "/bb7f7a86-b153-4a57-9167-66f1a7c26371/")
 			)
 			(tstamps "594b86a5-025f-5613-9a56-f4ef3fcc8ac7")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "J9")
-			(value "SS1.5 2w feed B")
-			(footprint "Connector_Wire:SolderWire-1.5sqmm_1x02_P6mm_D1.7mm_OD3mm_Relief")
-			(fields
-				(field
-					(name "Footprint") "Connector_Wire:SolderWire-1.5sqmm_1x02_P6mm_D1.7mm_OD3mm_Relief")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Connector")
-				(part "Conn_01x02_Pin")
-				(description "Generic connector, single row, 01x02, script generated")
-			)
-			(property
-				(name "Sheetname")
-				(value "power_input")
-			)
-			(property
-				(name "Sheetfile")
-				(value "sheets/power_input.kicad_sch")
-			)
-			(property
-				(name "exclude_from_bom")
-			)
-			(property
-				(name "ki_keywords")
-				(value "connector")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "Connector*:*_1x??_*")
-			)
-			(sheetpath
-				(names "/power_input/")
-				(tstamps "/bb7f7a86-b153-4a57-9167-66f1a7c26371/")
-			)
-			(tstamps "42207b15-3117-5882-85d4-27feabbbdf61")
 			(units
 				(unit
 					(name "A")
@@ -1379,222 +944,6 @@
 						)
 						(pin
 							(num "3")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "NT1")
-			(value "NetTie_2")
-			(footprint "NetTie:NetTie-2_SMD_Pad2.0mm")
-			(fields
-				(field
-					(name "Footprint") "NetTie:NetTie-2_SMD_Pad2.0mm")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "NetTie_2")
-				(description "Net tie, 2 pins")
-			)
-			(property
-				(name "Sheetname")
-				(value "power_input")
-			)
-			(property
-				(name "Sheetfile")
-				(value "sheets/power_input.kicad_sch")
-			)
-			(property
-				(name "exclude_from_bom")
-			)
-			(property
-				(name "ki_keywords")
-				(value "net tie short")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "Net*Tie*")
-			)
-			(sheetpath
-				(names "/power_input/")
-				(tstamps "/bb7f7a86-b153-4a57-9167-66f1a7c26371/")
-			)
-			(tstamps "3a8dee30-3f7b-5357-bd71-fe5caf0cb927")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "Q10")
-			(value "IPT007N06N")
-			(footprint "Package_TO_SOT_SMD:Infineon_PG-HSOF-8-1")
-			(fields
-				(field
-					(name "Footprint") "Package_TO_SOT_SMD:Infineon_PG-HSOF-8-1")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Transistor_FET")
-				(part "Q_NMOS_GSD")
-				(description "N-MOSFET transistor, gate/source/drain")
-			)
-			(property
-				(name "Sheetname")
-				(value "power_input")
-			)
-			(property
-				(name "Sheetfile")
-				(value "sheets/power_input.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "transistor NMOS N-MOS N-MOSFET")
-			)
-			(sheetpath
-				(names "/power_input/")
-				(tstamps "/bb7f7a86-b153-4a57-9167-66f1a7c26371/")
-			)
-			(tstamps "9054acc5-be16-5254-aee1-ad960f55713a")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "3")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "Q11")
-			(value "IPT007N06N")
-			(footprint "Package_TO_SOT_SMD:Infineon_PG-HSOF-8-1")
-			(fields
-				(field
-					(name "Footprint") "Package_TO_SOT_SMD:Infineon_PG-HSOF-8-1")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Transistor_FET")
-				(part "Q_NMOS_GSD")
-				(description "N-MOSFET transistor, gate/source/drain")
-			)
-			(property
-				(name "Sheetname")
-				(value "power_input")
-			)
-			(property
-				(name "Sheetfile")
-				(value "sheets/power_input.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "transistor NMOS N-MOS N-MOSFET")
-			)
-			(sheetpath
-				(names "/power_input/")
-				(tstamps "/bb7f7a86-b153-4a57-9167-66f1a7c26371/")
-			)
-			(tstamps "ec928645-c14b-598b-a3ac-66cb1c342530")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "3")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "Q12")
-			(value "MMBT3904")
-			(footprint "Package_TO_SOT_SMD:SOT-23")
-			(fields
-				(field
-					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Transistor_BJT")
-				(part "Q_NPN_BEC")
-				(description "NPN transistor, base/emitter/collector")
-			)
-			(property
-				(name "Sheetname")
-				(value "power_input")
-			)
-			(property
-				(name "Sheetfile")
-				(value "sheets/power_input.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "BJT")
-			)
-			(sheetpath
-				(names "/power_input/")
-				(tstamps "/bb7f7a86-b153-4a57-9167-66f1a7c26371/")
-			)
-			(tstamps "a856196e-f5e7-57a9-b540-84ab7f27e371")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "3")
-						)
-						(pin
-							(num "2")
 						)
 					)
 				)
@@ -1841,438 +1190,6 @@
 			)
 		)
 		(comp
-			(ref "R100")
-			(value "33m 1% 1W")
-			(footprint "Resistor_SMD:R_2512_6332Metric")
-			(fields
-				(field
-					(name "Footprint") "Resistor_SMD:R_2512_6332Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "R")
-				(description "Resistor")
-			)
-			(property
-				(name "Sheetname")
-				(value "power_input")
-			)
-			(property
-				(name "Sheetfile")
-				(value "sheets/power_input.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "R res resistor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "R_*")
-			)
-			(sheetpath
-				(names "/power_input/")
-				(tstamps "/bb7f7a86-b153-4a57-9167-66f1a7c26371/")
-			)
-			(tstamps "efbfbf11-532e-5704-876c-7ea7ecddaa11")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "R101")
-			(value "30k")
-			(footprint "Resistor_SMD:R_1206_3216Metric")
-			(fields
-				(field
-					(name "Footprint") "Resistor_SMD:R_1206_3216Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "R")
-				(description "Resistor")
-			)
-			(property
-				(name "Sheetname")
-				(value "power_input")
-			)
-			(property
-				(name "Sheetfile")
-				(value "sheets/power_input.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "R res resistor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "R_*")
-			)
-			(sheetpath
-				(names "/power_input/")
-				(tstamps "/bb7f7a86-b153-4a57-9167-66f1a7c26371/")
-			)
-			(tstamps "f7a14480-68da-5bf9-9281-b1a2e52280ec")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "R102")
-			(value "10R")
-			(footprint "Resistor_SMD:R_0603_1608Metric")
-			(fields
-				(field
-					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "R")
-				(description "Resistor")
-			)
-			(property
-				(name "Sheetname")
-				(value "power_input")
-			)
-			(property
-				(name "Sheetfile")
-				(value "sheets/power_input.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "R res resistor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "R_*")
-			)
-			(sheetpath
-				(names "/power_input/")
-				(tstamps "/bb7f7a86-b153-4a57-9167-66f1a7c26371/")
-			)
-			(tstamps "42b41c17-5679-588c-bf9b-c217bc4c35af")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "R103")
-			(value "33R")
-			(footprint "Resistor_SMD:R_0603_1608Metric")
-			(fields
-				(field
-					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "R")
-				(description "Resistor")
-			)
-			(property
-				(name "Sheetname")
-				(value "power_input")
-			)
-			(property
-				(name "Sheetfile")
-				(value "sheets/power_input.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "R res resistor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "R_*")
-			)
-			(sheetpath
-				(names "/power_input/")
-				(tstamps "/bb7f7a86-b153-4a57-9167-66f1a7c26371/")
-			)
-			(tstamps "83463857-9628-5bf0-a673-4bcf9c50ac9f")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "R104")
-			(value "10k")
-			(footprint "Resistor_SMD:R_0603_1608Metric")
-			(fields
-				(field
-					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "R")
-				(description "Resistor")
-			)
-			(property
-				(name "Sheetname")
-				(value "power_input")
-			)
-			(property
-				(name "Sheetfile")
-				(value "sheets/power_input.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "R res resistor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "R_*")
-			)
-			(sheetpath
-				(names "/power_input/")
-				(tstamps "/bb7f7a86-b153-4a57-9167-66f1a7c26371/")
-			)
-			(tstamps "af14445e-40a3-54d4-8a4f-bab3c59c8b07")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "R105")
-			(value "240k")
-			(footprint "Resistor_SMD:R_1206_3216Metric")
-			(fields
-				(field
-					(name "Footprint") "Resistor_SMD:R_1206_3216Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "R")
-				(description "Resistor")
-			)
-			(property
-				(name "Sheetname")
-				(value "power_input")
-			)
-			(property
-				(name "Sheetfile")
-				(value "sheets/power_input.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "R res resistor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "R_*")
-			)
-			(sheetpath
-				(names "/power_input/")
-				(tstamps "/bb7f7a86-b153-4a57-9167-66f1a7c26371/")
-			)
-			(tstamps "631d4bf0-d0a4-5b3c-994c-58a8b24b276e")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "R106")
-			(value "10k")
-			(footprint "Resistor_SMD:R_0603_1608Metric")
-			(fields
-				(field
-					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "R")
-				(description "Resistor")
-			)
-			(property
-				(name "Sheetname")
-				(value "power_input")
-			)
-			(property
-				(name "Sheetfile")
-				(value "sheets/power_input.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "R res resistor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "R_*")
-			)
-			(sheetpath
-				(names "/power_input/")
-				(tstamps "/bb7f7a86-b153-4a57-9167-66f1a7c26371/")
-			)
-			(tstamps "8cafb611-4769-547c-b00a-b04cc6ae4e63")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "R107")
-			(value "240k")
-			(footprint "Resistor_SMD:R_1206_3216Metric")
-			(fields
-				(field
-					(name "Footprint") "Resistor_SMD:R_1206_3216Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "R")
-				(description "Resistor")
-			)
-			(property
-				(name "Sheetname")
-				(value "power_input")
-			)
-			(property
-				(name "Sheetfile")
-				(value "sheets/power_input.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "R res resistor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "R_*")
-			)
-			(sheetpath
-				(names "/power_input/")
-				(tstamps "/bb7f7a86-b153-4a57-9167-66f1a7c26371/")
-			)
-			(tstamps "1dcf823e-e775-5ce5-b99c-a718476fecf4")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
 			(ref "R108")
 			(value "100k")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
@@ -2321,130 +1238,6 @@
 						)
 						(pin
 							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "TP30")
-			(value "GND_IN")
-			(footprint "TestPoint:TestPoint_Pad_D1.5mm")
-			(fields
-				(field
-					(name "Footprint") "TestPoint:TestPoint_Pad_D1.5mm")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Connector")
-				(part "TestPoint")
-				(description "test point")
-			)
-			(property
-				(name "Sheetname")
-				(value "power_input")
-			)
-			(property
-				(name "Sheetfile")
-				(value "sheets/power_input.kicad_sch")
-			)
-			(property
-				(name "exclude_from_bom")
-			)
-			(property
-				(name "ki_keywords")
-				(value "test point tp")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "Pin* Test*")
-			)
-			(sheetpath
-				(names "/power_input/")
-				(tstamps "/bb7f7a86-b153-4a57-9167-66f1a7c26371/")
-			)
-			(tstamps "b6a28bdf-f497-5dff-897a-967b127bc490")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "U10")
-			(value "LTC4380HMS-2")
-			(footprint "Package_SO:MSOP-10_3x3mm_P0.5mm")
-			(fields
-				(field
-					(name "Footprint") "Package_SO:MSOP-10_3x3mm_P0.5mm")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "mccan_parts")
-				(part "LTC4380")
-				(description "Surge stopper / overcurrent controller for back-to-back N-channel MOSFETs, auto-retry (-2), 4 to 80 V, internal gate clamp 31.5 V with SEL = GND, MSOP-10")
-			)
-			(property
-				(name "Sheetname")
-				(value "power_input")
-			)
-			(property
-				(name "Sheetfile")
-				(value "sheets/power_input.kicad_sch")
-			)
-			(sheetpath
-				(names "/power_input/")
-				(tstamps "/bb7f7a86-b153-4a57-9167-66f1a7c26371/")
-			)
-			(tstamps "fba4177c-b0c0-5292-a085-e5ff078312af")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "2")
-						)
-						(pin
-							(num "9")
-						)
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "8")
-						)
-						(pin
-							(num "3")
-						)
-						(pin
-							(num "10")
-						)
-						(pin
-							(num "4")
-						)
-						(pin
-							(num "5")
-						)
-						(pin
-							(num "6")
-						)
-						(pin
-							(num "7")
 						)
 					)
 				)
@@ -9365,7 +8158,7 @@
 		)
 		(comp
 			(ref "TP2")
-			(value "VBAT_B")
+			(value "VBAT_PROT")
 			(footprint "TestPoint:TestPoint_Pad_D1.5mm")
 			(description "Test point, bare SMD pad")
 			(fields
@@ -9419,7 +8212,7 @@
 		)
 		(comp
 			(ref "TP3")
-			(value "GND_B")
+			(value "GND_IN")
 			(footprint "TestPoint:TestPoint_Pad_D1.5mm")
 			(description "Test point, bare SMD pad")
 			(fields
@@ -11613,47 +10406,6 @@
 		)
 		(libpart
 			(lib "Device")
-			(part "D")
-			(description "Diode")
-			(footprints
-				(fp "TO-???*")
-				(fp "*_Diode_*")
-				(fp "*SingleDiode*")
-				(fp "D_*")
-			)
-			(fields
-				(field
-					(name "Reference") "D")
-				(field
-					(name "Value") "D")
-				(field
-					(name "Footprint")
-				)
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description") "Diode")
-				(field
-					(name "Sim.Device") "D")
-				(field
-					(name "Sim.Pins") "1=K 2=A")
-			)
-			(pins
-				(pin
-					(num "1")
-					(name "K")
-					(type "passive")
-				)
-				(pin
-					(num "2")
-					(name "A")
-					(type "passive")
-				)
-			)
-		)
-		(libpart
-			(lib "Device")
 			(part "D_Schottky")
 			(description "Schottky diode")
 			(footprints
@@ -11685,43 +10437,6 @@
 				(pin
 					(num "2")
 					(name "A")
-					(type "passive")
-				)
-			)
-		)
-		(libpart
-			(lib "Device")
-			(part "D_TVS")
-			(description "Bidirectional transient-voltage-suppression diode")
-			(footprints
-				(fp "TO-???*")
-				(fp "*_Diode_*")
-				(fp "*SingleDiode*")
-				(fp "D_*")
-			)
-			(fields
-				(field
-					(name "Reference") "D")
-				(field
-					(name "Value") "D_TVS")
-				(field
-					(name "Footprint")
-				)
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description") "Bidirectional transient-voltage-suppression diode")
-			)
-			(pins
-				(pin
-					(num "1")
-					(name "A1")
-					(type "passive")
-				)
-				(pin
-					(num "2")
-					(name "A2")
 					(type "passive")
 				)
 			)
@@ -11765,6 +10480,40 @@
 		)
 		(libpart
 			(lib "Device")
+			(part "Fuse")
+			(description "Fuse")
+			(footprints
+				(fp "*Fuse*")
+			)
+			(fields
+				(field
+					(name "Reference") "F")
+				(field
+					(name "Value") "Fuse")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Fuse")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Device")
 			(part "L")
 			(description "Inductor")
 			(footprints
@@ -11786,40 +10535,6 @@
 				)
 				(field
 					(name "Description") "Inductor")
-			)
-			(pins
-				(pin
-					(num "1")
-					(name "1")
-					(type "passive")
-				)
-				(pin
-					(num "2")
-					(name "2")
-					(type "passive")
-				)
-			)
-		)
-		(libpart
-			(lib "Device")
-			(part "NetTie_2")
-			(description "Net tie, 2 pins")
-			(footprints
-				(fp "Net*Tie*")
-			)
-			(fields
-				(field
-					(name "Reference") "NT")
-				(field
-					(name "Value") "NetTie_2")
-				(field
-					(name "Footprint")
-				)
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description") "Net tie, 2 pins")
 			)
 			(pins
 				(pin
@@ -12290,42 +11005,6 @@
 		)
 		(libpart
 			(lib "Transistor_FET")
-			(part "Q_NMOS_GSD")
-			(description "N-MOSFET transistor, gate/source/drain")
-			(fields
-				(field
-					(name "Reference") "Q")
-				(field
-					(name "Value") "Q_NMOS_GSD")
-				(field
-					(name "Footprint")
-				)
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description") "N-MOSFET transistor, gate/source/drain")
-			)
-			(pins
-				(pin
-					(num "1")
-					(name "G")
-					(type "input")
-				)
-				(pin
-					(num "2")
-					(name "S")
-					(type "passive")
-				)
-				(pin
-					(num "3")
-					(name "D")
-					(type "passive")
-				)
-			)
-		)
-		(libpart
-			(lib "Transistor_FET")
 			(part "Si7141DP")
 			(description "-60A Id, -20V Vds, 1.9 mOhm Ron, PowerPAK-8")
 			(docs "https://www.vishay.com/docs/65596/si7141dp.pdf")
@@ -12551,77 +11230,6 @@
 				(pin
 					(num "4")
 					(name "~")
-					(type "passive")
-				)
-			)
-		)
-		(libpart
-			(lib "mccan_parts")
-			(part "LTC4380")
-			(description "Surge stopper / overcurrent controller for back-to-back N-channel MOSFETs, auto-retry (-2), 4 to 80 V, internal gate clamp 31.5 V with SEL = GND, MSOP-10")
-			(docs "https://www.analog.com/media/en/technical-documentation/data-sheets/4380fc.pdf")
-			(fields
-				(field
-					(name "Reference") "U")
-				(field
-					(name "Value") "LTC4380HMS-2")
-				(field
-					(name "Footprint")
-				)
-				(field
-					(name "Datasheet") "https://www.analog.com/media/en/technical-documentation/data-sheets/4380fc.pdf")
-				(field
-					(name "Description") "Surge stopper / overcurrent controller for back-to-back N-channel MOSFETs, auto-retry (-2), 4 to 80 V, internal gate clamp 31.5 V with SEL = GND, MSOP-10")
-			)
-			(pins
-				(pin
-					(num "1")
-					(name "DRN")
-					(type "passive")
-				)
-				(pin
-					(num "2")
-					(name "VCC")
-					(type "passive")
-				)
-				(pin
-					(num "3")
-					(name "GATE")
-					(type "output")
-				)
-				(pin
-					(num "4")
-					(name "SNS")
-					(type "passive")
-				)
-				(pin
-					(num "5")
-					(name "OUT")
-					(type "passive")
-				)
-				(pin
-					(num "6")
-					(name "SEL")
-					(type "passive")
-				)
-				(pin
-					(num "7")
-					(name "FLT")
-					(type "open_collector")
-				)
-				(pin
-					(num "8")
-					(name "GND")
-					(type "passive")
-				)
-				(pin
-					(num "9")
-					(name "ON")
-					(type "passive")
-				)
-				(pin
-					(num "10")
-					(name "TMR")
 					(type "passive")
 				)
 			)
@@ -13282,7 +11890,7 @@
 		)
 		(net
 			(code "11")
-			(name "/GND_B")
+			(name "/GND_IN")
 			(class "FEED_B")
 			(node
 				(ref "C66")
@@ -13316,6 +11924,12 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "J1")
+				(pin "2")
+				(pinfunction "Pin_2_2")
+				(pintype "passive")
+			)
+			(node
 				(ref "J10")
 				(pin "2")
 				(pinfunction "Pin_2_2")
@@ -13328,20 +11942,19 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "J9")
+				(ref "L2")
 				(pin "2")
-				(pinfunction "Pin_2_2")
-				(pintype "passive")
-			)
-			(node
-				(ref "NT1")
-				(pin "1")
-				(pinfunction "1_1")
+				(pinfunction "~_2")
 				(pintype "passive")
 			)
 			(node
 				(ref "R108")
 				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R3")
+				(pin "1")
 				(pintype "passive")
 			)
 			(node
@@ -13797,7 +12410,7 @@
 		)
 		(net
 			(code "28")
-			(name "/VBAT_B")
+			(name "/VBAT_PROT")
 			(class "FEED_B")
 			(node
 				(ref "C66")
@@ -13824,6 +12437,11 @@
 				(ref "D25")
 				(pin "1")
 				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "F1")
+				(pin "1")
 				(pintype "passive")
 			)
 			(node
@@ -14957,10 +13575,10 @@
 		)
 		(net
 			(code "75")
-			(name "/power_input/FEED_B_P")
+			(name "/power_input/FEED_P")
 			(class "Default")
 			(node
-				(ref "J9")
+				(ref "J1")
 				(pin "1")
 				(pinfunction "Pin_1_1")
 				(pintype "passive")
@@ -14980,40 +13598,7 @@
 		)
 		(net
 			(code "76")
-			(name "/power_input/FEED_P")
-			(class "Default")
-			(node
-				(ref "J1")
-				(pin "1")
-				(pinfunction "Pin_1_1")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q10")
-				(pin "2")
-				(pinfunction "S_2")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q12")
-				(pin "2")
-				(pinfunction "E_2")
-				(pintype "passive")
-			)
-			(node
-				(ref "R104")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "R105")
-				(pin "1")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "77")
-			(name "/power_input/GATE_B")
+			(name "/power_input/GATE_RP")
 			(class "Default")
 			(node
 				(ref "D24")
@@ -15040,200 +13625,7 @@
 			)
 		)
 		(net
-			(code "78")
-			(name "/power_input/GND_IN")
-			(class "Default")
-			(node
-				(ref "C62")
-				(pin "2")
-				(pintype "passive")
-			)
-			(node
-				(ref "C63")
-				(pin "2")
-				(pintype "passive")
-			)
-			(node
-				(ref "C64")
-				(pin "2")
-				(pintype "passive")
-			)
-			(node
-				(ref "C65")
-				(pin "2")
-				(pintype "passive")
-			)
-			(node
-				(ref "D2")
-				(pin "2")
-				(pinfunction "A2_2")
-				(pintype "passive")
-			)
-			(node
-				(ref "D21")
-				(pin "2")
-				(pinfunction "A_2")
-				(pintype "passive")
-			)
-			(node
-				(ref "D23")
-				(pin "2")
-				(pinfunction "A_2")
-				(pintype "passive")
-			)
-			(node
-				(ref "J1")
-				(pin "2")
-				(pinfunction "Pin_2_2")
-				(pintype "passive")
-			)
-			(node
-				(ref "L2")
-				(pin "2")
-				(pinfunction "~_2")
-				(pintype "passive")
-			)
-			(node
-				(ref "NT1")
-				(pin "2")
-				(pinfunction "2_2")
-				(pintype "passive")
-			)
-			(node
-				(ref "R3")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "TP30")
-				(pin "1")
-				(pinfunction "1_1")
-				(pintype "passive")
-			)
-			(node
-				(ref "U10")
-				(pin "6")
-				(pinfunction "SEL_6")
-				(pintype "passive")
-			)
-			(node
-				(ref "U10")
-				(pin "8")
-				(pinfunction "GND_8")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "79")
-			(name "/power_input/MID")
-			(class "Default")
-			(node
-				(ref "Q10")
-				(pin "3")
-				(pinfunction "D_3")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q11")
-				(pin "3")
-				(pinfunction "D_3")
-				(pintype "passive")
-			)
-			(node
-				(ref "R101")
-				(pin "1")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "80")
-			(name "/power_input/Q10_G")
-			(class "Default")
-			(node
-				(ref "D22")
-				(pin "1")
-				(pinfunction "K_1")
-				(pintype "passive")
-			)
-			(node
-				(ref "Q10")
-				(pin "1")
-				(pinfunction "G_1")
-				(pintype "input")
-			)
-			(node
-				(ref "Q12")
-				(pin "3")
-				(pinfunction "C_3")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "81")
-			(name "/power_input/SNS")
-			(class "Default")
-			(node
-				(ref "Q11")
-				(pin "2")
-				(pinfunction "S_2")
-				(pintype "passive")
-			)
-			(node
-				(ref "R100")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "U10")
-				(pin "4")
-				(pinfunction "SNS_4")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "82")
-			(name "/power_input/U10_DRN")
-			(class "Default")
-			(node
-				(ref "R101")
-				(pin "2")
-				(pintype "passive")
-			)
-			(node
-				(ref "U10")
-				(pin "1")
-				(pinfunction "DRN_1")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "83")
-			(name "/power_input/U10_GATE")
-			(class "Default")
-			(node
-				(ref "R102")
-				(pin "2")
-				(pintype "passive")
-			)
-			(node
-				(ref "R103")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "R107")
-				(pin "2")
-				(pintype "passive")
-			)
-			(node
-				(ref "U10")
-				(pin "3")
-				(pinfunction "GATE_3")
-				(pintype "output")
-			)
-		)
-		(net
-			(code "84")
+			(code "77")
 			(name "/power_input/VBAT_F")
 			(class "Default")
 			(node
@@ -15260,18 +13652,12 @@
 			)
 		)
 		(net
-			(code "85")
-			(name "/power_input/VBAT_PROT")
+			(code "78")
+			(name "/power_input/VBAT_FUSED")
 			(class "Default")
 			(node
-				(ref "C65")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "D2")
-				(pin "1")
-				(pinfunction "A1_1")
+				(ref "F1")
+				(pin "2")
 				(pintype "passive")
 			)
 			(node
@@ -15281,57 +13667,13 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R100")
-				(pin "2")
-				(pintype "passive")
-			)
-			(node
 				(ref "R2")
 				(pin "1")
 				(pintype "passive")
 			)
-			(node
-				(ref "U10")
-				(pin "5")
-				(pinfunction "OUT_5")
-				(pintype "passive")
-			)
 		)
 		(net
-			(code "86")
-			(name "/power_input/VCC10")
-			(class "Default")
-			(node
-				(ref "C63")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "D21")
-				(pin "1")
-				(pinfunction "K_1")
-				(pintype "passive")
-			)
-			(node
-				(ref "R104")
-				(pin "2")
-				(pintype "passive")
-			)
-			(node
-				(ref "U10")
-				(pin "2")
-				(pinfunction "VCC_2")
-				(pintype "passive")
-			)
-			(node
-				(ref "U10")
-				(pin "9")
-				(pinfunction "ON_9")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "87")
+			(code "79")
 			(name "/rails/FB_3V3")
 			(class "Default")
 			(node
@@ -15357,7 +13699,7 @@
 			)
 		)
 		(net
-			(code "88")
+			(code "80")
 			(name "/rails/FB_5V")
 			(class "Default")
 			(node
@@ -15383,7 +13725,7 @@
 			)
 		)
 		(net
-			(code "89")
+			(code "81")
 			(name "/rails/SW_3V3")
 			(class "Default")
 			(node
@@ -15410,7 +13752,7 @@
 			)
 		)
 		(net
-			(code "90")
+			(code "82")
 			(name "/rails/SW_5V")
 			(class "Default")
 			(node
@@ -15437,7 +13779,7 @@
 			)
 		)
 		(net
-			(code "91")
+			(code "83")
 			(name "GND")
 			(class "Default")
 			(node
@@ -15910,7 +14252,7 @@
 			)
 		)
 		(net
-			(code "92")
+			(code "84")
 			(name "Net-(C15-Pad2)")
 			(class "Default")
 			(node
@@ -15930,7 +14272,7 @@
 			)
 		)
 		(net
-			(code "93")
+			(code "85")
 			(name "Net-(C28-Pad1)")
 			(class "Default")
 			(node
@@ -15950,54 +14292,7 @@
 			)
 		)
 		(net
-			(code "94")
-			(name "Net-(C64-Pad1)")
-			(class "Default")
-			(node
-				(ref "C64")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "R103")
-				(pin "2")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "95")
-			(name "Net-(D22-A)")
-			(class "Default")
-			(node
-				(ref "D22")
-				(pin "2")
-				(pinfunction "A_2")
-				(pintype "passive")
-			)
-			(node
-				(ref "R107")
-				(pin "1")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "96")
-			(name "Net-(D23-K)")
-			(class "Default")
-			(node
-				(ref "D23")
-				(pin "1")
-				(pinfunction "K_1")
-				(pintype "passive")
-			)
-			(node
-				(ref "R106")
-				(pin "2")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "97")
+			(code "86")
 			(name "Net-(D26-K)")
 			(class "Default")
 			(node
@@ -16023,7 +14318,7 @@
 			)
 		)
 		(net
-			(code "98")
+			(code "87")
 			(name "Net-(D27-K)")
 			(class "Default")
 			(node
@@ -16049,7 +14344,7 @@
 			)
 		)
 		(net
-			(code "99")
+			(code "88")
 			(name "Net-(Q2-B)")
 			(class "Default")
 			(node
@@ -16065,7 +14360,7 @@
 			)
 		)
 		(net
-			(code "100")
+			(code "89")
 			(name "Net-(Q3-B)")
 			(class "Default")
 			(node
@@ -16081,44 +14376,7 @@
 			)
 		)
 		(net
-			(code "101")
-			(name "Net-(Q11-G)")
-			(class "Default")
-			(node
-				(ref "Q11")
-				(pin "1")
-				(pinfunction "G_1")
-				(pintype "input")
-			)
-			(node
-				(ref "R102")
-				(pin "1")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "102")
-			(name "Net-(Q12-B)")
-			(class "Default")
-			(node
-				(ref "Q12")
-				(pin "1")
-				(pinfunction "B_1")
-				(pintype "input")
-			)
-			(node
-				(ref "R105")
-				(pin "2")
-				(pintype "passive")
-			)
-			(node
-				(ref "R106")
-				(pin "1")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "103")
+			(code "90")
 			(name "Net-(U1-BST)")
 			(class "Default")
 			(node
@@ -16134,7 +14392,7 @@
 			)
 		)
 		(net
-			(code "104")
+			(code "91")
 			(name "Net-(U1-RON)")
 			(class "Default")
 			(node
@@ -16150,7 +14408,7 @@
 			)
 		)
 		(net
-			(code "105")
+			(code "92")
 			(name "Net-(U2-BST)")
 			(class "Default")
 			(node
@@ -16166,7 +14424,7 @@
 			)
 		)
 		(net
-			(code "106")
+			(code "93")
 			(name "Net-(U2-RON)")
 			(class "Default")
 			(node
@@ -16182,7 +14440,7 @@
 			)
 		)
 		(net
-			(code "107")
+			(code "94")
 			(name "Net-(U6-CANH)")
 			(class "Default")
 			(node
@@ -16199,7 +14457,7 @@
 			)
 		)
 		(net
-			(code "108")
+			(code "95")
 			(name "Net-(U6-CANL)")
 			(class "Default")
 			(node
@@ -16216,7 +14474,7 @@
 			)
 		)
 		(net
-			(code "109")
+			(code "96")
 			(name "Net-(U6-TXD)")
 			(class "Default")
 			(node
@@ -16232,23 +14490,7 @@
 			)
 		)
 		(net
-			(code "110")
-			(name "Net-(U10-TMR)")
-			(class "Default")
-			(node
-				(ref "C62")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "U10")
-				(pin "10")
-				(pinfunction "TMR_10")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "111")
+			(code "97")
 			(name "Net-(U14-DEN)")
 			(class "Default")
 			(node
@@ -16264,7 +14506,7 @@
 			)
 		)
 		(net
-			(code "112")
+			(code "98")
 			(name "Net-(U14-DSEL)")
 			(class "Default")
 			(node
@@ -16280,7 +14522,7 @@
 			)
 		)
 		(net
-			(code "113")
+			(code "99")
 			(name "Net-(U14-IS)")
 			(class "Default")
 			(node
@@ -16296,7 +14538,7 @@
 			)
 		)
 		(net
-			(code "114")
+			(code "100")
 			(name "Net-(U15-Y)")
 			(class "Default")
 			(node
@@ -16312,7 +14554,7 @@
 			)
 		)
 		(net
-			(code "115")
+			(code "101")
 			(name "Net-(U16-Y)")
 			(class "Default")
 			(node
@@ -16328,7 +14570,7 @@
 			)
 		)
 		(net
-			(code "116")
+			(code "102")
 			(name "unconnected-(J10-Pin_4-Pad4)")
 			(class "Default")
 			(node
@@ -16339,7 +14581,7 @@
 			)
 		)
 		(net
-			(code "117")
+			(code "103")
 			(name "unconnected-(J11-Pin_4-Pad4)")
 			(class "Default")
 			(node
@@ -16350,7 +14592,7 @@
 			)
 		)
 		(net
-			(code "118")
+			(code "104")
 			(name "unconnected-(U1-PGOOD-Pad6)")
 			(class "Default")
 			(node
@@ -16361,7 +14603,7 @@
 			)
 		)
 		(net
-			(code "119")
+			(code "105")
 			(name "unconnected-(U2-PGOOD-Pad6)")
 			(class "Default")
 			(node
@@ -16372,7 +14614,7 @@
 			)
 		)
 		(net
-			(code "120")
+			(code "106")
 			(name "unconnected-(U5-NC-Pad17)")
 			(class "Default")
 			(node
@@ -16383,7 +14625,7 @@
 			)
 		)
 		(net
-			(code "121")
+			(code "107")
 			(name "unconnected-(U5-NC-Pad18)")
 			(class "Default")
 			(node
@@ -16394,7 +14636,7 @@
 			)
 		)
 		(net
-			(code "122")
+			(code "108")
 			(name "unconnected-(U5-NC-Pad19)")
 			(class "Default")
 			(node
@@ -16405,7 +14647,7 @@
 			)
 		)
 		(net
-			(code "123")
+			(code "109")
 			(name "unconnected-(U5-NC-Pad20)")
 			(class "Default")
 			(node
@@ -16416,7 +14658,7 @@
 			)
 		)
 		(net
-			(code "124")
+			(code "110")
 			(name "unconnected-(U5-NC-Pad21)")
 			(class "Default")
 			(node
@@ -16427,7 +14669,7 @@
 			)
 		)
 		(net
-			(code "125")
+			(code "111")
 			(name "unconnected-(U5-NC-Pad22)")
 			(class "Default")
 			(node
@@ -16438,7 +14680,7 @@
 			)
 		)
 		(net
-			(code "126")
+			(code "112")
 			(name "unconnected-(U5-NC-Pad32)")
 			(class "Default")
 			(node
@@ -16449,18 +14691,7 @@
 			)
 		)
 		(net
-			(code "127")
-			(name "unconnected-(U10-FLT-Pad7)")
-			(class "Default")
-			(node
-				(ref "U10")
-				(pin "7")
-				(pinfunction "FLT_7")
-				(pintype "open_collector+no_connect")
-			)
-		)
-		(net
-			(code "128")
+			(code "113")
 			(name "unconnected-(U11-FAULT-Pad9)")
 			(class "Default")
 			(node
@@ -16471,7 +14702,7 @@
 			)
 		)
 		(net
-			(code "129")
+			(code "114")
 			(name "unconnected-(U11-LPM-Pad10)")
 			(class "Default")
 			(node
@@ -16482,7 +14713,7 @@
 			)
 		)
 		(net
-			(code "130")
+			(code "115")
 			(name "unconnected-(U11-NC-Pad1)")
 			(class "Default")
 			(node
@@ -16493,7 +14724,7 @@
 			)
 		)
 		(net
-			(code "131")
+			(code "116")
 			(name "unconnected-(U11-NC-Pad14)")
 			(class "Default")
 			(node
@@ -16504,7 +14735,7 @@
 			)
 		)
 		(net
-			(code "132")
+			(code "117")
 			(name "unconnected-(U11-NC-Pad19)")
 			(class "Default")
 			(node
@@ -16515,7 +14746,7 @@
 			)
 		)
 		(net
-			(code "133")
+			(code "118")
 			(name "unconnected-(U11-NC-Pad24)")
 			(class "Default")
 			(node
@@ -16526,7 +14757,7 @@
 			)
 		)
 		(net
-			(code "134")
+			(code "119")
 			(name "unconnected-(U12-FAULT-Pad9)")
 			(class "Default")
 			(node
@@ -16537,7 +14768,7 @@
 			)
 		)
 		(net
-			(code "135")
+			(code "120")
 			(name "unconnected-(U12-LPM-Pad10)")
 			(class "Default")
 			(node
@@ -16548,7 +14779,7 @@
 			)
 		)
 		(net
-			(code "136")
+			(code "121")
 			(name "unconnected-(U12-NC-Pad1)")
 			(class "Default")
 			(node
@@ -16559,7 +14790,7 @@
 			)
 		)
 		(net
-			(code "137")
+			(code "122")
 			(name "unconnected-(U12-NC-Pad14)")
 			(class "Default")
 			(node
@@ -16570,7 +14801,7 @@
 			)
 		)
 		(net
-			(code "138")
+			(code "123")
 			(name "unconnected-(U12-NC-Pad19)")
 			(class "Default")
 			(node
@@ -16581,7 +14812,7 @@
 			)
 		)
 		(net
-			(code "139")
+			(code "124")
 			(name "unconnected-(U12-NC-Pad24)")
 			(class "Default")
 			(node
@@ -16592,7 +14823,7 @@
 			)
 		)
 		(net
-			(code "140")
+			(code "125")
 			(name "unconnected-(U13-FAULT-Pad9)")
 			(class "Default")
 			(node
@@ -16603,7 +14834,7 @@
 			)
 		)
 		(net
-			(code "141")
+			(code "126")
 			(name "unconnected-(U13-LPM-Pad10)")
 			(class "Default")
 			(node
@@ -16614,7 +14845,7 @@
 			)
 		)
 		(net
-			(code "142")
+			(code "127")
 			(name "unconnected-(U13-NC-Pad1)")
 			(class "Default")
 			(node
@@ -16625,7 +14856,7 @@
 			)
 		)
 		(net
-			(code "143")
+			(code "128")
 			(name "unconnected-(U13-NC-Pad14)")
 			(class "Default")
 			(node
@@ -16636,7 +14867,7 @@
 			)
 		)
 		(net
-			(code "144")
+			(code "129")
 			(name "unconnected-(U13-NC-Pad19)")
 			(class "Default")
 			(node
@@ -16647,7 +14878,7 @@
 			)
 		)
 		(net
-			(code "145")
+			(code "130")
 			(name "unconnected-(U13-NC-Pad24)")
 			(class "Default")
 			(node
@@ -16658,7 +14889,7 @@
 			)
 		)
 		(net
-			(code "146")
+			(code "131")
 			(name "unconnected-(U13-OUT3-Pad17)")
 			(class "Default")
 			(node
@@ -16669,7 +14900,7 @@
 			)
 		)
 		(net
-			(code "147")
+			(code "132")
 			(name "unconnected-(U13-OUT3-Pad18)")
 			(class "Default")
 			(node
@@ -16680,7 +14911,7 @@
 			)
 		)
 		(net
-			(code "148")
+			(code "133")
 			(name "unconnected-(U13-OUT4-Pad15)")
 			(class "Default")
 			(node
@@ -16691,7 +14922,7 @@
 			)
 		)
 		(net
-			(code "149")
+			(code "134")
 			(name "unconnected-(U13-OUT4-Pad16)")
 			(class "Default")
 			(node
@@ -16702,7 +14933,7 @@
 			)
 		)
 		(net
-			(code "150")
+			(code "135")
 			(name "unconnected-(U14-n.c.-Pad7)")
 			(class "Default")
 			(node
@@ -16713,7 +14944,7 @@
 			)
 		)
 		(net
-			(code "151")
+			(code "136")
 			(name "unconnected-(U14-n.c.-Pad11)")
 			(class "Default")
 			(node

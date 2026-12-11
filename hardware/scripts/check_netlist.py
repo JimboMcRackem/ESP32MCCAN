@@ -27,7 +27,7 @@ from quadpins import PINS
 
 Part = namedtuple("Part", "value footprint dnp")
 
-SUPPLIES = ("+3V3_ALW", "+5V", "VBAT", "VBAT_B")
+SUPPLIES = ("+3V3_ALW", "+5V", "VBAT", "VBAT_PROT")
 
 
 class Netlist:
@@ -181,14 +181,8 @@ MCU_PADS = {  # D2: bare net -> U5 pad
     "BOOT_N": "25", "EN_MCU": "3", "UART_RX": "34", "UART_TX": "35",
 }
 
-FEED_B = {  # D6: ref -> (value token, {role: net})
-    "R108": ("100k", {"1|2": ("GATE_B", "GND_B")}),
-    "C66": ("100nF 100V", {"1|2": ("VBAT_B", "GND_B")}),
-}
-
 HARNESS = {  # D5: ref -> (footprint, [net per pin 1..n])
     "J1": ("SolderWire-1.5sqmm_1x02_P6mm_D1.7mm_OD3mm_Relief", ["FEED_P", "GND_IN"]),
-    "J9": ("SolderWire-1.5sqmm_1x02_P6mm_D1.7mm_OD3mm_Relief", ["FEED_B_P", "GND_B"]),
     "J3": ("SolderWire-0.5sqmm_1x05_P4.6mm_D0.9mm_OD2.1mm_Relief",
            ["FL_DRL", "FL_IND", "FR_DRL", "FR_IND", "GND"]),
     "J4": ("SolderWire-0.5sqmm_1x04_P4.6mm_D0.9mm_OD2.1mm_Relief",
@@ -198,9 +192,9 @@ HARNESS = {  # D5: ref -> (footprint, [net per pin 1..n])
     # Aux stage (2026-11-13): one 4-core tail per pod.  Pin 4 is blue, unconnected until its
     # role is measured (spec 9.1 item 1).
     "J10": ("SolderWire-1sqmm_1x04_P5.4mm_D1.4mm_OD2.7mm_Relief",
-            ["POD_L_P", "GND_B", "POD_L_PWM", None]),
+            ["POD_L_P", "GND_IN", "POD_L_PWM", None]),
     "J11": ("SolderWire-1sqmm_1x04_P5.4mm_D1.4mm_OD2.7mm_Relief",
-            ["POD_R_P", "GND_B", "POD_R_PWM", None]),
+            ["POD_R_P", "GND_IN", "POD_R_PWM", None]),
 }
 
 
@@ -211,7 +205,9 @@ def chk_net_name_collisions(nl):
 
 def chk_deleted_parts(nl):
     gone = ["LM51571-Q1", "DML3017LDC", "PCA9685PW/Q900", "ADG706", "NX5020UNBKS",
-            "1206L050/24", "TPS4H160BQPWPRQ1", "74AHCT2G126DC"]
+            "1206L050/24", "TPS4H160BQPWPRQ1", "74AHCT2G126DC", "LTC4380HMS-2", "IPT007N06N",
+            "SMBJ24A"]
+    # LTC4380HMS-2 / IPT007N06N / SMBJ24A joined it 2026-12-11: the single feed removed the eFuse.
     # TPS4H160BQPWPRQ1 joined it 2026-11-13: no stock at JLCPCB/LCSC; owner chose TPS4HC120A-Q1.
     # BTS7008-2EPA left this list 2026-11-13: it came back as the pod switch U14 (aux stage).
     return ["deleted part still present: %s value %s" % (ref, p.value)
@@ -227,7 +223,11 @@ def chk_deleted_nets(nl):
 
 def chk_deleted_refs(nl):
     return ["deleted ref still present: %s (value %s)" % (r, nl.parts[r].value)
-            for r in ("R23", "J6", "J7", "R65", "R66", "R67") if r in nl.parts]
+            for r in ("R23", "J6", "J7", "R65", "R66", "R67",
+                      # the second feed and the eFuse, gone 2026-12-11 (single feed)
+                      "J9", "NT1", "U10", "Q10", "Q11", "Q12", "D2", "D21", "D22", "D23",
+                      "C62", "C63", "C64", "C65", "R100", "R101", "R102", "R103", "R104",
+                      "R105", "R106", "R107", "TP30") if r in nl.parts]
 
 
 QUAD_PART = "TPS4HC120AQDGQRQ1"          # 2026-11-13, owner decision (JLCPCB stock)
@@ -258,29 +258,40 @@ def chk_quad_part(nl):
     return f
 
 
-# ------------------------------------------------------------------ group: feed_b
-def chk_feed_b_nets(nl):
+# ------------------------------------------------------------------ group: feed
+# The single feed (2026-12-11): J1 -> Q13 || Q14 -> VBAT_PROT (D25, C66) -> pods (U14) and
+# F1 -> VBAT_FUSED -> L2 -> VBAT_F -> L1 -> VBAT.  GND_IN is the connector side of L2.
+def chk_feed_nets(nl):
     f = []
-    for n in ("VBAT", "VBAT_B", "FEED_B_P", "GATE_B", "GND_B"):
+    for n in ("VBAT", "VBAT_PROT", "VBAT_FUSED", "VBAT_F", "FEED_P", "GATE_RP", "GND_IN"):
         if n not in nl.nets:
             f.append("net %s does not exist" % n)
+    for n in ("VBAT_B", "GND_B", "FEED_B_P", "GATE_B", "MID", "SNS", "VCC10"):
+        if n in nl.nets:
+            f.append("net %s survives the single feed" % n)
     return f
 
 
-def chk_feed_b_no_bridge(nl):
+def chk_feed_no_bypass(nl):
+    """Nothing but F1 joins VBAT_PROT to the logic branch, and nothing but L2 / R3 joins the
+    two grounds -- a part across either would bypass the fuse or the choke."""
     f = []
+    logic = {"VBAT_FUSED", "VBAT_F", "VBAT", "VLOGIC_IN"}
     for ref, pins in sorted(nl.part_pins.items()):
         nets = set(pins.values())
-        if "VBAT" in nets and "VBAT_B" in nets:
-            f.append("%s has pins on both VBAT and VBAT_B (re-merges the two feeds)" % ref)
+        if "VBAT_PROT" in nets and nets & logic and ref != "F1":
+            f.append("%s joins VBAT_PROT to %s (only F1 may)" % (ref, sorted(nets & logic)))
+        if "GND_IN" in nets and "GND" in nets and ref not in ("L2", "R3"):
+            f.append("%s has pins on GND_IN and GND (only L2 winding B and R3 may)" % ref)
     return f
 
 
 def chk_q13(nl):
-    """Q13 and Q14: two SQJ461EP in parallel on feed B (Task 6 tally, owner 2026-11-14).
+    """Q13 and Q14: two SQJ461EP in parallel (Task 6 tally, owner 2026-11-14).
 
     One SQJ461EP at 6.4 A runs its junction to 128-153 C at 85 C ambient (enclosure.md s.9);
-    two in parallel carry 3.2 A each, ~0.26 W, ~102 C.  Both must sit D/S/G on the same nets.
+    two in parallel share the single feed's 7.5 A night load, 3.75 A each.  Both must sit
+    D/S/G on the same nets: drain on the connector, source on the protected rail.
     """
     f = []
     for ref in ("Q13", "Q14"):
@@ -289,7 +300,7 @@ def chk_q13(nl):
             continue
         if not value_is(nl, ref, "SQJ461EP"):
             f.append("%s value is %r, want SQJ461EP" % (ref, nl.parts[ref].value))
-        for role, net in (("D", "FEED_B_P"), ("S", "VBAT_B"), ("G", "GATE_B")):
+        for role, net in (("D", "FEED_P"), ("S", "VBAT_PROT"), ("G", "GATE_RP")):
             pins = nl.pins_of(ref, role)
             if not pins:
                 f.append("%s has no %s pin (pinfunction)" % (ref, role))
@@ -320,65 +331,72 @@ def _diode(nl, ref, token, k_net, a_net):
 def chk_gate_network(nl):
     f = []
     if not has_part(nl, "R108"):
-        f.append("R108 (100k GATE_B-GND_B) is not in the netlist")
+        f.append("R108 (100k GATE_RP-GND_IN) is not in the netlist")
     else:
         if not value_is(nl, "R108", "100k"):
             f.append("R108 value is %r, want 100k" % nl.parts["R108"].value)
-        if not resistors_between(nl, "GATE_B", "GND_B"):
-            f.append("no resistor between GATE_B and GND_B")
-        elif "R108" not in resistors_between(nl, "GATE_B", "GND_B"):
-            f.append("R108 is not between GATE_B and GND_B")
-    return f + _diode(nl, "D24", "MMSZ5245B", "VBAT_B", "GATE_B")
+        if "R108" not in resistors_between(nl, "GATE_RP", "GND_IN"):
+            f.append("R108 is not between GATE_RP and GND_IN")
+    return f + _diode(nl, "D24", "MMSZ5245B", "VBAT_PROT", "GATE_RP")
 
 
 def chk_tvs(nl):
-    return _diode(nl, "D25", "SMBJ18A", "VBAT_B", "GND_B")
+    f = _diode(nl, "D25", "SMBJ18A", "VBAT_PROT", "GND_IN")
+    tvs = [r for r, p in nl.parts.items() if "SMBJ" in p.value]
+    if tvs != ["D25"]:
+        f.append("the board should carry exactly one TVS (D25), found %s" % sorted(tvs))
+    return f
 
 
 def chk_c66(nl):
     if not has_part(nl, "C66"):
-        return ["C66 (100 nF VBAT_B-GND_B) is not in the netlist"]
+        return ["C66 (100 nF VBAT_PROT-GND_IN) is not in the netlist"]
     f = []
     if not value_is(nl, "C66", "100nF 100V"):
         f.append("C66 value is %r, want 100nF 100V" % nl.parts["C66"].value)
     got = set(nl.part_pins["C66"].values())
-    if got != {"VBAT_B", "GND_B"}:
-        f.append("C66 should sit between VBAT_B and GND_B, found %s" % sorted(got))
+    if got != {"VBAT_PROT", "GND_IN"}:
+        f.append("C66 should sit between VBAT_PROT and GND_IN, found %s" % sorted(got))
     return f
 
 
-def chk_nt1(nl):
-    if not has_part(nl, "NT1"):
-        return ["NT1 (NetTie GND_B-GND_IN) is not in the netlist"]
-    pins = nl.part_pins["NT1"]
-    got = set(pins.values())
+def chk_f1(nl):
+    """F1, 4 A slow-blow, is the logic branch's only overcurrent element (2026-12-11)."""
+    if not has_part(nl, "F1"):
+        return ["F1 (4 A slow-blow, VBAT_PROT -> VBAT_FUSED) is not in the netlist"]
     f = []
-    # GND_IN, the connector side of L2, not GND: tying to GND would let each feed's return
-    # current bypass L2's return winding (DC common-mode imbalance on the choke).
-    if got != {"GND_B", "GND_IN"} or len(pins) != 2:
-        f.append("NT1 should have one pin on GND_B and the other on GND_IN, found %s" % sorted(pins.items()))
-    for ref, p in sorted(nl.part_pins.items()):
-        nets = set(p.values())
-        if ref != "NT1" and "GND_B" in nets and nets & {"GND", "GND_IN"}:
-            f.append("%s has pins on GND_B and a ground net (only NT1 may bridge them)" % ref)
-    if "NetTie" not in nl.parts["NT1"].footprint:
-        f.append("NT1 footprint is %r, want a NetTie footprint" % nl.parts["NT1"].footprint)
+    if not value_is(nl, "F1", "0452004.MRL"):
+        f.append("F1 value is %r, want 0452004.MRL" % nl.parts["F1"].value)
+    if set(nl.part_pins["F1"].values()) != {"VBAT_PROT", "VBAT_FUSED"}:
+        f.append("F1 should sit between VBAT_PROT and VBAT_FUSED, found %s"
+                 % sorted(nl.part_pins["F1"].items()))
+    if "NANO2" not in nl.parts["F1"].footprint:
+        f.append("F1 footprint is %r, want the Littelfuse NANO2 land pattern" % nl.parts["F1"].footprint)
     return f
 
 
-def chk_gnd_b_members(nl):
-    # + the pod returns (J10.2, J11.2) and the pod switch's supply capacitors (aux stage)
-    want = {"J9", "R108", "D25", "C66", "NT1", "J10", "J11", "C67", "C68", "C69", "C70"}
-    if "GND_B" not in nl.nets:
-        return ["net GND_B does not exist"]
+def chk_l2(nl):
+    """L2 winding A carries the fused feed, winding B the return: GND_IN in, GND out."""
+    f = []
+    for pin, net in (("1", "VBAT_FUSED"), ("4", "VBAT_F"), ("2", "GND_IN"), ("3", "GND")):
+        f += expect_pin(nl, "L2", pin, net)
+    return f
+
+
+def chk_gnd_in_members(nl):
+    # the connector, the feed's own parts, the pod returns and U14's supply capacitors, and
+    # L2 winding B / R3 (the only way across to board GND)
+    want = {"J1", "R108", "D25", "C66", "J10", "J11", "C67", "C68", "C69", "C70", "L2", "R3"}
+    if "GND_IN" not in nl.nets:
+        return ["net GND_IN does not exist"]
     # test pads (TPn) are bare copper, checked by the testpoints group; they carry no current
-    got = {m.split(".")[0] for m in nl.nets["GND_B"]} - {r for r in
-           (m.split(".")[0] for m in nl.nets["GND_B"]) if re.fullmatch(r"TP\d+", r)}
+    got = {m.split(".")[0] for m in nl.nets["GND_IN"]} - {r for r in
+           (m.split(".")[0] for m in nl.nets["GND_IN"]) if re.fullmatch(r"TP\d+", r)}
     f = []
     if got != want:
-        f.append("GND_B should hold only %s, found %s" % (sorted(want), sorted(nl.nets["GND_B"])))
-    if "J9.2" not in nl.nets["GND_B"]:
-        f.append("J9.2 is not on GND_B")
+        f.append("GND_IN should hold only %s, found %s" % (sorted(want), sorted(nl.nets["GND_IN"])))
+    if "J1.2" not in nl.nets["GND_IN"]:
+        f.append("J1.2 is not on GND_IN")
     return f
 
 
@@ -580,7 +598,7 @@ def chk_aux_outputs(nl):
                 f.append("%s has no pull-down to GND (the pod PWM must idle low)" % clamp[0])
             if not resistors_between(nl, clamp[0], yel):
                 f.append("%s does not reach %s through a series resistor" % (clamp[0], yel))
-    for pin, net in (("15", "VBAT_B"), ("1", "GND")):
+    for pin, net in (("15", "VBAT_PROT"), ("1", "GND")):
         f += expect_pin(nl, "U14", pin, net)
     for pin in ("3", "5"):                               # DEN, DSEL: diagnosis off, defined
         n = nl.net_of("U14", pin)
@@ -594,7 +612,7 @@ def chk_aux_outputs(nl):
             f.append("U14.%s is n.c. but sits on %s" % (pin, nl.net_of("U14", pin)))
     if not resistors_between(nl, "AUX_PWM", "GND"):
         f.append("AUX_PWM has no pull-down to GND (GPIO 13 floats at reset)")
-    for net in ("VBAT_B", "POD_L_P", "POD_R_P", "POD_L_PWM", "POD_R_PWM"):
+    for net in ("VBAT_PROT", "POD_L_P", "POD_R_P", "POD_L_PWM", "POD_R_PWM"):
         if any(m.split(".")[0] == "U5" for m in members(nl, net)):
             f.append("%s touches the ESP32 directly" % net)
     return f
@@ -762,7 +780,7 @@ def chk_out_strapping(nl):
 # ------------------------------------------------------------------ group: testpoints
 # Phase B (spec goal 8): one bare SMD test pad per net below.  Lamp nets get pads too: once the
 # harness is soldered the wire-tail pads are covered.
-TESTPOINTS = ["VBAT", "VBAT_B", "VLOGIC_IN", "+3V3_ALW", "+5V", "GND", "GND_B", "GND_IN",
+TESTPOINTS = ["VBAT", "VBAT_PROT", "VLOGIC_IN", "+3V3_ALW", "+5V", "GND", "GND_IN",
               "EN_5V", "CAN_RXD", "CANH", "CANL", "AUX_PWM", "POD_L_PWM", "POD_R_PWM", "POD_L_P",
               "POD_R_P", "SNS_A", "SNS_B", "SNS_C", "FL_DRL", "FL_IND", "FR_DRL", "FR_IND",
               "RL_DRL", "RL_IND", "RL_BRK", "RR_DRL", "RR_IND", "RR_BRK"]
@@ -785,8 +803,8 @@ def chk_testpoints(nl):
 
 GROUPS = {
     "deleted": [chk_deleted_parts, chk_deleted_nets, chk_deleted_refs],
-    "feed_b": [chk_feed_b_nets, chk_feed_b_no_bridge, chk_q13, chk_gate_network, chk_tvs,
-               chk_c66, chk_nt1, chk_gnd_b_members],
+    "feed": [chk_feed_nets, chk_feed_no_bypass, chk_q13, chk_gate_network, chk_tvs,
+             chk_c66, chk_f1, chk_l2, chk_gnd_in_members],
     "rails": [chk_en_5v, chk_5v_reaches_u6],
     "mcu": [chk_mcu_rows, chk_io12_strap, chk_txd_listen_only, chk_can_stb_pullup],
     "outputs": [chk_quad_part, chk_chips_present, chk_signal_channels, chk_aux_outputs, chk_sense,

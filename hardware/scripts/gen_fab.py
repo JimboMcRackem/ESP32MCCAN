@@ -75,13 +75,10 @@ ROT_FIX = {
     "SOT-23-5": (180, "recalled"),
     "SOIC-8_3.9x4.9mm_P1.27mm": (270, "recalled"),
     "SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.62x3.51mm": (270, "recalled"),
-    "MSOP-10_3x3mm_P0.5mm": (270, "recalled"),
     "PowerPAK_SO-8L_Single": (270, "unverified"),  # table has PowerPAK_SO-8_Single, not -8L
     "CP_Elec_10x10.5": (180, "recalled"),
-    "CP_Elec_6.3x7.7": (180, "recalled"),
     "TI_DGQ0028C": (270, "unverified"),            # HVSSOP-28: the table's HTSSOP family
     "Infineon_PG-TSDSO-14-22": (270, "unverified"),  # TSSOP-like: the table's TSSOP family
-    "Infineon_PG-HSOF-8-1": (0, "unverified"),     # TOLL: in no table
     "ESP32-WROOM-32E": (0, "unverified"),          # module: in no table
     "D_SOD-123": (0, "unverified"),
     "D_SOD-323": (0, "unverified"),
@@ -96,7 +93,7 @@ ROT_FIX = {
 
 # Parts whose placement must be checked: the electrolytics, the switches (pins joined in pairs),
 # the two-winding chokes, and the header; plus every D*, Q*, U*.
-POLARISED_EXTRA = ("C3", "C65", "C68", "SW1", "SW2", "L2", "L6", "J2")
+POLARISED_EXTRA = ("C3", "C68", "SW1", "SW2", "L2", "L6", "J2")
 
 # KiCad's origin for these through-hole footprints is pin 1, not the body centre, which is what
 # JLCPCB's CPL "Mid X/Y" means.  Their CPL position is the centre of their pads.

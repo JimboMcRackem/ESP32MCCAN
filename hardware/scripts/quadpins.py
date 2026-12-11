@@ -57,6 +57,8 @@ R_IN_PULLDOWN = "47k"
 # (part-selection.md, 2026-12-08): ~1.1 A outside hazards; up to ~1.25 A typ / ~1.4 A worst with
 # hazards on and an indicator output shorted -- at U10's 1.36 A minimum only in that corner, and
 # the channel's own thermal latch-off ends it.  Firmware fault latch-off (spec 6.3) closes it.
+# Single feed (2026-12-11): U10 is gone; the logic branch is fused by F1 (4 A slow-blow), so a
+# shorted channel at 0.5 A no longer sits near any upstream limit.
 R_ILIM = "43.2k"
 
 # Current sense.  K(SNS) = 1040 at 1 A (s.6.5).  Full scale 2.46 V at the 0.5 A limit:
@@ -72,11 +74,12 @@ R_SNS = "5.11k"
 # The thermal-latch choice is the A/B part suffix, so there is no THER pin or resistor.
 
 # VBB absolute maximum is 28 V continuous, 35 V load dump (ISO 16750-2, s.6.1); extended
-# operation 3-28 V (s.6.3).  VBAT is feed A behind the LTC4380: in normal running it is the
-# battery (<= 14.8 V).  Only during a surge does the LTC4380 hold it at its 31.5 V gate clamp
-# minus the FET's VGS -- about 28-29.5 V with IPT007N06N -- and its TMR timer cuts that short.
-# That sits inside the 35 V load-dump rating, not the 28 V continuous one; acceptable because
-# it can only happen for the timer-limited surge.  (TPS4H160B was 40 V; the margin is smaller.)
+# operation 3-28 V (s.6.3).  Since the single feed (2026-12-11) VBAT is the battery behind Q13/Q14,
+# F1 and the input filter, clamped only by D25 (SMBJ18A): 29.2 V at 20.6 A (10/1000 us), ~38 V at
+# the 103 A 8/20 us rating.  In normal running it is the battery (<= 14.8 V).  The 10/1000 us clamp
+# sits inside the 35 V load-dump rating; the 8/20 us peak is the same exposure U14 has had since
+# 2026-11-15, and L2 + L1 + C3 between D25 and VBAT blunt it further.  (Before 2026-12-11 the
+# LTC4380 held VBAT at ~28-29.5 V; TPS4H160B was 40 V; the margin is smaller.)
 
 # The typical application shows CVOUT in the block diagram but no value is required for
 # resistive lamp loads; as before, no output capacitor is fitted.

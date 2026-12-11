@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Power paths, Kelvin sense, CAN pair and the U10 ON guard (plan4 phase B, Task 6; spec 5.2).
+"""Power paths and the CAN pair (plan4 phase B, Task 6; spec 5.2).
 
   python check_power_paths.py [board.kicad_pcb]
 
@@ -14,22 +14,14 @@
      pad -> zone ... unbounded when the zone connects pads solid, else 2 thermal spokes
                      (KiCad's min_resolved_spokes) of the zone's thermal_bridge_width.
    Each path must carry its current at <= RISE K by IPC-2152 (the generic chart fit below).
-2. KELVIN.  U10 pin 4 (SNS) and pin 5 (VBAT_PROT) each reach R100's pad of the same net through
-   a chain of tracks and vias that touches no other pad and no zone: the sense trace joins the
-   current path only AT the resistor pad.
+2. KELVIN.  Removed 2026-12-11 with U10 and R100 (the single feed has no sense resistor).
 3. CAN PAIR.  CANH/CANL (and U6-CANH/U6-CANL): every pad of each net is connected by copper;
    along the signal path -- the shortest track chain from the connector pad to the choke pad
    (J8 -> L6 bus side; U6 -> L6 transceiver side) -- the two lengths differ by <= CAN_SKEW mm
    and >= CAN_COUPLED of each path runs within CAN_GAP mm (centre to centre) of the partner's.
    Test-point stubs hang off the pair and are not part of the path.  CAN_GAP is 3 mm because
    the pair has to fan out to L6's pins (2.5 mm apart) and J8's (4.6 mm).
-4. U10 ON (pin 9).  Written when ON was left open on its internal 1 Mohm pull-up (LTC4380 Rev. C
-   Pin Functions: leakage to ground < 1 uA); ON is now tied to VCC10 (2026-11-15), so this check
-   is belt-and-braces and its own net's copper (the tie) is allowed.  No copper of another net within ON_CLEAR mm of the
-   pad on F.Cu or In1.Cu.  Excluded, because they cannot be moved: U10's own pads (0.5 mm pitch,
-   0.16 mm gaps), and the first ON_CLEAR mm of a neighbouring U10 pin's fan-out track.  A zone on
-   one of those layers passes only if a copperpour-not-allowed rule area covers the pad grown by
-   ON_CLEAR there.
+4. U10 ON guard.  Removed 2026-12-11 with U10.
 Exit 1 on any failure.
 """
 import math
@@ -52,29 +44,29 @@ INF = 1e9
 
 # (label, net, [source pads], [load pads], amps)
 PATHS = [
-    # Q13 || Q14 (enclosure.md s.9): 6.4 A into the pair, and each FET's own leg at its 3.2 A share
-    ("feed B in", "FEED_B_P", ["J9.1"], ["Q13.5", "Q14.5"], 6.4),
-    ("feed B in Q14", "FEED_B_P", ["J9.1"], ["Q14.5"], 3.2),
-    ("feed B rail", "VBAT_B", ["Q13.1", "Q13.2", "Q13.3", "Q14.1", "Q14.2", "Q14.3"], ["U14.15"], 6.4),
-    ("feed B rail Q14", "VBAT_B", ["Q14.1", "Q14.2", "Q14.3"], ["U14.15"], 3.2),
-    ("feed B return", "GND_B", ["J10.2", "J11.2"], ["J9.2"], 6.4),
+    # The single feed (2026-12-11): 7.5 A in (pods 6.4 A + logic), Q13 || Q14 share it, and each
+    # FET's own leg carries its half.
+    ("feed in", "FEED_P", ["J1.1"], ["Q13.5", "Q14.5"], 7.5),
+    ("feed in Q14", "FEED_P", ["J1.1"], ["Q14.5"], 3.75),
+    ("pod rail", "VBAT_PROT", ["Q13.1", "Q13.2", "Q13.3", "Q14.1", "Q14.2", "Q14.3"], ["U14.15"], 6.4),
+    ("pod rail Q14", "VBAT_PROT", ["Q14.1", "Q14.2", "Q14.3"], ["U14.15"], 3.2),
+    ("feed return", "GND_IN", ["J10.2", "J11.2", "L2.2"], ["J1.2"], 7.5),
     ("pod L", "POD_L_P", ["U14.12", "U14.13", "U14.14"], ["J10.1"], 3.2),
     ("pod R", "POD_R_P", ["U14.8", "U14.9", "U14.10"], ["J11.1"], 3.2),
-    ("feed A in", "FEED_P", ["J1.1"], ["Q10.2"], 1.0),
-    ("feed A mid", "MID", ["Q10.3"], ["Q11.3"], 1.0),
-    ("feed A sense", "SNS", ["Q11.2"], ["R100.1"], 1.0),
-    ("feed A prot", "VBAT_PROT", ["R100.2"], ["L2.1"], 1.0),
-    ("feed A filt", "VBAT_F", ["L2.4"], ["L1.1"], 1.0),
-    ("feed A rail", "VBAT", ["L1.2"], ["U11.20", "U11.21", "U11.22", "U11.23",
-                                       "U12.20", "U12.21", "U12.22", "U12.23",
-                                       "U13.20", "U13.21", "U13.22", "U13.23"], 1.0),
-    ("feed A return", "GND_IN", ["J1.2"], ["L2.2"], 1.0),
+    # The logic branch carries F1's 4 A from the fuse to L1: a fault under 4 A holds F1
+    # indefinitely (part-selection.md, 2026-12-11).  Beyond L1 the VBAT plane spreads it.
+    ("logic tap", "VBAT_PROT", ["Q13.1", "Q13.2", "Q13.3", "Q14.1", "Q14.2", "Q14.3"], ["F1.1"], 4.0),
+    ("logic feed", "VBAT_FUSED", ["F1.2"], ["L2.1"], 4.0),
+    ("logic filt", "VBAT_F", ["L2.4"], ["L1.1"], 4.0),
+    ("logic return", "GND_IN", ["L2.2"], ["J1.2"], 4.0),
+    ("logic rail", "VBAT", ["L1.2"], ["U11.20", "U11.21", "U11.22", "U11.23",
+                                    "U12.20", "U12.21", "U12.22", "U12.23",
+                                    "U13.20", "U13.21", "U13.22", "U13.23"], 1.2),
 ]
-KELVIN = [("U10.4", "R100.1"), ("U10.5", "R100.2")]
+KELVIN = []
 CAN_PAIRS = [(("CANH", "J8.1", "L6.4"), ("CANL", "J8.2", "L6.3")),
              (("Net-(U6-CANH)", "U6.7", "L6.1"), ("Net-(U6-CANL)", "U6.6", "L6.2"))]
 CAN_SKEW, CAN_GAP, CAN_COUPLED = 2.0, 3.0, 0.8
-ON_PAD, ON_CLEAR, ON_LAYERS = "U10.9", 0.5, ("F.Cu", "In1.Cu")
 
 
 def ipc2152_width(amps, rise=RISE):
@@ -234,7 +226,18 @@ class Graph(object):
         if ka == "via" and kb == "zone":
             return INF if point_in_poly(ga[0], ga[1], gb[2]) else 0
         if ka == "zone" and kb == "zone":
-            return INF if any(point_in_poly(x, y, gb[2]) for x, y in ga[2]) else 0
+            # Same-net outlines that overlap: a corner of either inside the other, or two edges
+            # crossing.  (Until 2026-12-11 only a's corners were tested, so the answer hung on
+            # the order the zones were listed in.)
+            pa, pb = ga[2], gb[2]
+            if (any(point_in_poly(x, y, pb) for x, y in pa)
+                    or any(point_in_poly(x, y, pa) for x, y in pb)):
+                return INF
+            for i in range(len(pa)):
+                for j in range(len(pb)):
+                    if seg_seg(pa[i - 1], pa[i], pb[j - 1], pb[j]) <= EPS:
+                        return INF
+            return 0
         return 0
 
     def index(self, key):
@@ -421,62 +424,12 @@ def check_can(m, f, log):
                          % (100 * near / tot, name, CAN_GAP, 100 * CAN_COUPLED))
 
 
-def check_on(m, f):
-    on = [p for p in m["pads"] if p[0] == ON_PAD]
-    if not on:
-        f.append("ON: %s missing" % ON_PAD)
-        return
-    _k, onnet, _l, r = on[0]
-    ref = ON_PAD.split(".")[0]
-    own = [p for p in m["pads"] if p[0].split(".")[0] == ref]
-    grown = (r[0] - ON_CLEAR, r[1] - ON_CLEAR, r[2] + ON_CLEAR, r[3] + ON_CLEAR)
-    for layer in ON_LAYERS:
-        for k, n, lays, pr in m["pads"]:
-            if n != onnet and layer in lays and k.split(".")[0] != ref:
-                d = max(pr[0] - r[2], r[0] - pr[2], 0.0), max(pr[1] - r[3], r[1] - pr[3], 0.0)
-                if math.hypot(*d) < ON_CLEAR:
-                    f.append("ON: pad %s on %s is %.2f mm from %s" % (k, layer, math.hypot(*d), ON_PAD))
-        for n, l, x0, y0, x1, y1, w in m["tracks"]:
-            if n == onnet or l != layer:
-                continue
-            ln = math.hypot(x1 - x0, y1 - y0)
-            k = max(1, int(ln / 0.02))
-            for s in range(k + 1):
-                p = (x0 + (x1 - x0) * s / k, y0 + (y1 - y0) * s / k)
-                # a neighbouring U10 pin's own fan-out, within ON_CLEAR of that pin, is exempt
-                if any(q[1] == n and rect_pt(q[3], p) <= ON_CLEAR for q in own):
-                    continue
-                d = rect_pt(r, p) - w / 2
-                if d < ON_CLEAR:
-                    f.append("ON: %s track on %s at (%.2f, %.2f) is %.2f mm from %s"
-                             % (n, layer, p[0], p[1], d, ON_PAD))
-                    break
-        for n, x, y, s, _d in m["vias"]:
-            if n != onnet and rect_pt(r, (x, y)) - s / 2 < ON_CLEAR:
-                f.append("ON: %s via at (%.2f, %.2f) is within %.1f mm of %s" % (n, x, y, ON_CLEAR, ON_PAD))
-        covered = any(z[3] and z[4] and layer in z[1] and all(
-            point_in_poly(x, y, z[2]) for x, y in ((grown[0], grown[1]), (grown[2], grown[1]),
-                                                    (grown[2], grown[3]), (grown[0], grown[3])))
-            for z in m["zones"])
-        for z in m["zones"]:
-            if z[3] or z[0] == onnet or layer not in z[1] or not z[2]:
-                continue
-            poly = z[2]
-            hit = any(point_in_poly(x, y, poly) for x, y in
-                      ((grown[0], grown[1]), (grown[2], grown[1]), (grown[2], grown[3]),
-                       (grown[0], grown[3]), ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)))
-            if hit and not covered:
-                f.append("ON: zone %s (%s) on %s reaches within %.1f mm of %s with no pour keep-out"
-                         % (z[7], z[0], layer, ON_CLEAR, ON_PAD))
-
-
 def check(path=PCB):
     m = load(open(path, encoding="utf-8").read())
     f, log = [], []
     check_paths(m, f, log)
     check_kelvin(m, f)
     check_can(m, f, log)
-    check_on(m, f)
     return f, log
 
 

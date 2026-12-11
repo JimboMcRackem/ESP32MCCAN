@@ -4,7 +4,7 @@
 
 Plan4 phase A, Task 7: ten signal outputs on three TI TPS4HC120A-Q1 quad smart high-side
 switches (TPS4H160B-Q1 until 2026-11-13) (U11-U13, channel allocation D1), their input, sense and control networks, the aux
-stage (2026-11-13: U14 pod switch on feed B, U15/U16 pod PWM buffers, pod tails J10/J11), and
+stage (2026-11-13: U14 pod switch on VBAT_PROT, U15/U16 pod PWM buffers, pod tails J10/J11), and
 the harness tails J3/J4/J5 (D5) plus the CAN tail J8.
 Pads and application values come from quadpins.py; nothing is re-typed here.
 """
@@ -197,7 +197,7 @@ def hlab(name, shape, x, y, rot=0):
 # which KiCad joins to it.  Shapes follow the other generators: supplies and nets driven from
 # mcu_can are inputs here, the sense lines this sheet drives are outputs.
 SHAPE = {"VBAT": "input", "+3V3_ALW": "input", "+5V": "input",
-         "VBAT_B": "input", "GND_B": "input", "AUX_PWM": "input", "AUX_PWM_R": "input",
+         "VBAT_PROT": "input", "GND_IN": "input", "AUX_PWM": "input", "AUX_PWM_R": "input",
          "DIAG_EN_Q": "input", "DIAG_SEL0_Q": "input", "DIAG_SEL1_Q": "input",
          "SNS_A": "output", "SNS_B": "output", "SNS_C": "output"}
 _SEEN = set()
@@ -295,8 +295,8 @@ for k, (ref, sx, fns) in enumerate(CHIPS):
     xlab("VBAT", pts[0], yb, 180)
     _, cb = vpart("C%d" % (41 + k), "Device:C", quadpins.C_VS, pts[-1], yb); gnd(*cb)
 
-    # GND pad and the exposed pad (internally GND) straight to GND (no TI GND network: feed
-    # A's LTC4380 already blocks reverse polarity)
+    # GND pad and the exposed pad (internally GND) straight to GND (no TI GND network: Q13/Q14
+    # on the power_input sheet already block reverse polarity)
     for p in PINS["GND"] + PINS["EP"]:
         gnd(*Q[p])
 
@@ -379,13 +379,13 @@ for jref, nets, val, desc in TAILS:
 # ================================================================ BLOCK E: aux stage
 # 2026-11-13, docs/superpowers/specs/2026-11-13-aux-stage-design.md.
 def glab_b(p):
-    """A GND_B return: short wire right from p, then the label."""
-    e = (round(p[0] + 2.54, 4), p[1]); w(p, e); xlab("GND_B", e[0], e[1], 0)
+    """A GND_IN return: short wire right from p, then the label."""
+    e = (round(p[0] + 2.54, 4), p[1]); w(p, e); xlab("GND_IN", e[0], e[1], 0)
 
 BTS = pins_of(_bts)
 BUF = pins_of(_buf)
 
-# --- U14, BTS7008-2EPA: both pods, on VBAT_B (feed B)
+# --- U14, BTS7008-2EPA: both pods, on VBAT_PROT (ahead of F1 and L2)
 X, Y = 152.4, 342.9
 B = place("U14", "mccan_parts:BTS7008_2EPA", "BTS7008-2EPA", X, Y, 0, BTS,
           [("Reference", "U14", X + 2.54, Y + 29.21, 0), ("Value", "BTS7008-2EPA", X + 2.54, Y + 31.75, 0)],
@@ -395,7 +395,7 @@ yb = round(Y - 30.48, 4)                                  # VS bus
 w(B["15"], (X, yb))
 xa, xc1, xc2 = round(X - 10.16, 4), round(X + 10.16, 4), round(X + 30.48, 4)
 w((xa, yb), (X, yb)); w((X, yb), (xc1, yb)); w((xc1, yb), (xc2, yb)); j((X, yb)); j((xc1, yb))
-xlab("VBAT_B", xa, yb, 180)
+xlab("VBAT_PROT", xa, yb, 180)
 _, c67 = vpart("C67", "Device:C", "100nF 100V", xc1, yb)
 place("C68", "Device:C_Polarized", "220uF 63V", xc2, round(yb + 3.81, 4), 0, TWOPIN,
       [("Reference", "C68", xc2 + 1.651, round(yb + 2.54, 4), 0),
@@ -417,7 +417,7 @@ xis = round(X + 17.78, 4)
 w(B["4"], (xis, B["4"][1]))
 _, b = vpart("R80", "Device:R", "1.2k", xis, B["4"][1]); gnd(*b)
 nc(B["7"]); nc(B["11"])
-# OUT0 (12-14) -> POD_L_P, OUT1 (8-10) -> POD_R_P; 10 nF 100 V to GND_B at each (C69/C70)
+# OUT0 (12-14) -> POD_L_P, OUT1 (8-10) -> POD_R_P; 10 nF 100 V to GND_IN at each (C69/C70)
 xcap, xend = round(X + 30.48, 4), round(X + 38.1, 4)
 for pads, net, cref in ((("14", "13", "12"), "POD_L_P", "C69"), (("10", "9", "8"), "POD_R_P", "C70")):
     pts = [B[p] for p in pads]
@@ -489,14 +489,14 @@ for jref, side in (("J10", "L"), ("J11", "R")):
                [("Reference", jref, TX2 - 5.08, round(ty2 + top - 6.35, 4), 0),
                 ("Value", "POD %s tail (4-core)" % side, TX2 - 5.08, round(ty2 + top - 3.81, 4), 0)],
                desc="Soldered wire tail, pod %s: red + yellow +12 V (spliced), black return, blue PWM, pad 4 n.c." % side)
-    for i, net in enumerate(("POD_%s_P" % side, "GND_B", "POD_%s_PWM" % side, None), 1):
+    for i, net in enumerate(("POD_%s_P" % side, "GND_IN", "POD_%s_PWM" % side, None), 1):
         p = Jn[str(i)]
         if net is None:
             nc(p)
             continue
         e = (round(TX2 + 20.32, 4), p[1])
         w(p, e)
-        if net == "GND_B":
+        if net == "GND_IN":
             xlab(net, e[0], e[1], 0)
         else:
             lab(net, e[0], e[1])
@@ -504,10 +504,11 @@ for jref, side in (("J10", "L"), ("J11", "R")):
 
 # ================================================================ BLOCK F: test points
 # Phase B (spec goal 8): bare SMD pads, one per net.  TP1-TP26 live here; TP27-TP28 on rails,
-# TP29 on mcu_can, TP30 (GND_IN) on power_input.  Every net here already has its hierarchical
+# TP29 on mcu_can (TP30, GND_IN on power_input, went with the single feed 2026-12-11: TP3 is
+# GND_IN now).  Every net here already has its hierarchical
 # label on this sheet, so a local label of the same name joins it.
 TPPIN = pins_of(_tp)
-TP_NETS = ["VBAT", "VBAT_B", "GND_B", "+3V3_ALW", "+5V", "GND", "AUX_PWM", "POD_L_PWM", "POD_R_PWM",
+TP_NETS = ["VBAT", "VBAT_PROT", "GND_IN", "+3V3_ALW", "+5V", "GND", "AUX_PWM", "POD_L_PWM", "POD_R_PWM",
            "POD_L_P", "POD_R_P", "SNS_A", "SNS_B", "SNS_C", "CANH", "CANL",
            "FL_DRL", "FL_IND", "FR_DRL", "FR_IND", "RL_DRL", "RL_IND", "RL_BRK",
            "RR_DRL", "RR_IND", "RR_BRK"]
@@ -543,8 +544,8 @@ note("""|SIGNAL OUTPUTS (spec 4.4, plan4 decision D1) -- three TI TPS4HC120A-Q1 
   U13    RL_BRK     RR_BRK     spare      spare      SNS_C   (brake)""",
 """One dead chip never takes out both sides' indicators, and brake survives a side chip failing.
 Both OUT pads of each channel are tied to the channel's net.  No output capacitor: TI's typical
-application shows none for resistive loads.  VS is VBAT (feed A, behind the LTC4380) with one 100 nF
-100 V 0805 per chip (C41-C43) -- the SMBJ24A clamps at 50.6 V, so nothing on VBAT is under 63 V.""")
+application shows none for resistive loads.  VS is VBAT (behind F1 and the input filter) with one 100 nF
+100 V 0805 per chip (C41-C43) -- 100 V parts, well clear of the SMBJ18A's 29.2 V clamp.""")
 
 note("""|U13 CH3, CH4 -- SPARE.  (CH3 was held for AUX_MODE, superseded 2026-11-13: the pods take PWM on blue.)
 Both spare inputs are pulled down (R60, R61) and both spare outputs are no-connect.""")
@@ -568,7 +569,7 @@ FAULT, LPM: not connected -- no GPIO left; the per-chip sense line reports fault
 LOW-POWER MODE: with DIAG_EN low and every ON channel under 83 mA the chip idles in LPM; above
 130-200 mA it wakes and the 0.5 A limit and thermal shutdown apply; a hard short trips at 3.5 A.
 VBB is rated 28 V continuous / 35 V load dump; VBAT exceeds 28 V only in a timer-limited surge.
-The GND pad and the exposed pad go straight to GND: feed A's LTC4380 already blocks reverse
+The GND pad and the exposed pad go straight to GND: Q13/Q14 already block reverse
 polarity, so TI's GND resistor/diode network is not fitted.""")
 
 note("""|SENSE PATH -- CS -> R_SNS -> 4.7 k -> SNS_x, CLAMPED ON THE ADC SIDE ONLY (Review Focus 4)
@@ -585,13 +586,13 @@ note("""|AUX STAGE (2026-11-13) -- U14 POD SWITCH, U15/U16 PWM BUFFERS, J10/J11 
 Spec: docs/superpowers/specs/2026-11-13-aux-stage-design.md.  Pods measured 2026-11-12: 3.2 A each
 worst case (12 V, full beam), drawn as pulses at the PWM rate.  Re-measured 2026-12-02: BLUE is the PWM input (2.4 k to black), 150 Hz;
 YELLOW is a second +12 V input, which Oxford's harness ties to red (2026-11-12's "yellow = PWM" was a labelling slip).""",
-"""U14 (BTS7008-2EPA) switches both pods from VBAT_B (feed B): OUT0 -> POD_L_P, OUT1 -> POD_R_P.  7.5 A
+"""U14 (BTS7008-2EPA) switches both pods from VBAT_PROT (the single feed, ahead of F1/L2): OUT0 -> POD_L_P, OUT1 -> POD_R_P.  7.5 A
 nominal per channel and an overload trip of 77-99 A (IL(OVL0), Rev. 1.21 p.33), so the pods' input-
 capacitor inrush cannot trip it -- the bench inrush test confirms this, it does not size it.  IN0/IN1
 take OUT_AUX_L/R through R76/R77 (4.7 k) with R74/R75 (47 k) pull-downs: 3.0 V high against VDI(TH)
 2.0 V max, low at reset.  DEN and DSEL are pulled down (R78, R79): no GPIO is left for pod diagnosis,
 so IS only carries RSENSE R80 (1.2 k, Infineon typical, > 820 Ohm required).  C67 100 nF 100 V and C68
-220 uF 63 V hold VBAT_B against the pulses; C69/C70 10 nF 100 V at the outputs.  Pod returns: GND_B.""",
+220 uF 63 V hold VBAT_PROT against the pulses; C69/C70 10 nF 100 V at the outputs.  Pod returns: GND_IN.""",
 """U15/U16 (Nexperia 74AHCT1G126GV, SOT-23-5, +5V, TTL inputs; one per pod -- the dual 2G126DC had no stock) buffer AUX_PWM (GPIO 13, R81 pull-down) to the
 left pod's PWM (POD_L_PWM) and AUX_PWM_R (GPIO 12, R36 strap pull-down on mcu_can) to the right: one LEDC channel per pod.  Each buffer's ACTIVE-HIGH enable is that pod's OUT_AUX_x, so the PWM is driven only
 while its pod is powered -- never into an unpowered pod -- and idles low on R86/R87 (100 k).""",

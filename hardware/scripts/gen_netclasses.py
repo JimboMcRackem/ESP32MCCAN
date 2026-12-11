@@ -157,7 +157,7 @@ FP_NETS = {}   # ref -> the nets on its pads, filled by scan_tight_footprints
 # plane carries no current of its own -- the plane around it does -- and 0.12 mm is above JLC's
 # 0.09 mm etch floor, so the GND planes may neck to DRU_MIN.  Scoped to zone copper on GND:
 # tracks still answer to min_track_width / min_connection (0.15), and every other pour --
-# VBAT, FEED_B_P, GND_B, GND_IN -- still answers to 0.15.
+# VBAT, VBAT_PROT, FEED_P, GND_IN -- still answers to 0.15.
 PLANE_NECK_RULE = ('# GND plane necks between via antipads may be %smm (see gen_netclasses.py)\n'
                    '(rule "GND plane neck"\n'
                    '\t(constraint connection_width (min %smm))\n'

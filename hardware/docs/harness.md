@@ -1,7 +1,7 @@
 # Harness Specification
 
 **Authority:** `../../docs/superpowers/specs/2026-09-11-esp32-mccan-pcb-hardware-design.md` §2.2, §4.1, §4.4, §5.3, §7.2, §9.1, §9.2
-(Revised 2026-10-18 for the phase-A board: spec `../../docs/superpowers/specs/2026-10-17-emarked-module-redesign-design.md` §3.1, §4.1.1 supersedes the figures below. Revised 2026-11-14 for the aux stage and the plan4 layout: `../../docs/superpowers/specs/2026-11-13-aux-stage-design.md`, `../../docs/superpowers/specs/2026-11-13-board-layout-phase-b-design.md`.)
+(Revised 2026-10-18 for the phase-A board: spec `../../docs/superpowers/specs/2026-10-17-emarked-module-redesign-design.md` §3.1, §4.1.1 supersedes the figures below. Revised 2026-11-14 for the aux stage and the plan4 layout: `../../docs/superpowers/specs/2026-11-13-aux-stage-design.md`, `../../docs/superpowers/specs/2026-11-13-board-layout-phase-b-design.md`. Revised 2026-12-11 for the **single feed**: redesign spec §4.1.1.)
 
 **Status:** wire gauges and pinouts are derived and final. Items marked **[TO CONFIRM]** need a
 catalogue lookup or a measurement on the vehicle; no part numbers have been invented.
@@ -18,18 +18,17 @@ Use **automotive-grade TXL or GXL** (thin-wall, cross-linked, 125 deg C) -- not 
 
 | Circuit | Current | Gauge | Notes |
 |---|---|---|---|
-| **Feed A**, + and return (J1) | **≈ 0.87 A** worst case | **18 AWG minimum** | Ten signal channels + logic; no pod since the aux stage (aux spec A10). Behind a ≈ 2 A harness fuse |
-| **Feed B**, + and return (J9) | **6.4 A** (both pods, 3.2 A each) | **1.5 mm² (≈ 16 AWG)**, the J9 pad size **[TO CONFIRM]** against the fuse | Both pods (aux spec). To the bike's 15 A aux 3 through a **10 A** harness fuse |
+| **Feed**, + and return (J1) | **7.5 A** worst case (both pods 6.4 A + logic and signals ≈ 1.2 A) | **1.5 mm² (≈ 16 AWG)**, the J1 pad size **[TO CONFIRM]** against the fuse | The only feed since 2026-12-11. To the bike's **15 A aux 3** through a **10 A slow-blow** harness fuse (both owner-confirmed 2026-12-11) |
 | Front shared return (J3 pin 5) | **160 mA** worst case | **22 AWG** | Two modules at 0.08 A each |
 | Rear shared return (J4 pin 4) | **200 mA** worst case | **22 AWG** | Two modules at 0.10 A each. One return for the whole 7-core run |
 | Signal wires, 4 front + 6 rear | 80 mA (20 mA on `RL_DRL`, `RR_DRL`) | **22 AWG** | One per function |
-| Pod runs, J10 (L) and J11 (R) | **3.2 A** per pod (measured 2026-11-12) | **1.0 mm² 4-core** (the J10/J11 pad size) | Pad 1 `POD_x_P`: pod **red and yellow spliced at the plug** (1.0 mm², crimp or solder + heatshrink, no tap connectors: yellow likely carries the main-beam current). Pad 2 `GND_B`: black. Pad 3 `POD_x_PWM`: **blue**, the PWM input. Pad 4: not connected (measured 2026-12-02). Pod returns do **not** share with signal returns |
+| Pod runs, J10 (L) and J11 (R) | **3.2 A** per pod (measured 2026-11-12) | **1.0 mm² 4-core** (the J10/J11 pad size) | Pad 1 `POD_x_P`: pod **red and yellow spliced at the plug** (1.0 mm², crimp or solder + heatshrink, no tap connectors: yellow likely carries the main-beam current). Pad 2 `GND_IN`: black. Pad 3 `POD_x_PWM`: **blue**, the PWM input. Pad 4: not connected (measured 2026-12-02). Pod returns do **not** share with signal returns |
 | CAN H / CAN L | signal | **22 AWG twisted pair** | Twist is required, not optional -- see §5 |
 
-**Fuse each feed at its own wire, not above it.** Feed A's ≈ 2 A fuse sits above its ≈ 0.87 A
-worst case and above U10's 1.36–1.67 A limit; feed B's 10 A fuse sits above the pods' 6.4 A and
-below aux 3's 15 A, so a harness fuse can act where the bike's cannot (aux spec A10). Fuse ratings
-are **[TO CONFIRM]** against pod inrush (`docs/bench/2026-11-13-pod-inrush-procedure.md`).
+**Fuse the feed at its own wire, not above it.** The 10 A slow-blow sits above the 7.5 A worst
+case (133%) and below aux 3's 15 A, so the harness fuse can act where the bike's cannot. Aux 3 at
+15 A and the 10 A slow-blow are **confirmed by the owner (2026-12-11)**. The slow-blow is what
+rides through pod inrush; the bring-up inrush test (`bring-up.md`) checks it with the logic running.
 
 **The shared returns are the one easy mistake.** Each carries two modules' worth (160 mA front,
 200 mA rear), not one. The signal wires are sized by terminal range, so the return is not the
@@ -45,14 +44,13 @@ tight conductor here -- but do not "save" a wire by sharing the pod returns with
 
 | Run | Board ref | Pins | Cable | Pinout |
 |---|---|---|---|---|
-| Feed A | **J1** | 2 | 2 x 18 AWG | `FEED_P`, `GND_IN` |
-| Feed B | **J9** | 2 | 2 x 1.5 mm² **[TO CONFIRM]** (§4) | `FEED_B_P`, `GND_B` |
+| Feed | **J1** | 2 | 2 x 1.5 mm² **[TO CONFIRM]** (§4) | `FEED_P`, `GND_IN` |
 | Front modules | **J3** | 5 | 5-core 22 AWG | `FL_DRL`, `FL_IND`, `FR_DRL`, `FR_IND`, `GND` |
 | Rear modules, part 1 | **J4** | 4 | one 7-core 22 AWG cable, one gland | `RL_DRL`, `RL_IND`, `RL_BRK`, `GND` |
 | Rear modules, part 2 | **J5** | 3 | (same 7-core cable) | `RR_DRL`, `RR_IND`, `RR_BRK` |
 | CAN | **J8** | 2 | 22 AWG twisted pair | `CANH`, `CANL` |
-| Pod L | **J10** | 4 | 4-core 1.0 mm² | 1 `POD_L_P` (red + yellow spliced), 2 `GND_B` (black), 3 `POD_L_PWM` (blue), 4 not connected |
-| Pod R | **J11** | 4 | 4-core 1.0 mm² | 1 `POD_R_P` (red + yellow spliced), 2 `GND_B` (black), 3 `POD_R_PWM` (blue), 4 not connected |
+| Pod L | **J10** | 4 | 4-core 1.0 mm² | 1 `POD_L_P` (red + yellow spliced), 2 `GND_IN` (black), 3 `POD_L_PWM` (blue), 4 not connected |
+| Pod R | **J11** | 4 | 4-core 1.0 mm² | 1 `POD_R_P` (red + yellow spliced), 2 `GND_IN` (black), 3 `POD_R_PWM` (blue), 4 not connected |
 
 ### Pad row and glands (plan4 board, 140 × 100 mm)
 
@@ -60,15 +58,16 @@ Every tail is on the **bottom edge**, in one row, pin 1 on the left, strain-reli
 the edge (`scripts/layout_pcb.py` `CABLE_ROW`):
 
 ```
- J1 feed A | J3 front | J4 rear 1 | J5 rear 2 | J8 CAN | J10 pod L | J9 feed B | J11 pod R
- 1.5 mm²   | 0.5 mm²  | 0.5 mm²   | 0.5 mm²   | 0.5 mm²| 1.0 mm²   | 1.5 mm²   | 1.0 mm²
+ J3 front | J4 rear 1 | J5 rear 2 | J8 CAN | J10 pod L | J1 feed | J11 pod R
+ 0.5 mm²  | 0.5 mm²   | 0.5 mm²   | 0.5 mm²| 1.0 mm²   | 1.5 mm² | 1.0 mm²
 ```
 
-**Seven glands on that wall**, one per cable: feed A, front, rear (J4 + J5 are one 7-core cable,
-placed adjacent so it splits only on the board), CAN, pod L, feed B, pod R. Feed B sits between
-its two loads to keep both 3.2 A paths short. No two runs can share a gland, because each is its
-own sheathed cable and a gland seals one jacket (below). The tails span about 122 mm of the
-140 mm edge, roughly 17 mm per gland on average, so check the gland bodies against that.
+**Six glands on that wall** (seven until the single feed, 2026-12-11), one per cable: front,
+rear (J4 + J5 are one 7-core cable, placed adjacent so it splits only on the board), CAN, pod L,
+feed, pod R. The feed (J1, in feed B's old place) sits between the pods to keep both 3.2 A paths
+short. No two runs can share a gland, because each is its
+own sheathed cable and a gland seals one jacket (below). The tails span about 108 mm of the
+140 mm edge, roughly 18 mm per gland on average, so check the gland bodies against that.
 **[TO CONFIRM]** with the glands bought.
 
 **The rear run is one cable and one return, on two tails.** KiCad's `Connector_Wire` relief
@@ -107,12 +106,12 @@ water along the space between cores if both ends are left open.
 
 ### Board side: soldered tails with strain relief
 
-J1, J3, J4, J5, J8, J9, J10 and J11 are **not connectors**. They are `Connector_Wire:SolderWire` *_Relief*
+J1, J3, J4, J5, J8, J10 and J11 are **not connectors**. They are `Connector_Wire:SolderWire` *_Relief*
 footprints: each conductor gets a plated hole plus a second, unplated hole to thread the wire
 back through. **That second hole is the strain relief and it is not optional** -- nothing else
 mechanically restrains these wires, and without it a pull on the cable lifts a pad off the board.
 
-Hole sizes are set by the **largest conductor in each cable**: J1 and J9 use the 1.5 mm2
+Hole sizes are set by the **largest conductor in each cable**: J1 uses the 1.5 mm2
 footprint (2.15 mm plated holes), J10/J11 the 1.0 mm2 footprint (1.75 mm), and J3-J5 and J8 the
 0.5 mm2 footprint (1.15 mm) for 22 AWG. The strain-relief holes beside them are 3.5, 3.2 and
 2.6 mm.
@@ -127,8 +126,8 @@ activity is the wake source. J1 is 2-pin and the three-cavity PWR connector, its
 and the R37/R38 population option are gone. A feed that dies with the ignition simply leaves the
 board unpowered, which is correct.
 
-**Terminal gauge range matters:** the terminals must accept 22 AWG on the signal runs and 18 AWG
-on the feeds. Verify against the terminal datasheet before ordering, and crimp with the correct
+**Terminal gauge range matters:** the terminals must accept 22 AWG on the signal runs and 1.5 mm²
+on the feed. Verify against the terminal datasheet before ordering, and crimp with the correct
 die.
 
 ---
@@ -166,29 +165,27 @@ matters on the road.
 
 ---
 
-## 4. Power feeds
+## 4. Power feed
 
-**Two** Experia aux circuits: feed A on a 5 A circuit (spec §4.1.1) and feed B on aux 3, a 15 A
-circuit (aux spec; ratings **[TO CONFIRM]** on the bike). **Never join them anywhere in the
-harness** -- feed B is the pods alone, and the whole point of the split is that a pod fault cannot
-reach the controller.
+**One** Experia aux circuit since 2026-12-11: **aux 3, a 15 A circuit, through a 10 A slow-blow
+harness fuse.** Both figures are **confirmed by the owner (2026-12-11)**, not open. The owner's
+reason for dropping the second feed: the bike keeps its own brake light (redesign spec §4.1.1).
 
 | Feed | Carries | Worst case (10.5 V) | Harness fuse | Wire |
 |---|---|---|---|---|
-| **A** (J1) | ten signal channels + logic | **≈ 0.87 A** | **≈ 2 A** | 18 AWG min |
-| **B** (J9) | both pods (aux 3, 15 A circuit) | **6.4 A** | **10 A** | 1.5 mm² **[TO CONFIRM]** |
+| **J1** | everything: both pods, logic, ten signal channels | **7.5 A** (pods 6.4 A + logic branch ≈ 1.2 A) | **10 A slow-blow** | 1.5 mm² **[TO CONFIRM]** |
 
-(Aux spec 2026-11-13: both pods moved to feed B; R100 became 33 mΩ.) Each fuse sits above its
-feed's worst case and below the circuit's rating, so it can act before the bike's fuse does. The fuses are **harness-side**, in the cable, not on the
-board; feed A's board-side protection (LTC4380 U10 with Q10/Q11) and feed B's paralleled P-FETs Q13/Q14 and SMBJ18A
-TVS D25 handle reverse polarity and surge, not the cable. Reverse-polarity protection is per feed: it holds when that feed is reversed with the other feed disconnected, and when the whole harness is reversed. One feed reversed while the other is connected drives fault current through the shared return, via NT1 (a 2.0 mm net tie, sized to outlast the fuse), until the reversed feed's harness fuse clears. `GND_B` joins `GND_IN`, the connector side of choke L2, at NT1, so neither feed's return current bypasses L2's return winding. Fuse position along each run is
-**[TO CONFIRM]**; nearest the supply end protects the most cable (§6).
+**One fused run on aux 3.** The fuse sits above the worst case and below the circuit's rating, so it
+can act before the bike's fuse does. It is **harness-side**, in the cable, not on the board. On the
+board, paralleled P-FETs Q13/Q14 do reverse polarity, SMBJ18A D25 clamps surge, and **F1, a 4 A
+slow-blow**, protects the logic branch (L2, the filter and VBAT) behind them; the pods run straight
+from the protected feed to U14, which limits each channel. None of that protects the cable.
+Reverse polarity is now one case: the harness reversed, which Q13/Q14 block (bring-up test).
 
-U10's current limit, set by R100 (33 mOhm), is 1.36–1.67 A: above feed A's ≈ 0.87 A and below
-its ≈ 2 A fuse (aux spec A10). Re-check it against the start-up current measured at bring-up.
+Fuse position along the run is **[TO CONFIRM]**; nearest the supply end protects the most cable (§6).
 
-**[TO CONFIRM] on the vehicle:** that the two available circuits are independently fused, and
-whether either is switched with the ignition (spec §9.3 item 4a).
+The 2-feed arrangement (feed A on aux 1 or 2 behind ≈ 2 A, feed B on aux 3 behind 10 A, LTC4380
+U10 on feed A, the NT1 star tie) is withdrawn; it is in git history and the spec's superseded boxes.
 
 **[TO CONFIRM]** The Experia peripheral connector part number, for the mating half.
 
@@ -200,7 +197,7 @@ whether either is switched with the ignition (spec §9.3 item 4a).
   connector degrades common-mode rejection on a bus that is already a long stub.
 - **No terminator is populated on the board** (spec §7.2). The vehicle bus is already terminated and
   a third terminator would unbalance it. The footprint exists for standalone bench use only.
-- Route **away from** the power feeds and the pod run.
+- Route **away from** the power feed and the pod run.
 - **[TO CONFIRM]** Tap point on the vehicle — identify a location giving reliable access to the
   bus pair. Prefer an existing connector over cutting into the loom.
 - The board is **physically incapable of transmitting**: the transceiver's TXD is held recessive
@@ -219,12 +216,12 @@ whether either is switched with the ignition (spec §9.3 item 4a).
 
 ### Accepted risk: the cable from the outlet to the fuse is unprotected
 
-The harness fuses (≈ 2 A feed A, 10 A feed B) protect the cable downstream of themselves. Anything
-between the Experia outlet and the fuse is protected only by the bike's own circuit fuse: 5 A
-for feed A's circuit, and aux 3's 15 A for feed B, so feed B's pre-fuse run must be sized for
-15 A, not 10 A. **[TO CONFIRM]** both ratings on the bike. Mitigations, all of which the harness build must honour:
+The harness fuse (10 A slow-blow) protects the cable downstream of itself. Anything between the
+Experia outlet and the fuse is protected only by aux 3's own 15 A fuse (owner-confirmed
+2026-12-11), so the pre-fuse run must be sized for 15 A, not 10 A. Mitigations, all of which the
+harness build must honour:
 
-- Fit each fuse **as close to the supply end as practical**, and keep the run short
+- Fit the fuse **as close to the supply end as practical**, and keep the run short
 - Abrasion-resistant loom over the **entire** length, with no unsleeved sections
 - Route clear of every chafe point, with anchors close enough that the cable cannot migrate
 - Booted ring terminals or sealed connections at the supply end
@@ -237,7 +234,7 @@ for feed A's circuit, and aux 3's 15 A for feed B, so feed B's pre-fuse run must
 | Item | Needed to close |
 |---|---|
 | Experia peripheral connector part number | Vehicle inspection or Energica documentation |
-| Whether the two aux circuits are independently fused / ignition-switched | Vehicle inspection (spec §9.3 item 4a) |
+| Whether aux 3 is ignition-switched (its 15 A rating is owner-confirmed 2026-12-11) | Vehicle inspection (spec §9.3 item 4a) |
 | Harness fuse position and holder | Catalogue lookup, trial fit |
 | Gland sizes, cable ODs, Superseal way-counts and housings, terminals, seals, cavity plugs | Catalogue lookup |
 | Whether keyed module-joint variants exist | Catalogue lookup -- would supersede colour coding |

@@ -65,10 +65,11 @@ P = {
     "rib_t": 2.0, "rib_h": 6.0,
     # metal radius per kind, for the antenna check: M3 pan head 5.5 dia; M5 washer 10 dia
     "metal_r": {"screws": 2.75, "ears": 5.0},
-    # glands (6.6), left to right
+    # glands (6.6), left to right.  Six since the single feed (2026-12-11): feed A's gland went;
+    # J9 (feed B) went too, and the one feed (J1) sits where feed B's gland was.
     "glands": [
-        _gland("feedA", ["J1"], 12), _gland("front", ["J3"], 12), _gland("rear", ["J4", "J5"], 12),
-        _gland("CAN", ["J8"], 12), _gland("podL", ["J10"], 16), _gland("feedB", ["J9"], 16),
+        _gland("front", ["J3"], 12), _gland("rear", ["J4", "J5"], 12),
+        _gland("CAN", ["J8"], 12), _gland("podL", ["J10"], 16), _gland("feed", ["J1"], 16),
         _gland("podR", ["J11"], 16),
     ],
     "gland_edge": 1.5,    # hex corner to the flange underside

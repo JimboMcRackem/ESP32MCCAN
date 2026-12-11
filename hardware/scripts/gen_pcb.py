@@ -295,6 +295,11 @@ MODEL_SUBST = {
     # U1/U2: same SOIC-8 body; only the exposed pad's size differs
     _M + "Package_SO.3dshapes/SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.62x3.51mm.step":
         _M + "Package_SO.3dshapes/SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.81mm.step",
+    # F1: Littelfuse Nano2 (6.1 x 2.69 x 2.69 mm; KiCad ships no model)  ->  DO-214AA (SMB),
+    # 5.4 x 3.6 x 2.3 mm: the nearest stock body, 0.4 mm lower -- a placeholder, not a height
+    # source (enclosure/extract_board.py takes F1 from its height table)
+    _M + "Fuse.3dshapes/Fuse_Littelfuse-NANO2-451_453.step":
+        _M + "Diode_SMD.3dshapes/D_SMB.step",
 }
 MODEL_DROP_PREFIX = (_M + "Connector_Wire.3dshapes/",)
 
@@ -929,12 +934,11 @@ BOOST_PITCH = 3.0       # denser around the switch node, per Step 6
 
 # A via only conducts heat or current somewhere if the net it lands on HAS copper on the other
 # layers.  These are the nets that own a pour (see zones()); a via on anything else is a stub
-# into a plane that gets notched around it, which costs plane area and buys nothing.  GND_IN
-# is deliberately absent: its island is F.Cu only, so a via from a GND_IN pad would arrive at
-# the In1.Cu GND plane -- the one net it must not touch.
-# Nets that own a plane or pour a thermal-via array can land in (plan4: Task 5 zones).
-PLANED_NETS = ("GND", "/VBAT", "/VBAT_B", "/GND_B", "/power_input/GND_IN",
-               "/power_input/FEED_B_P")   # Q13's tab -> its In5 / B.Cu pours (Task 6)
+# into a plane that gets notched around it, which costs plane area and buys nothing.
+# Nets that own a plane or pour a thermal-via array can land in (plan4: Task 5 zones; renamed for
+# the single feed 2026-12-11: VBAT_B -> VBAT_PROT, GND_B -> GND_IN, FEED_B_P -> FEED_P).
+PLANED_NETS = ("GND", "/VBAT", "/VBAT_PROT", "/GND_IN",
+               "/power_input/FEED_P")   # Q13's tab -> its In5 / B.Cu pours (Task 6)
 
 
 def pads_local(c):
@@ -1414,7 +1418,7 @@ def dru_floor():
     """Per-footprint clearance floors, read back out of the generated mccan.kicad_dru.
 
     gen_netclasses.py writes a rule for every footprint whose vendor land pattern is
-    tighter than the clearance the netclasses would apply -- U1, U2 and U10 today.  Those
+    tighter than the clearance the netclasses would apply -- U1 and U2 today (U10 until 2026-12-11).  Those
     rules are what let a 0.5 mm-pitch part exist on this board at all, and KiCad tests a
     clearance condition with the two items in BOTH orders, so `A.memberOfFootprint('U10')`
     relaxes a track against a U10 pad just as much as it relaxes two U10 pads against each

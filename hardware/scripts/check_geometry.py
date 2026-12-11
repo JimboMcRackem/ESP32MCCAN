@@ -24,9 +24,13 @@ FAIL, meaning the copper must not be frozen:
     an annulus under rules.min_via_annular_width or a drill under
     rules.min_through_hole_diameter -- all read from the board's OWN project file, not
     typed here;
-  * a track on a layer that is not a routing layer.  On the eight-layer board the planes are
-    In1.Cu, In3.Cu and In6.Cu (GND) and In4.Cu (VBAT); a track on any of them is a slot cut
-    through a reference plane, which is exactly the thing this stackup exists to avoid.  The
+  * a track on a layer that is not a routing layer, where it crosses a pour of another net.
+    On the eight-layer board the planes are In1.Cu, In4.Cu and In6.Cu (GND) and In3.Cu (the
+    power pours); a track through any of their pours is a slot cut through a reference plane,
+    which is exactly the thing this stackup exists to avoid.  A track inside a pour of its own
+    net is part of that pour, and a track on bare plane-layer copper -- In3.Cu outside its
+    power pours, where the logic feed and return run since 2026-12-11 -- slots nothing; both
+    pass, and the second is counted in the report.  The
     routing layers are F.Cu, In2.Cu, In5.Cu and B.Cu.  The list is not typed here -- it is
     gen_pcb.SIGNAL_LAYERS, read at import, so it cannot drift from the board the way this
     sentence did: it said In4.Cu was a signal layer for the whole of the six-to-eight-layer
@@ -142,6 +146,8 @@ def via_histogram(counts):
 
 
 OWN_POURS = set()   # (net name, layer) of every zone on the board, filled by own_pours()
+BARE = {}           # plane layer -> tracks on it clear of every foreign pour (reported, legal)
+POURS = []          # (net name, layer, outline [(x, y)]) of every copper zone, filled by own_pours()
 
 
 def own_pours(text, names):
@@ -154,9 +160,50 @@ def own_pours(text, names):
         if not (nt and lays):
             continue
         name = names.get(int(nt.group(1)), "") if nt.group(1).isdigit() else nt.group(1)
+        end = text.find("(filled_polygon", m.start())
+        nxt = text.find("\n\t(zone", m.start() + 1)
+        stop = min(x for x in (end, nxt, len(text)) if x > 0)
+        poly = re.search(r"\(polygon\s*\(pts(.*?)\)\s*\)", text[m.start():stop], re.S)
+        pts = [(float(a), float(b)) for a, b in
+               re.findall(r"\(xy ([-\d.]+) ([-\d.]+)\)", poly.group(1))] if poly else []
         for lay in re.findall(r'"([^"]*)"', lays.group(1)):
             out.add((name, lay))
+            if name and pts:
+                POURS.append((name, lay, pts))
     return out
+
+
+def _seg_dist(px, py, ax, ay, bx, by):
+    dx, dy = bx - ax, by - ay
+    L2 = dx * dx + dy * dy
+    u = 0.0 if L2 == 0 else max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / L2))
+    return math.hypot(px - ax - u * dx, py - ay - u * dy)
+
+
+def _inside(px, py, poly):
+    c = False
+    for i in range(len(poly)):
+        (ax, ay), (bx, by) = poly[i], poly[i - 1]
+        if (ay > py) != (by > py) and px < ax + (py - ay) * (bx - ax) / (by - ay):
+            c = not c
+    return c
+
+
+def foreign_pour(name, lay, st, en, w, clear=0.3):
+    """Name of another net's pour on `lay` that the track (st-en, width w) reaches into, or None.
+
+    Sampled every 0.1 mm: a sample inside the outline, or within w/2 + clear of its edge."""
+    n = max(1, int(math.hypot(en[0] - st[0], en[1] - st[1]) / 0.1))
+    for net, zl, poly in POURS:
+        if zl != lay or net == name:
+            continue
+        for i in range(n + 1):
+            px = st[0] + (en[0] - st[0]) * i / n
+            py = st[1] + (en[1] - st[1]) * i / n
+            if _inside(px, py, poly) or min(
+                    _seg_dist(px, py, *poly[k - 1], *poly[k]) for k in range(len(poly))) < w / 2 + clear:
+                return net
+    return None
 
 
 def segments(text, names, lim, fails, widths, layers, necked):
@@ -181,8 +228,15 @@ def segments(text, names, lim, fails, widths, layers, necked):
         # A track on a plane layer is a slot through somebody else's reference -- unless the
         # layer carries a pour of the track's OWN net, where the track is part of that pour
         # (plan4: VBAT_B's test-pad feed runs on In3.Cu inside the VBAT_B pour).
-        if lay not in ROUTING_LAYERS and (name, lay) not in OWN_POURS:
-            fails.append("track on a plane layer, which is a slot cut through it: %s" % where)
+        # Always tested, own pour or not: a track that leaves its own pour across another net's
+        # pour is a slot whatever else its net pours on the layer.
+        if lay not in ROUTING_LAYERS:
+            hit = foreign_pour(name, lay, st, en, w[0])
+            if hit:
+                fails.append("track on a plane layer, which is a slot cut through it: %s, through %s"
+                             % (where, hit))
+            else:
+                BARE[lay] = BARE.get(lay, 0) + 1
         if math.hypot(st[0] - en[0], st[1] - en[1]) <= MIN_LEN + 1e-9:
             fails.append("zero-length segment: %s" % where)
     return n
@@ -243,6 +297,9 @@ def main(argv):
     print("  asked for: track %g mm, via %g/%g mm, routing layers %s"
           % (WANT_W, WANT_VIA, WANT_DRILL, " ".join(sorted(ROUTING_LAYERS))))
     print("  board floors: %s" % ", ".join("%s %g" % (k[4:], v) for k, v in sorted(lim.items())))
+    if BARE:
+        print("  tracks on bare plane-layer copper (no pour of any net under them): %s"
+              % histogram(BARE, "%s"))
     if necked_w:
         print("  necked tracks, legal but under the %g mm request: %s"
               % (WANT_W, histogram(necked_w)))
@@ -258,7 +315,7 @@ def main(argv):
 
     if not fails:
         print("OK: all copper is at or above the board's own declared floors, and no track")
-        print("    sits on a plane layer.")
+        print("    on a plane layer crosses another net's pour.")
         return 0
 
     # The same complaint two thousand times over is one problem, not two thousand of them.

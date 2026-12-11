@@ -1173,7 +1173,7 @@
 		)
 		(uuid "be387ae9-f881-58e6-a160-fe3bd1530abb")
 	)
-	(text_box "RAIL DOMAINS\nThree power domains plus one backup feed. +3V3_ALW is the always-on logic rail (U1, from VLOGIC_IN). +5V is the gated rail (U2, from\nVBAT) and is enabled only by EN_5V; with EN_5V floating, R19 holds the buck off. VBAT is the protected battery rail out of the input\neFuse. VBAT_B is the second protected feed (spec 4.3) and is not generated on this sheet. There is no boost converter and no switched\n3V3 rail on this board."
+	(text_box "RAIL DOMAINS\nThree power domains plus one backup feed. +3V3_ALW is the always-on logic rail (U1, from VLOGIC_IN). +5V is the gated rail (U2, from\nVBAT) and is enabled only by EN_5V; with EN_5V floating, R19 holds the buck off. VBAT is the protected battery rail behind the fuse F1\nand the input filter. VBAT_PROT (the reverse-protected feed ahead of F1, for the pods) is not used on this sheet. There is no boost\nconverter and no switched 3V3 rail on this board."
 		(exclude_from_sim no)
 		(at 300.0 13 0)
 		(size 103.19 9.4)

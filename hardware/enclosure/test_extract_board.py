@@ -76,7 +76,7 @@ def test_l2_bbox():
 
 def test_tails():
     refs = sorted(t["ref"] for t in B["tails"])
-    check("tail refs", refs == sorted(["J1", "J3", "J4", "J5", "J8", "J9", "J10", "J11"]), refs)
+    check("tail refs", refs == sorted(["J1", "J3", "J4", "J5", "J8", "J10", "J11"]), refs)
     for t in B["tails"]:
         for x, y, d in t["pads"]:
             check("tail pad y " + t["ref"], y > 75, (x, y))
@@ -84,7 +84,7 @@ def test_tails():
 
 def test_access():
     a = B["access"]
-    check("TP count", len(a["TP"]) == 30, len(a["TP"]))
+    check("TP count", len(a["TP"]) == 29, len(a["TP"]))
     for k in ("J2", "SW1", "SW2"):
         check("access " + k, k in a and len(a[k]) == 4, a.get(k))
 

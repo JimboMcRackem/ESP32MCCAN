@@ -48,18 +48,6 @@ R_OVERRIDE = {
     "R2": R_2512,
     "R3": R_2512,
 }
-# R100-R107: the eFuse (spec 4.2).  Two reasons break the 0603 default here.
-#   R100 is the 5.6 mOhm current-sense shunt and carries the whole 7.0 A night load:
-#   0.27 W steady, and the datasheet's current-limit loop reads across it, so it wants its
-#   own copper and a 4-terminal part if one can be had.  2512 is the floor.
-#   R101/R105/R107 stand off the raw feed.  A 0603's working-voltage rating is 50 V and
-#   the SMBJ24A's 8/20 us clamp is 50.6 V -- that is not margin, it is a coin toss.  1206
-#   is rated 200 V.  R102/R103/R104/R106 all sit on clamped or low-voltage nodes and stay
-#   at the 0603 default.
-R_OVERRIDE["R100"] = R_2512
-for _r in ("R101", "R105", "R107"):
-    R_OVERRIDE[_r] = R_1206
-
 # ---------------------------------------------------------------- capacitors
 # Default 0603.  Overrides:
 C_OVERRIDE = {
@@ -80,44 +68,19 @@ for _r in ("C4", "C6", "C12"):                     # 1-2.2 uF at 63 V does not f
 # lines) and every other passive on the outputs sheet are 0603 signal parts: no entry.
 for _r in ("C41", "C42", "C43"):
     C_OVERRIDE[_r] = C_0805
-# C62-C65: the eFuse.  C62 (C_TMR) and C63 (VCC, clamped to 22 V by D21) are ordinary
-# 0603 parts.  C64 hangs off the GATE node, which rides at OUT + 11.5 V and therefore up
-# to ~40 V against GND_IN -- 0805 for a 63 V part, same reasoning as C2/C5/C7.
-C_OVERRIDE["C64"] = C_0805
-# C65: 22 uF minimum at the LTC4380's OUT pin, on the raw feed, so a 63 V part.  22 uF at
-# 63 V does not exist in any ceramic package that would survive the DC bias -- a 1210 63 V
-# X7R holds a few uF at 24 V.  An aluminium V-chip can, like C3.  FLAGGED: no orderable
-# picked yet; 6.3 x 7.7 mm is the smallest body that holds 22 uF at 63 V, and the
-# footprint must be re-checked against whatever part is actually chosen.
-C_OVERRIDE["C65"] = "Capacitor_SMD:CP_Elec_6.3x7.7"
-# C66: 100 nF on VBAT_B, behind Q13 and ahead of the SMBJ24A's 50.6 V clamp -- same reasoning
-# as C2/C5/C7: a 100 V part, and 0805 is where 100 nF at 100 V fits.
+# C66: 100 nF on VBAT_PROT, beside D25 -- same reasoning as C2/C5/C7: a 100 V part, and 0805 is
+# where 100 nF at 100 V fits.
 C_OVERRIDE["C66"] = C_0805
-# R108 (100 k, GATE_B pull-down) is a signal passive on a gate node: 0603 default, no entry.
+# R108 (100 k, GATE_RP pull-down) is a signal passive on a gate node: 0603 default, no entry.
 
 # ---------------------------------------------------------------- everything else
 EXPLICIT = {
     # --- diodes
-    "D2":  "Diode_SMD:D_SMB",                  # SMBJ24A -- DO-214AA (SMB) per smbj.pdf
     "D3":  "Diode_SMD:D_SMA",                  # 40 V Schottky, logic-rail OR
-    # --- eFuse, spec 4.2.  D1/Q1/F1 used to be the front end and are gone: one LTC4380
-    # and its pass pair now do reverse polarity, overcurrent and overvoltage together.
-    "D21": "Diode_SMD:D_SOD-123",              # 22 V Zener, U10 VCC clamp
-    "D22": "Diode_SMD:D_SOD-323",              # 1N4148 class, Q10 gate feed
-    "D23": "Diode_SMD:D_SOD-323",              # 1N4148 class, Q12 base steering
     "D6":  "Package_TO_SOT_SMD:SOT-23",        # PESD2CANFD24LT-Q, SOT23: 1 K1, 2 K2, 3 CC
     # --- transistors
     "Q2":  "Package_TO_SOT_SMD:SOT-23",        # MMBT3904
     "Q3":  "Package_TO_SOT_SMD:SOT-23",
-    # Q10/Q11: IPT007N06N (2026-11-13; IPT008N06NM5LF had no stock), Infineon HSOF-8.  The
-    # KiCad footprint numbers only three pads -- 1, 2, 3 -- which is what lets a three-pin
-    # Q_NMOS_GSD symbol map onto it.  Package CONFIRMED PG-HSOF-8-1 from the IPT007N06N data
-    # sheet (Rev. 2.1, p.3 "Package"), resolving the earlier -1/-2/-3 flag.
-    # SOA (Diagram 3, 10 ms at VDS 24 V): ~6 A at Tc 25 C, ~3.6 A derated to an 85 C start,
-    # against R100's 1.67 A maximum limit -- 2x margin.  Not a LinearFET like the NM5LF.
-    "Q10": "Package_TO_SOT_SMD:Infineon_PG-HSOF-8-1",
-    "Q11": "Package_TO_SOT_SMD:Infineon_PG-HSOF-8-1",
-    "Q12": "Package_TO_SOT_SMD:SOT-23",        # MMBT3904 class, Q10 gate steering
     # --- integrated circuits
     # LM5164 DDA = 8-pin SO PowerPAD.  The datasheet's mechanical drawing gives the
     # thermal pad as 3.4 x 2.8 mm; KiCad has no exact match, and EP2.62x3.51 is the
@@ -127,10 +90,6 @@ EXPLICIT = {
     "U2":  "Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.62x3.51mm",
     "U5":  "RF_Module:ESP32-WROOM-32E",        # ships with KiCad; 18.0 x 25.5 mm
     "U6":  "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",   # TJA1042T/3
-    # LTC4380HMS-2: the MS package is MSOP-10 with NO exposed pad.  The DD (DFN) package
-    # does have one and numbers it 11; the symbol has ten pins, so ordering DD would leave
-    # the pad unlanded.  Order the MS part.
-    "U10": "Package_SO:MSOP-10_3x3mm_P0.5mm",
     # --- magnetics
     "L1":  "Inductor_SMD:L_Vishay_IHLP-4040",       # IHLP-4040DZ-01, 1.5 uH
     "L2":  "mccan:Wurth_WE-CMBNC_7448031002",       # vendor footprint, pads verified
@@ -156,11 +115,10 @@ EXPLICIT = {
     #
     # Hole sizes are chosen by the LARGEST conductor in each cable, so mixed-gauge tails
     # still seat.
-    # Phase A (plan4, D5): J1 is feed A, 2-pin since the ignition cavity went; J9 is feed B;
+    # Phase A (plan4, D5): J1 is the feed (single since 2026-12-11; J9, the second feed, is gone);
     # J3 is the front tail (4 lamps + GND); J4/J5 are the two parts of the rear 7-core run
     # (KiCad's Connector_Wire relief footprints stop at 1x06, so one cable is two tails).
-    "J1":  "Connector_Wire:SolderWire-1.5sqmm_1x02_P6mm_D1.7mm_OD3mm_Relief",     # feed A: FEED_P, GND_IN
-    "J9":  "Connector_Wire:SolderWire-1.5sqmm_1x02_P6mm_D1.7mm_OD3mm_Relief",     # feed B: FEED_B_P, GND_B
+    "J1":  "Connector_Wire:SolderWire-1.5sqmm_1x02_P6mm_D1.7mm_OD3mm_Relief",     # the feed: FEED_P, GND_IN
     "J3":  "Connector_Wire:SolderWire-0.5sqmm_1x05_P4.6mm_D0.9mm_OD2.1mm_Relief", # front: FL/FR DRL+IND, GND
     "J4":  "Connector_Wire:SolderWire-0.5sqmm_1x04_P4.6mm_D0.9mm_OD2.1mm_Relief", # rear 1: RL DRL/IND/BRK, GND
     "J5":  "Connector_Wire:SolderWire-0.5sqmm_1x03_P4.6mm_D0.9mm_OD2.1mm_Relief", # rear 2: RR DRL/IND/BRK
@@ -184,12 +142,14 @@ EXPLICIT = {
     "U11": quadpins.FOOTPRINT,                 # quad A (left)
     "U12": quadpins.FOOTPRINT,                 # quad B (right)
     "U13": quadpins.FOOTPRINT,                 # quad C (brake)
-    # --- feed B reverse-polarity circuit (D6)
+    # --- the feed's reverse-polarity circuit (D6; the single feed since 2026-12-11)
     "Q13": "Package_SO:PowerPAK_SO-8L_Single",     # SQJ461EP, same package plan3's Q1 used
     "Q14": "Package_SO:PowerPAK_SO-8L_Single",     # SQJ461EP, parallel with Q13 (Task 6 tally)
     "D24": "Diode_SMD:D_SOD-123",              # MMSZ5245B 15 V zener, Q13 gate clamp
-    "D25": "Diode_SMD:D_SMB",                  # SMBJ18A on VBAT_B -- DO-214AA, as D2
-    "NT1": "NetTie:NetTie-2_SMD_Pad2.0mm",     # GND_B <-> GND_IN star point; wide so it outlasts the harness fuse
+    "D25": "Diode_SMD:D_SMB",                  # SMBJ18A on VBAT_PROT -- DO-214AA (SMB) per smbj.pdf
+    # F1: logic-branch fuse (2026-12-11), Littelfuse 0452004.MRL, Nano2 452 Slo-Blo.  The 451/452/453
+    # series share one body (6.1 x 2.69 mm) and land pattern, which KiCad ships as below.
+    "F1":  "Fuse:Fuse_Littelfuse-NANO2-451_453",
 }
 # ---- aux stage, 2026-11-13 (docs/superpowers/specs/2026-11-13-aux-stage-design.md)
 EXPLICIT.update({
@@ -211,11 +171,11 @@ EXPLICIT.update({
 # (12 - 5.6)^2 / 220 = 0.19 W into each: 1206 (0.25 W), not 0603.
 R_OVERRIDE["R84"] = R_1206
 R_OVERRIDE["R85"] = R_1206
-# C67, C69, C70: 100 nF / 10 nF on VBAT_B and the pod outputs, which see the SMBJ24A's 50.6 V
-# clamp: 100 V parts in 0805, same reasoning as C66.  C71/C72 (100 nF on +5V) stay 0603.
+# C67, C69, C70: 100 nF / 10 nF on VBAT_PROT and the pod outputs: 100 V parts in 0805, same
+# reasoning as C66.  C71/C72 (100 nF on +5V) stay 0603.
 for _r in ("C67", "C69", "C70"):
     C_OVERRIDE[_r] = C_0805
-# C68: 220 uF bulk on VBAT_B for the pods' 100 Hz pulses.  63 V for the same clamp, so an
+# C68: 220 uF bulk on VBAT_PROT for the pods' pulses.  63 V, so an
 # aluminium V-chip like C3.
 C_OVERRIDE["C68"] = "Capacitor_SMD:CP_Elec_10x10.5"
 
@@ -236,12 +196,8 @@ BLOCKED = {
     # The last one out was L6 (ACT45B, drawn 2026-09-19 from the recommended land pattern
     # read as vector geometry).
     #
-    # F1 IS GONE, and is not a candidate to come back.  It was a blade fuse, then briefly a
-    # board-mounted eFuse with no part selected; spec 4.2 resolved it by making U10
-    # (LTC4380 + Q10/Q11) the fuse, the reverse-polarity block and the overvoltage clamp in
-    # one element.  D1, Q1 and R1 went with it.  Do not re-add a separate fuse without
-    # re-reading 4.2 -- a series fuse in front of the eFuse only adds resistance to the 7 A
-    # path.
+    # F1 came back on 2026-12-11 as the logic branch's fuse, when the single feed removed the
+    # LTC4380 eFuse (U10) that had been the fuse since spec 4.2.
 }
 
 

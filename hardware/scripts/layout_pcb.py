@@ -21,7 +21,7 @@ The project rules (RULES) are deliberately looser than the floor: nothing on thi
 the fab's limit, and a margin costs nothing at JLCPCB's standard multilayer price.
 
 STACKUP: 1.6 mm, outer 1 oz, inner 1 oz (JLCPCB's 1 oz inner option, not the 0.5 oz default:
-the feed-B return and the pod outputs carry 6.4 A / 3.2 A and may need inner copper, spec 5.2).
+the feed return and the pod outputs carry 7.5 A / 3.2 A and may need inner copper, spec 5.2).
 No controlled impedance is ordered: CAN at 500 kbit/s does not need it.  The dielectric table
 in gen_pcb.STACKUP_SEXPR is nominal; JLCPCB builds its standard 8-layer 1.6 mm press.
 """
@@ -41,13 +41,13 @@ CABLE_EDGE = "bottom"
 ANTENNA_EDGE = "top"
 
 # ---------------------------------------------------------------- stack
-# (layer, role).  The GND_IN and GND_B regions are cut out of every GND plane under their
-# own footprints (zones, Task 5); the separation rules are spec 5.2.
+# (layer, role).  The two GND_IN regions (R_IN at L2, R_B at the feed) are cut out of every GND
+# plane under their own footprints (zones, Task 5); the separation rules are spec 5.2.
 STACKUP = [
     ("F.Cu", "parts and signal"),
     ("In1.Cu", "GND plane"),
     ("In2.Cu", "signal"),
-    ("In3.Cu", "power: VBAT / VBAT_B / +3V3_ALW / +5V areas"),
+    ("In3.Cu", "power: VBAT / VBAT_PROT areas; the logic feed and return across the board"),
     ("In4.Cu", "GND plane"),
     ("In5.Cu", "signal"),
     ("In6.Cu", "GND plane"),
@@ -85,8 +85,8 @@ NETCLASSES = [
     # name, track width, clearance, via size, via drill, nets
     # Widths are interactive defaults only; the power copper is laid as explicit routes and
     # pours (Task 6), sized by IPC-2152 there.
-    ("FEED_B", 2.5, 0.3, 0.8, 0.4, ["FEED_B_P", "VBAT_B", "GND_B", "POD_L_P", "POD_R_P"]),
-    ("FEED", 1.0, 0.3, 0.8, 0.4, ["FEED_P", "MID", "VBAT_F", "VBAT_PROT", "VBAT", "GND_IN"]),
+    ("FEED_B", 2.5, 0.3, 0.8, 0.4, ["FEED_P", "VBAT_PROT", "GND_IN", "POD_L_P", "POD_R_P"]),
+    ("FEED", 1.0, 0.3, 0.8, 0.4, ["VBAT_FUSED", "VBAT_F", "VBAT"]),
     ("POWER", 0.5, 0.2, 0.6, 0.3, ["VLOGIC_IN", "+5V", "+3V3_ALW"]),
     ("CAN", 0.3, 0.2, 0.6, 0.3, ["CANH", "CANL", "Net-(U6-CANH)", "Net-(U6-CANL)"]),
 ]
@@ -94,29 +94,30 @@ NETCLASSES = [
 # ---------------------------------------------------------------- placement (Task 4)
 # Floorplan (KiCad y grows down; the cable edge is y = Y1 = 120, the antenna edge y = Y0 = 20):
 #
-#   y 20  | feed A (L2, Q10/Q11, ...) | rails       | U5 ESP32, antenna flush at top | service |
+#   y 20  | logic filter (L1, L2 ...) | rails       | U5 ESP32, antenna flush at top | service |
 #         |                           |-------------|  module body                   | J2 SW   |
 #   y 50  |                           | TP bank 1   |  MCU support                   |---------|
 #         |                           | outputs     |                                | TP bk 2 |
-#         |                           | U11-U13     |  CAN (U6 L6 D6)  |  feed B + aux (U14 ...) |
-#   y 97  |  J1  |    J3    |   J4   |  J5  | J8 |   J10   | J9 |   J11   |  <- cable edge
+#         |                           | U11-U13     |  CAN (U6 L6 D6)  |  feed + aux (U14 ...)   |
+#   y 97  |      |    J3    |   J4   |  J5  | J8 |   J10   | J1 |   J11   |  <- cable edge
 #
-# CABLE ROW.  One row fits: the eight tail courtyards total 122.2 mm against the 123.1 mm
-# between the bottom mounting holes' courtyards (28.45 .. 151.55), so no stagger is needed.
+# CABLE ROW.  One row fits: seven tail courtyards (eight until J9, the second feed, went with the
+# single feed on 2026-12-11; the left end is free since) inside the 123.1 mm between the bottom
+# mounting holes' courtyards (28.45 .. 151.55), so no stagger is needed.
 # Every tail is at rot 0, which puts its strain-relief holes (local +y) at the cable edge:
 # all relief holes sit on y = TAIL_RELIEF_Y, 3 mm in from the edge.  Order, left to right:
-# feed A | front | rear 1, rear 2 (one 7-core cable, so adjacent: one gland) | CAN | pod L,
-# feed B, pod R (feed B between its two loads keeps both 3.2 A paths short).
+# front | rear 1, rear 2 (one 7-core cable, so adjacent: one gland) | CAN | pod L, the feed J1,
+# pod R (the feed between its two big loads keeps both 3.2 A paths short).  J1 sits where feed
+# B's J9 was, so the pods' copper is unchanged.
 TAIL_RELIEF_Y = Y1 - 3.0
 _R15, _R10, _R05 = 18.0, 16.2, 12.6       # relief-hole offset from pad 1, by wire gauge
 CABLE_ROW = [  # ref, x of pad 1 (origin), relief offset
-    ("J1", 30.75, _R15),
     ("J3", 40.90, _R05),
     ("J4", 63.00, _R05),
     ("J5", 80.50, _R05),
     ("J8", 93.40, _R05),
     ("J10", 102.00, _R10),
-    ("J9", 122.65, _R15),
+    ("J1", 122.65, _R15),
     ("J11", 133.10, _R10),
 ]
 
@@ -132,43 +133,38 @@ QUAD_X, QUAD_Y = (66.35, 74.35, 82.35), 75.7   # x.x5: puts the 0.5 mm-pitch pin
 PLACE = dict((ref, (x, TAIL_RELIEF_Y - off, 0)) for ref, x, off in CABLE_ROW)
 PLACE.update({
     "U5": (U5_X, U5_Y, 0),
-    # FEED A, bottom-up, all on the GND_IN side of L2 until L2 itself:
-    #   J1.1 FEED_P -> Q10 (rot 0: source left, drain tab right) -> MID -> Q11 (rot 180: drain
-    #   tab left, source right) -> SNS -> R100 (rot 90, SNS pad at the bottom) -> VBAT_PROT ->
-    #   L2 pin 1.  L2 at rot 0 has its input row (1 VBAT_PROT, 2 GND_IN) at the bottom and its
-    #   output row (4 VBAT_F, 3 GND) 10.7 mm above: the GND_IN / GND boundary (SPLIT_Y) runs
-    #   between the two rows, so L2 and R3 (the DNP link across winding B) straddle it.
-    "Q10": (31.5, 86.0, 0),
-    "Q11": (46.5, 86.0, 180),
-    "R100": (52.5, 76.5, 90),
-    # Kelvin sense: U10 pin 4 (SNS) and pin 5 (VBAT_PROT) face R100 (check_placement: <= 8 mm).
-    "U10": (58.5, 77.0, 0),
+    # THE LOGIC FILTER (single feed, 2026-12-11): L2 stays where feed A had it.  At rot 0 its input
+    # row (1 VBAT_FUSED, 2 GND_IN) is at the bottom and its output row (4 VBAT_F, 3 GND) 10.7 mm
+    # above: the GND_IN / GND boundary (SPLIT_Y) runs between the two rows, so L2 and R3 (the DNP
+    # link across winding B) straddle it.  Both input pads are THT: L2.1 takes the In3 logic feed
+    # and L2.2 sits in R_IN's GND_IN planes directly.
     "L2": (35.0, 66.0, 0),
     "R3": (53.5, 60.6, 90),     # pad 1 GND_IN below SPLIT_Y, pad 2 GND above
-    "R2": (57.8, 60.6, 90),     # pad 1 VBAT_PROT below, pad 2 VBAT_F above
-    # star tie, rot 180: pad 2 GND_IN on the left inside R_IN, pad 1 GND_B on the right facing
-    # the 1 mm R_IN / GND gap, where its vias drop to the 2 mm B.Cu tie to R_B (Task 6).
-    "NT1": (58.5, 88.5, 180),
-    # FEED B: J9 -> Q13 -> VBAT_B -> U14, bulk at U14's exposed pad (pad 15, VBAT_B).  Every
-    # GND_B pad sits inside the GND_B region R_B (zones below); U14 itself does not -- its
-    # ground pin is logic GND -- so it sits just outside R_B's top edge.
+    "R2": (57.8, 60.6, 90),     # pad 1 VBAT_FUSED below, pad 2 VBAT_F above
+    # THE FEED: J1 -> Q13 || Q14 -> VBAT_PROT -> U14, bulk at U14's exposed pad (pad 15,
+    # VBAT_PROT).  Every GND_IN pad here sits inside the feed's GND_IN region R_B (zones below);
+    # U14 itself does not -- its ground pin is logic GND -- so it sits just outside R_B's top edge.
     "Q13": (117.0, 89.0, 0),
     # Q14 in parallel with Q13 (enclosure.md s.9: one FET alone runs > 125 C).  North of Q13,
-    # same orientation: tab east on the FEED_B_P pours, source pins west on the VBAT_B pour.
+    # same orientation: tab east on the FEED_P pours, source pins west on the VBAT_PROT pour.
     # Its thermal vias stay north of the POD_L In2 trunk at y 82.4.
     "Q14": (117.0, 77.5, 0),
     "U14": (128.0, 90.0, 0),
-    "C67": (128.6, 94.4, 270),  # under U14: pad 1 VBAT_B up toward pad 15, pad 2 GND_B down
+    "C67": (128.6, 94.4, 270),  # under U14: pad 1 VBAT_PROT up toward pad 15, pad 2 GND_IN down
     "C68": (139.5, 89.0, 0),
     "C66": (149.5, 85.0, 0),
     "D25": (153.5, 91.0, 0),
     "C69": (106.0, 95.5, 0),
     "C70": (136.0, 96.2, 0),
     # Q13's gate network (Task 6: auto-flow had put R108 in feed A's corner and D24 in aux).
-    # D24 (gate clamp) pad 1 sits in the VBAT_B source pour; R108 (gate pull-down) pad 2 GND_B
-    # sits inside R_B, below the feed-B pours.
+    # D24 (gate clamp) pad 1 sits in the VBAT_PROT source pour; R108 (gate pull-down) pad 2 GND_IN
+    # sits inside R_B, below the feed pours.
     "D24": (110.0, 91.6, 0),
     "R108": (113.0, 94.3, 270),
+    # F1, the logic branch's 4 A fuse (2026-12-11), beside Q13/Q14's source pour.  Rot 90: pad 1
+    # (VBAT_PROT) south, inside an extension of that pour; pad 2 (VBAT_FUSED) north, onto three
+    # vias to the In3 logic feed.  West of it the POD_L In2 trunk (x 101-103) leaves no room for vias.
+    "F1": (105.2, 89.5, 90),
     # CAN protection at the connector (Task 6): J8 -> D6 (ESD, rot 90: CANH/CANL pins face J8,
     # GND up) -> R26 (termination) -> a coupled F.Cu pair up to L6's bus side.
     "D6": (95.7, 100.6, 90),
@@ -185,12 +181,10 @@ PLACE.update({
     "C41": (QUAD_X[0], QUAD_Y - 5.1, 90), "C42": (QUAD_X[1], QUAD_Y - 5.1, 90),
     "C43": (QUAD_X[2], QUAD_Y - 5.1, 90),
     "U11": (QUAD_X[0], QUAD_Y, 90), "U12": (QUAD_X[1], QUAD_Y, 90), "U13": (QUAD_X[2], QUAD_Y, 90),
-    "C65": (25.3, 75.25, 0), "D2": (55.75, 67.45, 0), "Q12": (22.53, 63.9, 0),
-    "R101": (57.38, 72.33, 0), "R104": (22.08, 83.93, 0), "R105": (33.88, 72.83, 0),
     "U6": (90.3, 77.3, 0), "L6": (98.8, 76.55, 0),
     # outputs-sheet parts the flow otherwise spills into the GND_IN island (their GND pads
     # would land over GND_IN).  Task 7: moved from (105, 84.5/86.5), which sat inside the
-    # GND_B region R_B -- they carry SNS_B / SNS_C, which must stay out of feed B -- into free
+    # feed's GND_IN region R_B -- they carry SNS_B / SNS_C, which must stay out of it -- into free
     # cells of the outputs sense grid beside R70.
     "R72": (93.08, 94.83, 0), "R73": (88.58, 97.83, 0),
 })
@@ -199,8 +193,7 @@ PLACE.update({
 # silkscreen pass), so a bank column is TP_COL mm wide: 1.5 mm pad + the longest label
 # ("VLOGIC_IN", ~8 mm at 1 mm text) + gaps.  Bank 1 is 4 columns x 6 rows around TP6 (GND);
 # its farthest pad is ~17 mm from TP6 (spec 8: within probe-clip reach of a GND pad,
-# check_placement: <= 25 mm).  Bank 2 is the feed-B group around TP3 (GND_B).  TP30 (GND_IN)
-# sits in the feed-A corner so the ground split can be checked on the bench.
+# check_placement: <= 25 mm).  Bank 2 is the feed group around TP3 (GND_IN).
 TP_COL, TP_ROW = 10.5, 3.0
 _BANK1 = [  # columns, top to bottom
     ["TP1", "TP27", "TP4", "TP5", "TP28", "TP29"],
@@ -218,11 +211,9 @@ BANK2_X, BANK2_Y = 139.0, 61.0
 for _i, _col in enumerate(_BANK2):
     for _j, _tp in enumerate(_col):
         PLACE[_tp] = (BANK2_X + _i * TP_COL, BANK2_Y + _j * TP_ROW, 0)
-PLACE["TP30"] = (52.0, 94.0, 0)
 
 REGIONS = {
-    "feedA_out": (X0, Y0, 62.0, 60.1),     # GND side of L2
-    "feedA_in": (X0, 61.6, 62.0, 96.0),    # GND_IN side of L2
+    "feedA_out": (X0, Y0, 62.0, 60.1),     # GND side of L2 (the logic filter; name kept)
     "rails": (62.0, Y0, 90.5, 50.0),
     "tpbank": (62.0, 50.0, 104.5, 68.5),   # bank 1 only; nothing auto-flows here
     "mcu": (104.5, 46.5, 139.5, 74.0),
@@ -242,9 +233,6 @@ for _r in ("D24", "R78", "R79", "R80",
            "U15", "U16", "C71", "C72", "R74", "R75", "R76", "R77",
            "R81", "R82", "R83", "R84", "R85", "R86", "R87", "D26", "D27"):
     BLOCK[_r] = "aux"
-for _r in ("C62", "C63", "C64", "C65", "D2", "D21", "D22", "D23", "Q12",
-           "R101", "R102", "R103", "R104", "R105", "R106", "R107"):
-    BLOCK[_r] = "feedA_in"
 for _r in ("U6", "L6", "D6", "R26", "R24", "R25"):
     BLOCK[_r] = "can"
 for _r in ("J2", "SW1", "SW2", "Q2", "Q3", "R28", "R29", "R22", "C37"):
@@ -256,7 +244,6 @@ KEEPCLEAR = dict((tp, 1.0) for tp in PLACE if tp.startswith("TP"))
 RESERVED = [  # (x0, y0, x1, y1) marked occupied for the auto-flow (test-pad banks + labels)
     (BANK1_X - 2.0, BANK1_Y - 2.0, BANK1_X + 3 * TP_COL + 9.5, BANK1_Y + 5 * TP_ROW + 2.0),
     (BANK2_X - 2.0, BANK2_Y - 2.0, BANK2_X + TP_COL + 9.5, BANK2_Y + 2 * TP_ROW + 2.0),
-    (PLACE["TP30"][0] - 2.0, PLACE["TP30"][1] - 2.0, PLACE["TP30"][0] + 9.5, PLACE["TP30"][1] + 2.0),
 ]
 NUDGE = {}            # ref -> (dx, dy) applied after the auto-flow
 OFFBOARD_OK = {"U5"}  # antenna clearance courtyard overhangs the top edge by design
@@ -266,24 +253,20 @@ OFFBOARD_OK = {"U5"}  # antenna clearance courtyard overhangs the top edge by de
 # in (datasheet Fig. 12 antenna area 6.19 mm + 0.25), on every copper layer.
 KEEPOUTS = [
     ("ANTENNA", (U5_X - 24.25, Y0, U5_X + 24.25, U5_Y - 6.31), ["*.Cu"]),
-    # U10 ON (pin 9).  Written when ON was open on its 1 Mohm pull-up (leakage < 1 uA).  ON is
-    # now tied to VCC10 (2026-11-15), so this keep-out is belt-and-braces, not load-bearing:
-    # no pour, track or via on In1 (the GND_IN plane directly beneath) within 0.6 mm of the pad.
-    ("U10_ON", (59.25, 75.73, 61.95, 77.27), ["In1.Cu"]),
 ]
 
 # ---------------------------------------------------------------- copper (Tasks 5-7)
-# Three grounds (spec 5.2; check_grounds.py proves the split):
-#   R_IN  GND_IN island, feed A connector side: J1, Q10/Q11, R100, U10 and its parts, NT1.2,
-#         L2's input row.  Bounded above by SPLIT_Y, between L2's two pad rows.
-#   R_B   GND_B region, feed B: J10/J9/J11 pin 2s, C66-C70, D25.  Its top edge clears U14.
+# Two grounds in three regions (spec 5.2; check_grounds.py proves the split):
+#   R_IN  GND_IN at L2: L2's input row and R3.  Bounded above by SPLIT_Y, between L2's two pad
+#         rows.  Until 2026-12-11 this was feed A's island (J1, the eFuse); now nothing else.
+#   R_B   GND_IN at the feed: J10/J1/J11 pin 2s, C66-C70, D25, R108.  Its top edge clears U14.
+#         The two are one net, joined by the logic return (B.Cu and In3 tracks, ROUTES below).
 #   GND   everything else, on the three plane layers, cut back SPLIT_GAP from both regions.
 SPLIT_Y = 61.1
 SPLIT_GAP = 1.0
-_IN_X, _IN_TAIL_X = 62.0, 39.05      # R_IN right edge; right edge of its J1 strip
+_IN_X = 62.0                         # R_IN right edge
 _B_X, _B_Y, _B_CX, _B_CY = 99.8, 93.0, 132.5, 82.0   # R_B: strip left edge / top, C68 block
-R_IN = [(X0, SPLIT_Y), (_IN_X, SPLIT_Y), (_IN_X, 97.0), (_IN_TAIL_X, 97.0), (_IN_TAIL_X, Y1),
-        (X0, Y1)]
+R_IN = [(X0, SPLIT_Y), (_IN_X, SPLIT_Y), (_IN_X, 97.0), (X0, 97.0)]
 R_B = [(_B_X, _B_Y), (_B_CX, _B_Y), (_B_CX, _B_CY), (X1, _B_CY), (X1, Y1), (_B_X, Y1)]
 _g = SPLIT_GAP
 # The planes are also cut back from the antenna keep-out (0.5 mm beyond it), so no copper is
@@ -291,51 +274,164 @@ _g = SPLIT_GAP
 _AX0, _AX1, _AY1 = U5_X - 24.25 - 0.5, U5_X + 24.25 + 0.5, U5_Y - 6.31 + 0.5
 GND_POLY = [(X0, Y0), (_AX0, Y0), (_AX0, _AY1), (_AX1, _AY1), (_AX1, Y0), (X1, Y0), (X1, _B_CY - _g), (_B_CX - _g, _B_CY - _g),
             (_B_CX - _g, _B_Y - _g), (_B_X - _g, _B_Y - _g), (_B_X - _g, Y1),
-            (_IN_TAIL_X + _g, Y1), (_IN_TAIL_X + _g, 97.0 + _g), (_IN_X + _g, 97.0 + _g),
+            (X0, Y1), (X0, 97.0 + _g), (_IN_X + _g, 97.0 + _g),
             (_IN_X + _g, SPLIT_Y - _g), (X0, SPLIT_Y - _g)]
-# In3 power areas.  VBAT: L1/C3 (feed A output) across the rails and the quads, stopping short
-# of the antenna keep-out and of R_IN.  VBAT_B: Q13 -> U14 VS -> C66-C68 / D25.
-VBAT_POLY = [(X0, Y0), (89.5, Y0), (89.5, 60.0), (98.5, 60.0), (98.5, 97.0), (_IN_X + _g, 97.0),
-             (_IN_X + _g, SPLIT_Y - _g), (X0, SPLIT_Y - _g)]
+# In3 power areas.  VBAT: L1/C3 (the logic filter's output) across the rails and the quads,
+# stopping short of the antenna keep-out and of R_IN, and (2026-12-11) above y 93: the logic
+# return runs on In3 along y 94.4 under the B.Cu tie, and the logic feed along y 101.
+# VBAT_PROT: Q13 -> U14 VS -> C66-C68 / D25.
+# The corner at (63, 92.8) is cut on a diagonal clear of the return's In3 dog-leg.
+VBAT_POLY = [(X0, Y0), (89.5, Y0), (89.5, 60.0), (98.5, 60.0), (98.5, 92.8), (68.8, 92.8),
+             (_IN_X + _g, 87.0), (_IN_X + _g, SPLIT_Y - _g), (X0, SPLIT_Y - _g)]
 # reaches Q13's via array; the notch north of _B_CY reaches Q14's source vias
 VBATB_POLY = [(107.0, 74.6), (116.0, 74.6), (116.0, _B_CY), (X1, _B_CY), (X1, 97.0), (107.0, 97.0)]
+
+
+def _rect_trace(xs, ys, kept):
+    """Outer outlines (largest first) of the grid cells on `xs` x `ys` whose centre `kept` accepts.
+
+    Exact for axis-aligned shapes.  Raises if the result has a hole (a zone outline here is one
+    loop) or two pieces touch at a corner (ambiguous trace)."""
+    xs, ys = sorted(set(xs)), sorted(set(ys))
+    edges = {}
+    for i in range(len(xs) - 1):
+        for j in range(len(ys) - 1):
+            cx, cy = (xs[i] + xs[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2
+            if not kept(cx, cy):
+                continue
+            a, b, c, d = (xs[i], ys[j]), (xs[i + 1], ys[j]), (xs[i + 1], ys[j + 1]), (xs[i], ys[j + 1])
+            for e in ((a, b), (b, c), (c, d), (d, a)):
+                if (e[1], e[0]) in edges:
+                    del edges[(e[1], e[0])]
+                else:
+                    edges[e] = True
+    nxt = {}
+    for s, e in edges:
+        if s in nxt:
+            raise ValueError("rect_diff: pieces touch at a corner at %r" % (s,))
+        nxt[s] = e
+    loops = []
+    while nxt:
+        s = next(iter(nxt))
+        loop, v = [s], nxt.pop(s)
+        while v != s:
+            loop.append(v)
+            v = nxt.pop(v)
+        pts = [loop[k] for k in range(len(loop))
+               if not ((loop[k - 1][0] == loop[k][0] == loop[(k + 1) % len(loop)][0]) or
+                       (loop[k - 1][1] == loop[k][1] == loop[(k + 1) % len(loop)][1]))]
+        area = sum(pts[k - 1][0] * pts[k][1] - pts[k][0] * pts[k - 1][1] for k in range(len(pts)))
+        loops.append((area, pts))
+    if any(a < 0 for a, _ in loops):
+        raise ValueError("rect_diff: the result has a hole")
+    return [pts for _a, pts in sorted(loops, key=lambda ap: -ap[0])]
+
+
+def _in_poly(x, y, poly):
+    c = False
+    for i in range(len(poly)):
+        (ax, ay), (bx, by) = poly[i], poly[i - 1]
+        if (ay > y) != (by > y) and x < ax + (y - ay) * (bx - ax) / (by - ay):
+            c = not c
+    return c
+
+
+def _in_rects(x, y, rs):
+    return any(r[0] < x < r[2] and r[1] < y < r[3] for r in rs)
+
+
+def rect_diff(keep, cuts):
+    """Outlines of (rectilinear polygon `keep`) minus (rectangles `cuts`), largest first."""
+    return _rect_trace([p[0] for p in keep] + [c[0] for c in cuts] + [c[2] for c in cuts],
+                       [p[1] for p in keep] + [c[1] for c in cuts] + [c[3] for c in cuts],
+                       lambda x, y: _in_poly(x, y, keep) and not _in_rects(x, y, cuts))
+
+
+def rect_union(rs):
+    """Outlines of the union of rectangles `rs`, largest first."""
+    return _rect_trace([r[0] for r in rs] + [r[2] for r in rs], [r[1] for r in rs] + [r[3] for r in rs],
+                       lambda x, y: _in_rects(x, y, rs))
+
+
+# ---- GND_IN corridors under the pre-choke runs (2026-12-11, single feed).  The logic feed
+# (VBAT_FUSED, F1 -> L2, 3.0 mm on In3) and its return (GND_IN, 2.0 mm on B.Cu and In3) cross the
+# board ahead of L2.  Over solid GND they were 0.1-0.2 mm from the logic planes -- ~35-40 pF each,
+# a capacitive path straight round the choke.  So the GND planes next to them become GND_IN:
+#   RET  (In4 under the In3 return, In6 under the B.Cu return): R_IN's east edge to R_B's west
+#        edge, a 0.5 mm staircase under the diagonal, 0.3-0.4 mm beyond the copper (the GND drop
+#        at (65.5, 93.8) sits 0.63 mm from the diagonal's edge);
+#   FEED (In4 only, the plane under In3): R_IN's foot to R_B along y 101, the dog-leg, and the riser
+#        up x 104.6 to F1's vias, 0.5-0.8 mm beyond the copper.  It stays clear of D6's GND drop
+#        (95.7, 98.4) and the tail pads (y 104.4).
+# GND on In4/In6 is cut back SPLIT_GAP round them, and on In4 the strip between the two corridors
+# goes too (it would be a floating sliver).  In1 stays solid GND, so the pieces In4 and In6 are cut
+# into stay tied through it and the vias.  Signals crossing the corridors on In5 and B.Cu
+# reference GND_IN there for 3-5 mm: lamp outputs, CAN to J8, the SNS lines -- all slow.
+_RET = [(_IN_X - 1.0, 86.6, 62.5, 90.5)]       # every piece overlaps R_IN / R_B by 1 mm
+for _k in range(12):                          # x 62.5 -> 68.5 under the 45-degree diagonal
+    _a = 62.5 + 0.5 * _k
+    _RET.append((_a, 88.5 + (_a - 62.5) - 1.414 - 0.3, _a + 0.5, 88.5 + (_a + 0.5 - 62.5) + 1.414 + 0.3))
+_RET.append((68.5, 93.0, _B_X + 1.0, 95.8))
+_FEED = [(33.5, 96.0, 40.0, 98.7), (33.5, 98.7, 96.6, 103.3), (96.6, 95.8, _B_X + 1.0, 103.3),
+         (102.6, 83.2, 106.6, _B_Y + 1.0)]
+# In4 only: cut from GND, poured by nothing -- the strip between the corridors, and the pocket
+# under the diagonal (x 63-66, it would be a GND island with no via of its own).
+_BETWEEN = [(_IN_X, 95.8, _B_X, 98.7), (_IN_X, 93.0, 68.5, 95.8)]
+
+
+def _grow(rs, g):
+    return [(a - g, b - g, c + g, d + g) for a, b, c, d in rs]
+
+
+CORRIDORS = {"In4.Cu": _RET + _FEED, "In6.Cu": _RET}
+GND_PIECES = {"In1.Cu": [GND_POLY],
+              "In4.Cu": rect_diff(GND_POLY, _grow(_RET + _FEED, _g) + _BETWEEN),
+              "In6.Cu": rect_diff(GND_POLY, _grow(_RET, _g))}
 PLANES = ["In1.Cu", "In4.Cu", "In6.Cu"]
 ZONES = []    # (net, [layers], poly, name, priority)
 for _l in PLANES:
     _n = _l.split(".")[0]
-    ZONES += [("GND", [_l], GND_POLY, "GND_" + _n, 0),
-              ("GND_IN", [_l], R_IN, "GNDIN_" + _n, 0),
-              ("GND_B", [_l], R_B, "GNDB_" + _n, 0)]
-ZONES += [("GND_B", ["B.Cu"], R_B, "GNDB_B", 0),
+    for _i, _poly in enumerate(GND_PIECES[_l]):
+        ZONES.append(("GND", [_l], _poly, "GND_" + _n + ("" if _i == 0 else "_%d" % _i), 0))
+    ZONES += [("GND_IN", [_l], R_IN, "GNDIN_" + _n, 0),
+              ("GND_IN", [_l], R_B, "GNDB_" + _n, 0)]
+    # One outline per layer, at priority 1: it abuts R_IN and overlaps R_B (same net), and KiCad
+    # wants overlapping zones at distinct priorities.
+    for _i, _poly in enumerate(rect_union(CORRIDORS[_l]) if _l in CORRIDORS else []):
+        ZONES.append(("GND_IN", [_l], _poly, "GNDIN_CORR_%s%s" % (_n, "" if _i == 0 else "_%d" % _i), 1))
+ZONES += [("GND_IN", ["B.Cu"], R_B, "GNDB_B", 0),
           ("VBAT", ["In3.Cu"], VBAT_POLY, "VBAT_In3", 0),
-          ("VBAT_B", ["In3.Cu"], VBATB_POLY, "VBATB_In3", 0)]
-# Power pours connect their pads solid: two 0.4 mm thermal spokes per layer give J9.2 3.2 mm of
-# copper across its four GND_B layers against the 6.1 mm 6.4 A needs (check_power_paths.py).
-ZONES = [z + ("solid",) if z[0] in ("GND_B", "VBAT_B") else z for z in ZONES]
-# FEED B (Task 6).  FEED_B_P: J9.1 -> Q13's drain tab on F.Cu and In5 (two layers in parallel,
-# 6.5 mm wide at J9 where the pour squeezes between J10.4 and J9.2), plus B.Cu under Q13 for its
-# thermal-via array (gen_pcb.thermal_vias: FEED_B_P is a planed net).  VBAT_B: Q13's source
-# pins (1-3) and D24's anode on an F.Cu pour west of Q13, dropped by 12 vias to In3.
+          ("VBAT_PROT", ["In3.Cu"], VBATB_POLY, "VBATB_In3", 0)]
+# Power pours connect their pads solid: two 0.4 mm thermal spokes per layer give J1.2 3.2 mm of
+# copper across its four GND_IN layers against the 8.3 mm 7.5 A needs (check_power_paths.py).
+# (Zone names keep their feed-B "GNDB" / "VBATB" spelling: renaming them buys nothing.)
+ZONES = [z + ("solid",) if z[0] in ("GND_IN", "VBAT_PROT") else z for z in ZONES]
+# THE FEED (Task 6, feed B until 2026-12-11).  FEED_P: J1.1 -> Q13's drain tab on F.Cu and In5
+# (two layers in parallel, 6.5 mm wide at J1 where the pour squeezes between J10.4 and J1.2),
+# plus B.Cu under Q13 for its thermal-via array (gen_pcb.thermal_vias: FEED_P is a planed net).
+# VBAT_PROT: Q13's source pins (1-3), D24's cathode and F1 pad 1 on an F.Cu pour west of Q13,
+# dropped by 12 vias to In3 for the pods.
 FEEDB_POLY = [(115.8, 74.6), (124.0, 74.6), (124.0, 93.3), (126.5, 93.3), (126.5, 102.4),
               (119.95, 102.4), (119.95, 96.5), (115.8, 92.2)]
 # F.Cu only: a notch beside U14's west pins (2-6: IN_AUX_L, DEN, IS, DSEL, IN_AUX_R).  Those
 # pads end at x 124.5, half a millimetre from the pour, and every one of them has to reach the
-# ESP32 west across feed B.  Through the F.Cu pour is a slot in a 6.4 A path; so the pour steps
-# back 1.4 mm here, the control lines drop to In2 (no pour under feed B there) in the notch, and
-# FEED_B_P keeps 6.4 mm or more of F.Cu, with the full-width In5 pour beside it.
+# ESP32 west across the feed.  Through the F.Cu pour is a slot in a 7.5 A path; so the pour steps
+# back 1.4 mm here, the control lines drop to In2 (no pour under the feed there) in the notch, and
+# FEED_P keeps 6.4 mm or more of F.Cu, with the full-width In5 pour beside it.
 FEEDB_NOTCH_X, FEEDB_NOTCH_Y0, FEEDB_NOTCH_Y1 = 122.6, 87.4, 92.6
 FEEDB_F_POLY = [(115.8, 74.6), (124.0, 74.6), (124.0, FEEDB_NOTCH_Y0),
                 (FEEDB_NOTCH_X, FEEDB_NOTCH_Y0), (FEEDB_NOTCH_X, FEEDB_NOTCH_Y1),
                 (124.0, FEEDB_NOTCH_Y1), (124.0, 93.3), (126.5, 93.3), (126.5, 102.4),
                 (119.95, 102.4), (119.95, 96.5), (115.8, 92.2)]
 FEEDB_BOT = [(115.5, 74.6), (124.0, 74.6), (124.0, 92.4), (115.5, 92.4)]
-VBATB_SRC = [(107.6, 74.6), (114.64, 74.6), (114.64, 90.25), (109.4, 90.25), (109.4, 92.6),
-             (107.6, 92.6)]
-ZONES += [("FEED_B_P", ["F.Cu"], FEEDB_F_POLY, "FEEDB_F", 0, "solid"),
-          ("FEED_B_P", ["In5.Cu"], FEEDB_POLY, "FEEDB_In5", 0, "solid"),
-          ("FEED_B_P", ["B.Cu"], FEEDB_BOT, "FEEDB_B", 0, "solid"),
-          ("VBAT_B", ["F.Cu"], VBATB_SRC, "VBATB_F", 0, "solid")]
-RESERVED += [(115.5, 74.6, 126.5, 102.4), (107.0, 74.6, 116.0, 92.6)]
+# The lower-left step (2026-12-11) takes the pour under F1 pad 1 (x 103.6-106.8, y 90.4-93.5).
+VBATB_SRC = [(107.6, 74.6), (114.64, 74.6), (114.64, 90.25), (109.4, 90.25), (109.4, 93.6),
+             (104.0, 93.6), (104.0, 90.2), (107.6, 90.2)]
+ZONES += [("FEED_P", ["F.Cu"], FEEDB_F_POLY, "FEEDB_F", 0, "solid"),
+          ("FEED_P", ["In5.Cu"], FEEDB_POLY, "FEEDB_In5", 0, "solid"),
+          ("FEED_P", ["B.Cu"], FEEDB_BOT, "FEEDB_B", 0, "solid"),
+          ("VBAT_PROT", ["F.Cu"], VBATB_SRC, "VBATB_F", 0, "solid")]
+RESERVED += [(115.5, 74.6, 126.5, 102.4), (107.0, 74.6, 116.0, 92.6), (103.2, 84.4, 107.6, 93.8)]
 # Task 7: a strip south of each quad, kept from the auto-flow, for its silk designator (vertical
 # at rot 90, ~3 mm tall; C4x takes the north side and the neighbouring chips are ~1 mm away
 # east and west) and as the first few millimetres of the control pins' escape fan.
@@ -343,16 +439,18 @@ RESERVED += [(_qx - 1.5, QUAD_Y + 2.95, _qx + 1.5, QUAD_Y + 6.6) for _qx in QUAD
 
 # Stitching vias, 0.6 / 0.3 through: (net, region polygon, pitch mm).  Laid on a grid inside the
 # region, at least STITCH_INSET from its edge and clear of every courtyard, keep-out, reserved
-# test-pad block and mounting hole (gen_pcb.stitch_vias).  GND_B is densest: it carries 6.4 A
+# test-pad block and mounting hole (gen_pcb.stitch_vias).  R_B is densest: it carries 7.5 A
 # across four layers and the vias are what share it between them.
 STITCH_INSET = 1.0
-STITCH = [("GND", GND_POLY, 8.0), ("GND_IN", R_IN, 5.0), ("GND_B", R_B, 4.0)]
+# GND stitching runs through every layer, so it is laid only where all three planes are GND: the
+# In4 pieces (In4 is cut the most; In6's cuts are a subset of it, In1 has none).
+STITCH = [("GND", _p, 8.0) for _p in GND_PIECES["In4.Cu"]] + [("GND_IN", R_IN, 5.0), ("GND_IN", R_B, 4.0)]
 # ---------------------------------------------------------------- hand routes (Task 6)
 # ROUTES: (net, layer, width, [(x, y), ...], tag); ROUTE_VIAS: (net, x, y, size, drill, tag).
-# Everything here is frozen copper the autorouter (Task 7) must leave alone: FEED_P, MID, SNS,
-# VBAT_PROT, VBAT_F, VBAT, FEED_B_P, VBAT_B, POD_L_P, POD_R_P, GND_B off the pours, the buck
-# switch nodes and CANH/CANL.  Widths are IPC-2152 at a 20 K rise, 1 oz (check_power_paths.py):
-# 6.4 A needs 6.1 mm, 3.2 A 1.57 mm, 1 A 0.16 mm; a 0.8 / 0.4 via barrel counts as 0.9 mm.
+# Everything here is frozen copper the autorouter (Task 7) must leave alone: FEED_P, VBAT_PROT,
+# VBAT_FUSED, VBAT_F, VBAT, POD_L_P, POD_R_P, GND_IN off the pours, the buck switch nodes and
+# CANH/CANL.  Widths are IPC-2152 at a 20 K rise, 1 oz (check_power_paths.py): 7.5 A needs
+# 8.3 mm, 6.4 A 6.1 mm, 4 A 2.43 mm, 3.2 A 1.57 mm; a 0.8 / 0.4 via barrel counts as 0.9 mm.
 ROUTES = []
 ROUTE_VIAS = []
 
@@ -371,7 +469,7 @@ def _drop(net, pad, via_xy, tag, w=0.8, size=0.8, drill=0.4):
     _v(net, via_xy[0], via_xy[1], tag, size, drill)
 
 
-# VBAT drop at L1 (Task 5): where feed A's VBAT is born; three vias to the In3 VBAT area.
+# VBAT drop at L1 (Task 5): where the logic branch's VBAT is born; three vias to the In3 VBAT area.
 _L1V_X = 58.6   # clear of U1's bulk-cap GND via (Task 6)
 _t("VBAT", "F.Cu", 2.5, [(55.46, 26.0), (_L1V_X, 26.0)], "vbat_drop")
 _t("VBAT", "F.Cu", 1.2, [(_L1V_X, 24.6), (_L1V_X, 27.4)], "vbat_drop_bar")
@@ -443,40 +541,43 @@ _buck("b3", 68.0, ("U1", "L4", "C7", "C6", "C8", "C10", "C11", "R4", "R6", "R5",
 _buck("b5", 83.3, ("U2", "L5", "C13", "C12", "C14", "C16", "C17", "R7", "R9", "R8", "C15", "R18",
                    "C29"), "VBAT", "SW_5V", _u2_extra)
 
-# ---- FEED A (1 A; 0.16 mm needed, routed 0.8-3 mm).  J1.1 -> Q10 -> MID -> Q11 -> SNS -> R100
-# -> VBAT_PROT -> L2.1 ... L2.4 VBAT_F -> L1 -> VBAT.
-_t("FEED_P", "F.Cu", 1.0, [(30.75, 98.0), (30.75, 96.5), (27.25, 93.0), (27.25, 90.0)], "feedp")
-_t("FEED_P", "F.Cu", 0.4, [(21.25, 83.93), (21.25, 85.5), (26.9, 85.5)], "feedp_r104")
-# Q12 / R105 (Q10 gate drive) take FEED_P off J1.1 on In2: Q10's gate pad sits on top of its
-# source leads, so F.Cu has no way out of Q10.2 northward.
-_t("FEED_P", "In2.Cu", 0.4, [(30.75, 99.0), (24.0, 92.25), (24.0, 74.5), (30.8, 72.83)], "feedp_in2")
-_t("FEED_P", "In2.Cu", 0.4, [(24.0, 74.5), (21.59, 70.0), (21.59, 66.4)], "feedp_in2_q12")
-_drop("FEED_P", (32.42, 72.83), (30.8, 72.83), "feedp_r105", w=0.4, size=0.6, drill=0.3)
-_drop("FEED_P", (21.59, 64.85), (21.59, 66.4), "feedp_q12", w=0.4, size=0.6, drill=0.3)
-_t("MID", "F.Cu", 3.0, [(36.5, 86.0), (41.5, 86.0)], "mid")
-_drop("MID", (43.5, 82.0), (43.5, 80.9), "mid_v1", w=0.6, size=0.6, drill=0.3)
-_t("MID", "In2.Cu", 0.6, [(43.5, 80.9), (48.5, 75.9), (48.5, 70.8), (55.92, 70.8)], "mid_in2")
-_drop("MID", (55.92, 71.6), (55.92, 70.8), "mid_v2", w=0.6, size=0.6, drill=0.3)
-_t("SNS", "F.Cu", 0.8, [(50.75, 82.2), (51.3, 79.6)], "sns")
-# Kelvin sense (LTC4380 SNS / VCC sense, R100 = 33 mOhm): each trace joins R100 at its pad and
-# nowhere else.  SNS leaves U10.4 west and lands on R100.1's U10-side corner; VBAT_PROT leaves
-# U10.5 and crosses under it on In2 to R100.2 -- the two cannot both stay on F.Cu.
-_t("SNS", "F.Cu", 0.2, [(56.4, 77.5), (55.2, 77.5), (53.9, 78.95)], "kelvin_sns")
-# U10 ON (pin 9) tied to VCC10 (2026-11-15 robustness review): west from pad 9 between the pad
-# rows, dropping to y 76.8 before x 58.7 to pass the TMR via at (57.8, 76.0) by 0.425 mm, and
-# landing on VCC10's existing via under the body at (57.675, 76.8).  Clears the TMR track
-# (y 76.0) and the GND_IN track to pad 8 (y 77.0) by 0.325 mm, pads 8 and 10 by 0.25 mm.
-_t("VCC10", "F.Cu", 0.15, [(60.6, 76.5), (59.0, 76.5), (58.7, 76.8), (57.675, 76.8)], "u10_on")
-_t("VBAT_PROT", "F.Cu", 0.2, [(56.4, 78.0), (55.5, 78.0), (55.0, 78.5), (55.0, 78.9)], "kelvin_vp1")
-_v("VBAT_PROT", 55.0, 78.9, "kelvin_vp1", 0.6, 0.3)
-_t("VBAT_PROT", "In2.Cu", 0.2, [(55.0, 78.9), (54.9, 74.4)], "kelvin_vp2")
-_v("VBAT_PROT", 54.9, 74.4, "kelvin_vp3", 0.6, 0.3)
-_t("VBAT_PROT", "F.Cu", 0.2, [(54.9, 74.4), (53.9, 73.9)], "kelvin_vp3")
-_t("VBAT_PROT", "F.Cu", 1.0, [(51.3, 73.5), (49.5, 71.7), (49.5, 69.8), (36.6, 69.8), (35.0, 67.0)],
-   "vprot")
-_t("VBAT_PROT", "F.Cu", 1.0, [(52.6, 73.2), (53.6, 68.3)], "vprot_d2")
-_t("VBAT_PROT", "F.Cu", 1.0, [(53.6, 67.45), (55.0, 65.5), (57.8, 64.0)], "vprot_r2")
-_t("VBAT_PROT", "F.Cu", 0.8, [(34.5, 66.8), (30.0, 70.5), (24.0, 70.5), (22.6, 74.5)], "vprot_c65")
+# ---- THE LOGIC BRANCH (single feed, 2026-12-11).  F1 (4 A slow-blow, beside Q13/Q14) -> the
+# In3 logic feed -> L2 -> L1 -> VBAT.  Everything from F1 to L1 is sized for F1's 4 A (2.43 mm):
+# a fault under 4 A behind L2 holds F1 indefinitely, so this copper must carry it.  The return,
+# L2 winding B -> J1.2, runs on B.Cu and In3 together (2 x 2.0 mm, the most the y 93.4-95.4
+# band between the outputs' via rows takes).
+#   F1 pad 2 (105.2, 87.05) -> 3 vias (2.7 mm) -> In3 3.0 mm: down x 104.6 (In3 is bare under
+#   R_B), west at y 97.5 below the return's end vias (99.9, 93.8 / 95.0) and above J10 pad 1, a
+#   dog-leg past D6's GND via (95.7, 98.4), then west along y 101 -- between the outputs' sense
+#   vias (y <= 98.4) and the cable-row pads (y >= 103.35) -- and up x 35 to L2 pad 1, which is
+#   THT and so lands on In3 directly.  The feed never crosses its return.
+for _x in (104.0, 105.2, 106.4):
+    _v("VBAT_FUSED", _x, 85.0, "f1_vfus_%.1f" % _x)
+_t("VBAT_FUSED", "F.Cu", 0.8, [(104.0, 85.0), (106.4, 85.0)], "f1_vfus_bar")
+_t("VBAT_FUSED", "F.Cu", 3.0, [(105.2, 85.0), (105.2, 86.4)], "f1_vfus_stub")
+# F1 pad 1's pour hangs off the source pour by a 1.8 mm neck (x 107.6-109.4: R108 / D24's
+# GATE_RP copper fills the rest).  Three vias in the tongue drop it to the In3 VBAT_PROT pour,
+# which reaches under it from Q13's via array: 2.7 mm more for the 4 A tap.  The upper two land
+# in D24 pad 1 (same net); the board's vias are epoxy filled and capped (fabrication.md 3).
+for _y in (90.95, 92.0, 93.05):
+    _v("VBAT_PROT", 108.5, _y, "f1_tap_%.2f" % _y)
+_t("VBAT_FUSED", "In3.Cu", 1.0, [(104.0, 85.0), (106.4, 85.0)], "vfus_in3_bar")
+_t("VBAT_FUSED", "In3.Cu", 3.0, [(104.6, 85.0), (104.6, 96.0), (103.1, 97.5), (99.6, 97.5),
+                                (97.2, 99.9), (96.1, 101.0), (40.0, 101.0), (35.0, 96.0),
+                                (35.0, 66.0)], "vfus_in3")
+# R2 (DNP 0R across winding A) pad 1 from L2 pad 1 on F.Cu.
+_t("VBAT_FUSED", "F.Cu", 1.0, [(35.0, 67.0), (36.6, 69.8), (52.0, 69.8), (55.0, 65.5), (57.8, 64.0)],
+   "vfus_r2")
+# R3 (DNP 0R across winding B) pad 1 welded to R_IN's GND_IN planes.
+_v("GND_IN", 53.5, 63.6, "r3_weld", 0.6, 0.3)
+# VBAT_F at 4 A: the F.Cu route below (1.0 mm, it threads C1 and the VLOGIC_IN vias) plus a
+# 2.5 mm B.Cu route from L2 pad 4 (THT) to three vias beside L1 pad 1.
+_t("VBAT_F", "B.Cu", 2.5, [(35.0, 55.3), (35.0, 50.0), (42.6, 42.4), (42.6, 31.0), (44.2, 29.4),
+                          (47.9, 29.4)], "vbatf_b")
+for _x in (45.5, 46.7, 47.9):
+    _v("VBAT_F", _x, 29.4, "vbatf_v%.1f" % _x)
+_t("VBAT_F", "F.Cu", 0.8, [(45.5, 29.4), (47.9, 29.4)], "vbatf_vbar")
+_t("VBAT_F", "F.Cu", 2.0, [(46.7, 29.4), (46.7, 28.0)], "vbatf_vstub")
 _t("VBAT_F", "F.Cu", 1.0, [(35.0, 55.3), (35.0, 50.0), (45.8, 39.2), (45.8, 28.0)], "vbatf")
 _t("VBAT_F", "F.Cu", 1.0, [(35.0, 50.0), (56.0, 50.0), (57.8, 56.9)], "vbatf_r2")
 # VBAT drops to In3 (every VBAT pad is SMD on F.Cu)
@@ -524,7 +625,7 @@ for _qx, _q in zip(QUAD_X, ("u11", "u12", "u13")):
         _pts = [(_qx + _px, _QPAD_END - 0.3)] + [(_qx + dx, _QPAD_END + dy) for dx, dy in _path]
         _t(_net, "F.Cu", 0.2, _pts, "diag_%s_%s" % (_net.lower(), _q))
         _v(_net, _pts[-1][0], _pts[-1][1], "diag_%s_%s" % (_net.lower(), _q), 0.6, 0.3)
-# U14's control pins (2-6, 0.65 mm pitch, pads x 124.5-125.8) into the FEED_B_P notch, by hand
+# U14's control pins (2-6, 0.65 mm pitch, pads x 124.5-125.8) into the FEED_P notch, by hand
 # for the same reason: route12 left IN_AUX_L boxed in there after the others took the room.
 # Each pin runs west to a via in one of two columns -- x 124.0 (0.2 mm off the pads' ends) and
 # 123.25 (0.35 mm off the notch edge, so the FEED_B pour's 0.3 mm clearance just meets the
@@ -540,48 +641,59 @@ for _net, _px, _path in DIAG_BUS:
     _t(_net, "In2.Cu", 0.2, [(QUAD_X[0] + _vx, _QPAD_END + _vy),
                              (QUAD_X[-1] + _vx, _QPAD_END + _vy)], "diag_%s_bus" % _net.lower())
 
-# ---- NT1 star tie (README: a 2.0 mm tie that outlasts the harness fuse).  NT1.1 (GND_B) ->
-# 2 mm F.Cu -> four vias in the 1 mm gap between R_IN and the GND planes (in neither pour) ->
-# 2 mm B.Cu east into R_B's B.Cu GND_B pour.
-_t("GND_B", "F.Cu", 2.0, [(60.5, 88.5), (62.5, 88.5)], "nt1")
-_t("GND_B", "F.Cu", 1.0, [(62.5, 86.6), (62.5, 90.2)], "nt1_bar")
-_t("GND_B", "B.Cu", 1.0, [(62.5, 86.6), (62.5, 90.2)], "nt1_bbar")
+# ---- THE LOGIC RETURN (GND_IN, 4 A; was the NT1 star tie until 2026-12-11).  Four vias inside
+# R_IN (x 60.5, on its In1/In4/In6 GND_IN planes, which L2 pad 2 sits in) -> a 2.0 mm B.Cu track
+# into R_B's B.Cu GND_IN pour, and the same path on In3 to two vias inside R_B's planes.
+# The old tie's F.Cu stub, bar and via column at x 62.5 (in the 1 mm R_IN / GND gap) are kept
+# exactly, joined to the new column by F.Cu: the auto-flow stamps F.Cu routes and vias, and those
+# at x 62.5 are what bound the outputs resistor field's west edge -- without them R47-R71 shift
+# 1 mm and strand their frozen routes (seen 2026-12-11).
 for _i in range(4):
-    _v("GND_B", 62.5, 86.6 + 1.2 * _i, "nt1_%d" % _i)
-_t("GND_B", "B.Cu", 2.0, [(62.5, 88.5), (68.4, 94.4), (101.0, 94.4)], "nt1_tie")
+    _v("GND_IN", 60.5, 86.6 + 1.2 * _i, "gndin_tie_w%d" % _i)
+    _v("GND_IN", 62.5, 86.6 + 1.2 * _i, "nt1_%d" % _i)
+    _t("GND_IN", "F.Cu", 1.0, [(60.5, 86.6 + 1.2 * _i), (62.5, 86.6 + 1.2 * _i)], "gndin_tie_f%d" % _i)
+_t("GND_IN", "F.Cu", 2.0, [(60.5, 88.5), (62.5, 88.5)], "nt1")
+_t("GND_IN", "F.Cu", 1.0, [(62.5, 86.6), (62.5, 90.2)], "nt1_bar")
+_t("GND_IN", "B.Cu", 1.0, [(62.5, 86.6), (62.5, 90.2)], "nt1_bbar")
+_t("GND_IN", "B.Cu", 1.0, [(60.5, 86.6), (60.5, 90.2)], "gndin_tie_bbar")
+_t("GND_IN", "In3.Cu", 1.0, [(60.5, 86.6), (60.5, 90.2)], "gndin_tie_ibar")
+_t("GND_IN", "B.Cu", 2.0, [(60.5, 88.5), (62.5, 88.5), (68.4, 94.4), (101.0, 94.4)], "nt1_tie")
+_t("GND_IN", "In3.Cu", 2.0, [(60.5, 88.5), (62.5, 88.5), (68.4, 94.4), (99.9, 94.4)], "gndin_tie_in3")
+for _y in (93.8, 95.0):
+    _v("GND_IN", 99.9, _y, "gndin_tie_e%.1f" % _y)
 
-# ---- FEED B (6.4 A).  FEED_B_P and Q13's source side are pours (ZONES above).  VBAT_B leaves
-# the source pour through 12 vias (10.8 mm) to In3 and reaches U14's pad 15 through its 12
-# thermal vias (6.7 mm); D24 / R108 are Q13's gate network.
+# ---- THE FEED (7.5 A in, 6.4 A of it to the pods).  FEED_P and Q13's source side are pours
+# (ZONES above).  The pods' VBAT_PROT leaves the source pour through 12 vias (10.8 mm) to In3 and
+# reaches U14's pad 15 through its 12 thermal vias (6.7 mm); D24 / R108 are Q13's gate network.
 for _i, _x in enumerate((108.4, 109.6, 110.8, 112.0)):
     for _j, _y in enumerate((86.4, 87.6, 88.8)):
-        _v("VBAT_B", _x, _y, "q13src_%d_%d" % (_i, _j))
-_t("GATE_B", "F.Cu", 0.3, [(114.28, 90.9), (112.6, 91.6), (111.65, 91.6)], "gateb")
-_t("GATE_B", "F.Cu", 0.3, [(112.6, 91.6), (113.0, 92.6), (113.0, 93.47)], "gateb_r108")
+        _v("VBAT_PROT", _x, _y, "q13src_%d_%d" % (_i, _j))
+_t("GATE_RP", "F.Cu", 0.3, [(114.28, 90.9), (112.6, 91.6), (111.65, 91.6)], "gateb")
+_t("GATE_RP", "F.Cu", 0.3, [(112.6, 91.6), (113.0, 92.6), (113.0, 93.47)], "gateb_r108")
 # Q14 (parallel with Q13): its own 12 source vias to In3's notch, and its gate down the 1.16 mm
-# gap between the source pins and the FEED_B_P pour to Q13's gate pin.
+# gap between the source pins and the FEED_P pour to Q13's gate pin.
 for _i, _x in enumerate((108.4, 109.6, 110.8, 112.0)):
     for _j, _y in enumerate((75.3, 76.5, 77.7)):
-        _v("VBAT_B", _x, _y, "q14src_%d_%d" % (_i, _j))
-_t("GATE_B", "F.Cu", 0.3, [(114.28, 79.405), (115.22, 79.9), (115.22, 90.4), (114.28, 90.9)],
+        _v("VBAT_PROT", _x, _y, "q14src_%d_%d" % (_i, _j))
+_t("GATE_RP", "F.Cu", 0.3, [(114.28, 79.405), (115.22, 79.9), (115.22, 90.4), (114.28, 90.9)],
    "gateb_q14")
-_drop("GND_B", (113.0, 95.13), (113.0, 96.4), "r108", w=0.6)
-_t("VBAT_B", "F.Cu", 1.0, [(128.6, 93.45), (128.3, 91.5)], "c67_vs")
-_t("GND_B", "F.Cu", 1.0, [(128.6, 95.35), (128.65, 98.0)], "c67_gnd")
+_drop("GND_IN", (113.0, 95.13), (113.0, 96.4), "r108", w=0.6)
+_t("VBAT_PROT", "F.Cu", 1.0, [(128.6, 93.45), (128.3, 91.5)], "c67_vs")
+_t("GND_IN", "F.Cu", 1.0, [(128.6, 95.35), (128.65, 98.0)], "c67_gnd")
 for _x in (134.3, 136.3):
-    _drop("VBAT_B", (_x, 88.0), (_x, 86.9), "c68v%d" % int(_x))
+    _drop("VBAT_PROT", (_x, 88.0), (_x, 86.9), "c68v%d" % int(_x))
 for _x in (142.7, 144.7):
-    _drop("GND_B", (_x, 89.5), (_x, 91.4), "c68g%d" % int(_x))
-_drop("VBAT_B", (148.55, 84.3), (148.55, 83.3), "c66v", w=0.6)
-_drop("GND_B", (150.45, 85.7), (150.45, 86.7), "c66g", w=0.6)
-_drop("VBAT_B", (151.35, 92.0), (151.35, 93.4), "d25v")
-_drop("GND_B", (155.65, 92.0), (155.65, 93.4), "d25g")
+    _drop("GND_IN", (_x, 89.5), (_x, 91.4), "c68g%d" % int(_x))
+_drop("VBAT_PROT", (148.55, 84.3), (148.55, 83.3), "c66v", w=0.6)
+_drop("GND_IN", (150.45, 85.7), (150.45, 86.7), "c66g", w=0.6)
+_drop("VBAT_PROT", (151.35, 92.0), (151.35, 93.4), "d25v")
+_drop("GND_IN", (155.65, 92.0), (155.65, 93.4), "d25g")
 # POD outputs (3.2 A, 1.57 mm).  Each channel's three U14 pins are bridged by a 1.74 mm bar the
 # height of the pin group (the pins themselves are the narrowest copper: 3 x 0.45 mm).
 _t("POD_R_P", "F.Cu", 1.74, [(130.85, 91.3), (132.0, 91.3)], "podr_bar")
 _t("POD_R_P", "F.Cu", 2.0, [(132.0, 91.3), (132.0, 100.8)], "podr")
 _t("POD_R_P", "F.Cu", 1.0, [(132.0, 96.2), (135.05, 96.2)], "podr_c70")
-_t("GND_B", "F.Cu", 1.0, [(136.95, 96.2), (138.5, 100.0)], "c70_gnd")
+_t("GND_IN", "F.Cu", 1.0, [(136.95, 96.2), (138.5, 100.0)], "c70_gnd")
 _v("POD_R_P", 132.0, 94.0, "podr_tp", 0.6, 0.3)
 _t("POD_R_P", "In5.Cu", 0.3, [(132.0, 94.0), (146.0, 80.0), (151.2, 74.8), (151.2, 62.6)], "podr_tp")
 _drop("POD_R_P", (149.5, 61.0), (151.2, 62.6), "podr_tp11", w=0.3, size=0.6, drill=0.3)
@@ -591,14 +703,14 @@ for _i, _y in enumerate((85.4, 84.2, 83.0)):
     _v("POD_L_P", 131.7, _y, "podl_%d" % _i)
 _t("POD_L_P", "In2.Cu", 2.0, [(131.7, 85.4), (131.7, 82.4), (102.0, 82.4), (102.0, 100.8)], "podl_in2")
 _t("POD_L_P", "F.Cu", 1.0, [(102.0, 100.8), (102.0, 97.0), (103.5, 95.5), (105.05, 95.5)], "podl_c69")
-_t("GND_B", "F.Cu", 1.0, [(106.95, 95.5), (107.4, 99.6)], "c69_gnd")
+_t("GND_IN", "F.Cu", 1.0, [(106.95, 95.5), (107.4, 99.6)], "c69_gnd")
 _t("POD_L_P", "In2.Cu", 0.3, [(131.7, 83.0), (139.0, 75.7), (139.0, 68.6)], "podl_tp")
 _drop("POD_L_P", (139.0, 67.0), (139.0, 68.6), "podl_tp10", w=0.3, size=0.6, drill=0.3)
-# Bank-2 test pads: GND_B by F.Cu only (a GND_B via here would pierce the GND planes), VBAT_B
-# by a via and In3.
-_t("GND_B", "F.Cu", 0.5, [(139.0, 64.0), (141.0, 64.0), (141.0, 83.0), (142.2, 87.9)], "tp3")
-_drop("VBAT_B", (139.0, 61.0), (137.4, 61.0), "tp2", w=0.3, size=0.6, drill=0.3)
-_t("VBAT_B", "In3.Cu", 0.3, [(137.4, 61.0), (137.4, 82.6)], "tp2_in3")
+# Bank-2 test pads: GND_IN by F.Cu only (a GND_IN via here would pierce the GND planes),
+# VBAT_PROT by a via and In3.
+_t("GND_IN", "F.Cu", 0.5, [(139.0, 64.0), (141.0, 64.0), (141.0, 83.0), (142.2, 87.9)], "tp3")
+_drop("VBAT_PROT", (139.0, 61.0), (137.4, 61.0), "tp2", w=0.3, size=0.6, drill=0.3)
+_t("VBAT_PROT", "In3.Cu", 0.3, [(137.4, 61.0), (137.4, 82.6)], "tp2_in3")
 
 # ---- CAN.  Inner pair U6 -> L6, then L6's bus pins -> a coupled F.Cu pair (0.8 mm pitch) down
 # to R26 (termination) and D6 (ESD) at J8.  Coming from below with CANH on the west lane, the
@@ -624,7 +736,14 @@ _t("CANL", "F.Cu", 0.3, [(95.5, 64.0), (102.6, 64.0), (102.6, 77.8), (101.08, 77
 #     leave from between U15 and U16, is re-fed on In2.Cu south of them to its via at (120.2, 73.0).
 #   AUX_PWM_R: the router's old IO12_STRAP copper (U5.14 -> R36.1, with a via at (109.9, 49.4)),
 #     then In5.Cu from that via to the freed via at (111.2, 68.3) and its F.Cu stub into U16.2.
-FROZEN_DROP = ["/AUX_PWM", "/mcu_can/IO12_STRAP"]
+FROZEN_DROP = ["/AUX_PWM", "/mcu_can/IO12_STRAP",
+               # single feed (2026-12-11): the eFuse's nets are gone, GND_IN's router copper was
+               # pad welds for parts that went with it (R3's is re-laid in ROUTES), and FEED_B_P
+               # is renamed (its four drain stubs are re-emitted as FROZEN_EXTRA below)
+               "/power_input/GND_IN", "/power_input/FEED_B_P", "/power_input/Q10_G",
+               "/power_input/U10_DRN", "/power_input/U10_GATE", "/power_input/VCC10",
+               "Net-(C64-Pad1)", "Net-(D22-A)", "Net-(D23-K)", "Net-(Q11-G)", "Net-(Q12-B)",
+               "Net-(U10-TMR)"]
 AUX_PWM_SEGS = [  # [x0, y0, x1, y1, width, layer]
     [74.5, 61.0, 76.4, 62.9, 0.2, 'F.Cu'],
     [76.5, 62.9, 78.0, 64.4, 0.2, 'In2.Cu'],
@@ -686,7 +805,11 @@ AUX_PWM_R_LEG_VIAS = [(111.2, 68.3, 0.6, 0.3)]   # (x, y, size, drill)
 # Emitted by gen_pcb.frozen_routes() beside the router's copper, NOT through ROUTES: place()
 # stamps every ROUTES track and via onto its occupancy grid before the auto-flow, so the same
 # copper laid as ROUTES moved 29 auto-placed parts and stranded the frozen routes on them.
+# Q13/Q14 drain-pin stubs, the router's copper for FEED_B_P, under the net's new name.
+FEED_P_SEGS = [[119.65, 75.945, 119.87, 75.285, 0.2, 'F.Cu'], [119.65, 79.055, 119.87, 79.715, 0.2, 'F.Cu'],
+               [119.65, 87.445, 119.87, 86.785, 0.2, 'F.Cu'], [119.65, 90.555, 119.87, 91.215, 0.2, 'F.Cu']]
 FROZEN_EXTRA = {
+    "/power_input/FEED_P": {"segments": FEED_P_SEGS, "vias": []},
     "/AUX_PWM": {"segments": AUX_PWM_SEGS, "vias": AUX_PWM_VIAS},
     "/AUX_PWM_R": {"segments": AUX_PWM_R_SEGS + AUX_PWM_R_LEG,
                    "vias": AUX_PWM_R_VIAS + AUX_PWM_R_LEG_VIAS},

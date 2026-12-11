@@ -34,15 +34,15 @@ FALLBACK_HEIGHT = {
     "SW1": 3.8, "SW2": 3.8,   # XKB TS-1187A [TO CONFIRM] body + actuator
     "U11": 1.2, "U12": 1.2, "U13": 1.2,  # TI DGQ (HTSSOP-28) max
     "L6": 2.0,                # TDK ACT45B
-    "NT1": 0.1,
     # Soldered wire tails: solder fillet plus the wire leaving the pad; the wires themselves are
     # routed by hand and checked as a lid clearance, not modelled.
-    "J1": 3.0, "J3": 3.0, "J4": 3.0, "J5": 3.0, "J8": 3.0, "J9": 3.0, "J10": 3.0, "J11": 3.0,
+    "J1": 3.0, "J3": 3.0, "J4": 3.0, "J5": 3.0, "J8": 3.0, "J10": 3.0, "J11": 3.0,
 }
 # Datasheet floors: a 3D model can be nominal, not maximum. L2's placed STEP tops out about 21.3 mm
 # above the board; the Würth drawing gives 25,0 max (body 24 x 17 x 25 max; the "24,0 max" there is the
 # width). The datasheet figure wins when higher.
-DATASHEET_MIN = {"L2": 26.0}  # Würth 7448030509 since 2026-12-11 (26,0 max, body 23 x 13.5); was 7448031002, 25,0
+DATASHEET_MIN = {"L2": 26.0,  # Würth 7448030509 since 2026-12-11 (26,0 max, body 23 x 13.5); was 7448031002, 25,0
+                 "F1": 2.69}   # Littelfuse Nano2 452 (6.1 x 2.69 x 2.69); gen_pcb substitutes an SMB model, 2.3 mm
 TEST_PAD_HEIGHT = 0.1
 
 
@@ -58,7 +58,7 @@ def part_height(ref, model_h):
     if ref.startswith("TP"):
         return TEST_PAD_HEIGHT, "table"
     return None, None
-TAILS = ("J1", "J3", "J4", "J5", "J8", "J9", "J10", "J11")
+TAILS = ("J1", "J3", "J4", "J5", "J8", "J10", "J11")
 
 
 # ---------- s-expression ----------

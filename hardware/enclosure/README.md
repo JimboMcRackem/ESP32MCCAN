@@ -16,9 +16,9 @@ Every dimension traces back to `hardware/mccan.kicad_pcb`. Nothing here edits th
 | Topic | Decision |
 |---|---|
 | How it is made | ASA print for prototypes; injection moulded in production. Uniform 2.5 mm wall, 1° draft, no undercuts except the H2 nut slot (below) |
-| Sealing | IP67 design. A Ø2 mm silicone cord sits in a face groove in the base rim, all 13 lid screws are **outside** the seal (pitch ≤ 54 mm all round), and there is a membrane vent |
+| Sealing | IP67 design. A Ø2 mm silicone cord sits in a face groove in the base rim, all lid screws (12 since 2026-12-11; 13 with seven glands) are **outside** the seal (pitch ≤ 54 mm all round), and there is a membrane vent |
 | Mounting | Four gusseted ears with rubber grommets and steel sleeves, M5 to a bracket. The floor faces the bracket; mount with the gland wall down or sideways |
-| Cable entry | Seven nylon glands in two staggered rows on the cable wall, one per sheathed cable (`harness.md` §2), with 5 mm spanner room round every hex |
+| Cable entry | Six nylon glands in two staggered rows on the cable wall (seven until the single feed, 2026-12-11), one per sheathed cable (`harness.md` §2), with 5 mm spanner room round every hex |
 | J2 | No port: take the lid off to program |
 | CAD | Autodesk Fusion, driven by script |
 
@@ -52,7 +52,12 @@ analysis.
 | Metal bodies in the antenna zone | **0** |
 | Rule checks in `layout.py`: screw pitch, seal, gland tool room against the drafted wall, bosses, H2 screw length, wall gap, vent against the board, parts, ears and flange | all pass |
 
-Interior: **146 × 125 × 44.6 mm**. Flange: 171 × 150 mm. Over the ears: **207 × 150 × 50.1 mm**,
+**Single feed, 2026-12-11: the Fusion results above are from the seven-gland housing and have not
+been re-run.** `layout.py` has (six glands: front, rear, CAN, pod L, feed, pod R; every rule check
+passes): interior **146 × 125 × 39.6 mm**, flange 171 × 150 mm, 12 lid screws. Re-run
+`build_housing.py` in Fusion for the interference check and the over-the-ears size.
+
+Seven-gland figures: interior **146 × 125 × 44.6 mm**. Flange: 171 × 150 mm. Over the ears: **207 × 150 × 50.1 mm**,
 plus the glands, which stick out about 25 mm. **The size has not yet been confirmed** against the
 space under the fairing: do a trial fit. The ear and flange sizes are parameters. The 5 mm spanner
 room round the glands is what sets the height; shrink `tool_gap` in `layout.py` if the glands bought
@@ -70,8 +75,8 @@ need less.
 | Nylon M3 × 8 screw + nylon M3 nut | 1 + 1 | H2 (antenna zone) |
 | Nylon M3 × 12 screw + nylon M3 nut | 1 + 1 | The lid screw over the antenna |
 | Silicone O-ring cord, Ø2.0 mm | ~579 mm | Cut and join into a loop (cyanoacrylate for silicone) |
-| Cable gland M12 × 1.5, nylon, IP68, with locknut | 4 | feed A, front, rear, CAN. **[TO CONFIRM]** clamp range against the cable ODs; modelled at AF 15 |
-| Cable gland M16 × 1.5, nylon, IP68, with locknut | 3 | pod L, feed B, pod R. **[TO CONFIRM]**; modelled at AF 19 |
+| Cable gland M12 × 1.5, nylon, IP68, with locknut | 3 | front, rear, CAN. **[TO CONFIRM]** clamp range against the cable ODs; modelled at AF 15 |
+| Cable gland M16 × 1.5, nylon, IP68, with locknut | 3 | pod L, feed, pod R. **[TO CONFIRM]**; modelled at AF 19 |
 | Membrane vent, M12, plastic, IP67/68 | 1 | **[TO CONFIRM]** part; modelled as Ø18 |
 | Rubber grommet + steel sleeve, M5 bolt | 4 | **[TO CONFIRM]**; hole Ø9.5, panel 3 mm |
 

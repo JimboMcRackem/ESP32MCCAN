@@ -27,9 +27,9 @@ on 2026-11-14.
 | Quantity | 5 |
 | Thickness | **1.6 mm** |
 | Outer copper | **1 oz** |
-| Inner copper | **1 oz** (owner, 2026-11-14). Not JLCPCB's 0.5 oz default: feed B's rail (VBAT_B, 6.4 A) necks to 7.00 mm on In3 alone (`check_plane_mincut.py`), which needs 1 oz; at 0.5 oz it would act like 3.5 mm against 6.10 mm needed |
+| Inner copper | **1 oz** (owner, 2026-11-14). Not JLCPCB's 0.5 oz default: the pods' rail (VBAT_PROT, 6.4 A) necks to 7.00 mm on In3 alone (`check_plane_mincut.py`), which needs 1 oz; at 0.5 oz it would act like 3.5 mm against 6.10 mm needed |
 | Impedance control | **No.** CAN at 500 kbit/s does not need it, and no trace carries RF |
-| Surface finish | **ENIG.** U10 has a 0.15 mm pad gap (§4), and HASL's uneven deposit is a poor fit for it |
+| Surface finish | **ENIG.** The exposed-pad parts' 0.20 mm pad gaps (§4) and the capped via-in-pad (§3) want a flat finish, and HASL's uneven deposit is a poor fit for them. (U10's 0.15 mm gap, the original reason, went on 2026-12-11.) |
 | Via covering | **Epoxy filled & capped** (via-in-pad, §3) |
 | Min via hole / diameter | 0.2 mm / 0.5 mm |
 | Solder mask | green, both sides |
@@ -50,17 +50,18 @@ dielectric thicknesses are nominal; JLCPCB's standard 8-layer press is fine.
 
 | Layer | Use |
 |---|---|
-| F.Cu | parts, signals, FEED_B_P / VBAT_B pours at the pod switches |
-| In1.Cu | **GND** plane, with GND_IN and GND_B islands |
+| F.Cu | parts, signals, FEED_P / VBAT_PROT pours at the feed FETs and the pod switch |
+| In1.Cu | **GND** plane, with two GND_IN islands (at L2, and at the feed) |
 | In2.Cu | signals: logic rails (+5V, +3V3_ALW), switch inputs, DIAG bus (the CAN pair is on F.Cu) |
-| In3.Cu | power: VBAT and VBAT_B pours |
+| In3.Cu | power: VBAT and VBAT_PROT pours; the logic feed (VBAT_FUSED, 3.0 mm) and return (GND_IN, 2.0 mm) as tracks on bare In3 between them |
 | In4.Cu | **GND** plane (islands as In1) |
-| In5.Cu | signals, FEED_B_P pour |
+| In5.Cu | signals, FEED_P pour |
 | In6.Cu | **GND** plane (islands as In1) |
-| B.Cu | signals, GND_B and FEED_B_P pours; no parts |
+| B.Cu | signals, GND_IN and FEED_P pours, the logic return track; no parts |
 
-GND, GND_IN and GND_B are separate nets. They meet only at L2/R3 (GND to GND_IN) and at NT1, the
-star tie (GND_B to GND_IN). `scripts/check_grounds.py` enforces this.
+GND and GND_IN are separate nets. They meet only at L2/R3. Since the single feed (2026-12-11)
+GND_B and its star tie NT1 are gone: GND_IN is the feed's return, and its two islands are joined
+by the logic return's tracks. `scripts/check_grounds.py` enforces this.
 
 The board's rules all sit at or above JLCPCB's 8-layer capability. `check_frame.py` asserts this
 against `JLC_FLOOR`.
@@ -68,7 +69,7 @@ against `JLC_FLOOR`.
 | Rule | Board | JLCPCB floor |
 |---|---|---|
 | Track / clearance | 0.15 / 0.15 mm (Default netclass 0.20; FEED / FEED_B 0.30) | 0.09 / 0.09 |
-| Vias (count) | 0.6/0.3 (610), 0.8/0.4 (53), 0.55/0.25 thermal (83), 0.5/0.2 (3) | 0.25/0.15 |
+| Vias (count) | 0.6/0.3 (594), 0.8/0.4 (68), 0.55/0.25 thermal (83), 0.5/0.2 (3) | 0.25/0.15 |
 | Annular ring | ≥ 0.15 mm | 0.15 |
 | Hole to hole | ≥ 0.45 mm | 0.45 |
 | Hole to copper | ≥ 0.25 mm | 0.2 |
@@ -76,7 +77,7 @@ against `JLC_FLOOR`.
 | Silk text | ≥ 1.0 mm high, 0.15 mm stroke | 1.0 / 0.15 |
 
 Plated drills run from 0.20 to 2.15 mm. Non-plated drills are 2.6, 3.2 and 3.5 mm: the four M3
-mounting holes (H1–H4) are 3.2 mm, and the rest are the wire tails' strain-relief holes (J1/J9
+mounting holes (H1–H4) are 3.2 mm, and the rest are the wire tails' strain-relief holes (J1
 3.5 mm, J10/J11 3.2 mm, J3–J5/J8 2.6 mm). Drill files are Excellon in mm, with PTH and NPTH in separate
 files.
 
@@ -88,11 +89,12 @@ files.
 
 | Pad | Array | Net |
 |---|---|---|
-| Q13.5, Q14.5 (SQJ461EP drain) | 4 × 4 each | FEED_B_P |
+| Q13.5, Q14.5 (SQJ461EP drain) | 4 × 4 each | FEED_P |
 | U1.9, U2.9 (LM5164 EP) | 3 × 4 each | GND |
 | U11.29, U12.29, U13.29 (TPS4HC120A EP) | 1 × 5 each | GND |
-| U14.15 (BTS7008-2EPA EP) | 3 × 4 | VBAT_B |
+| U14.15 (BTS7008-2EPA EP) | 3 × 4 | VBAT_PROT |
 
+Two 0.8/0.4 mm VBAT_PROT vias also land in D24 pad 1 (same net; F1's tap to In3, 2026-12-11).
 An open barrel in a paddle wicks solder out of the joint. Order **epoxy filled and copper capped**
 (IPC-4761 type VII). That option fills every via on the board, and the rest need nothing more.
 
@@ -109,13 +111,11 @@ board.
 | Ref | Part | Pad-to-pad gap |
 |---|---|---|
 | U1, U2 | LM5164DDAR (SOIC-8 EP) | 0.200 mm |
-| U10 | LTC4380 (MSOP-10, 0.5 mm pitch) | **0.150 mm** |
 | U11, U12, U13 | TPS4HC120A (HVSSOP-28 EP) | 0.200 mm |
 | U14 | BTS7008-2EPA (TSDSO-14 EP) | 0.200 mm |
 
 Every gap is above JLCPCB's 0.09 mm minimum space. Pad-to-mask clearance is 0, so each mask dam is
-as wide as its pad gap. U10's 0.15 mm dam is the thinnest on the board. If JLCPCB's DFM says it
-cannot hold that dam, let them gang U10's mask opening; the stencil defines the joints.
+as wide as its pad gap: 0.20 mm at the thinnest since U10 (0.15 mm) went on 2026-12-11.
 
 The three GND planes also neck to 0.12 mm between via antipads, at four places per plane. The
 scoped DRU rule "GND plane neck" allows this. The surrounding plane carries the current, not the
@@ -138,9 +138,8 @@ neck.
 
 Some parts are deliberately left out of the BOM and CPL because they are copper only:
 
-- the 30 test pads, TP1–TP30;
-- the solder-wire tails J1, J3–J5 and J8–J11;
-- NT1, the net tie;
+- the 29 test pads, TP1–TP29;
+- the solder-wire tails J1, J3–J5, J8, J10 and J11;
 - the four mounting holes.
 
 The DNP parts (R2, R3, R26) are also excluded. Each test pad's net name is printed beside it on
@@ -156,19 +155,16 @@ python scripts/gen_fab.py && python scripts/gen_fab.py --check && python scripts
 
 ## 6. Stock
 
-As of 2026-12-11 (`stock.txt`), JLCPCB stocks every line for 5 boards with attrition except
-one, marked GLOBAL. The owner approved JLCPCB global sourcing for each, so `check_stock.py`
-reports them GLOBAL, not SHORT. They are still machine-placed, but lead time grows.
+As of 2026-12-11 (`stock.txt`), JLCPCB stocks every line for 5 boards with attrition. Nothing
+needs global sourcing: the last GLOBAL line, U10 (LTC4380HMS-2, C688451, 3 in stock against 7),
+went with the single feed. F1, the new **Littelfuse 0452004.MRL (C99551)**, has 4886 in stock
+against 7 needed.
 
-| Part | LCSC | JLCPCB stock | Needed | Approved |
-|---|---|---|---|---|
-| U10, LTC4380HMS-2 | C688451 | 3 | 7 | owner, 2026-11-13 |
-
-U1/U2 were the third (LM5164QDDARQ1, C2072225, 0 in stock). On 2026-12-11 the owner moved them to
+U1/U2 were another (LM5164QDDARQ1, C2072225, 0 in stock). On 2026-12-11 the owner moved them to
 the non-automotive **LM5164DDAR (C477928)**, the same die in the same package: 1832 in stock
 against 12 needed, so they are an ordinary OK line now. L2 went the same way on 2026-12-11: the
 Würth 7448031002 (C1519839, 0 in stock) became the **7448030509 (C5525308)**, same size and hole
-pattern. **It is the thinnest line: 18 in stock against 10 needed.**
+pattern. **It is the thinnest line: 18 in stock against 10 needed** (then Q13/Q14, SQJ461EP: 41 against 12).
 
 Stock moves, so re-run `check_stock.py` on the day of the order.
 
@@ -185,19 +181,19 @@ Stock moves, so re-run `check_stock.py` on the day of the order.
   about 10.5 mm. Size the enclosure to L2.
 - U5's antenna overhangs the top edge at the centre. Its keep-out (no copper on any layer, no
   parts) is in the Gerbers. Keep metal 15 mm clear of it in the enclosure.
-- The cable edge is the bottom, where the wire tails J1–J11 sit in one row. The bottom face carries
+- The cable edge is the bottom, where the wire tails (J1, J3–J5, J8, J10, J11) sit in one row. The bottom face carries
   no parts.
 
 ---
 
 ## 8. Three checks before paying
 
-1. **Rotations: check every row.** `rotation-review.txt` lists 39 parts whose orientation
-   matters. **None of their offsets has been checked against JLCPCB.**
-   - 13 are `recalled`: the electrolytics, SOT-23, SOIC-8 and MSOP-10 offsets, as remembered from
+1. **Rotations: check every row.** `rotation-review.txt` lists 30 parts whose orientation
+   matters (39 before the single feed). **None of their offsets has been checked against JLCPCB.**
+   - 10 are `recalled`: the electrolytics, SOT-23, SOT-23-5 and SOIC-8 offsets, as remembered from
      the community rotation tables, not re-fetched. Likely right, not known right. A wrong one
-     turns U10 or an electrolytic 180° on every board.
-   - 26 are `unverified`: their packages are in no table (every diode; Q10/Q11, TOLL; Q13/Q14,
+     turns U1 or an electrolytic 180° on every board.
+   - 20 are `unverified`: their packages are in no table (every two-terminal diode; Q13/Q14,
      PowerPAK SO-8L; U5; U11–U14), plus SW1/SW2, L2, L6 and J2.
    - SW1/SW2, L2 and L6 have no polarity mark, but turned 90° they short or cross-connect: the
      switches read as always pressed, and the chokes cross CANH/CANL or the two windings. Check
@@ -210,7 +206,7 @@ Stock moves, so re-run `check_stock.py` on the day of the order.
    `scripts/gen_fab.py` and label it `"confirmed"` (widening `check()`'s allowed set), so the
    next order comes out right.
 2. **Stock.** Re-run `check_stock.py`.
-3. **DFM.** Read JLCPCB's DFM report for the U10 mask dam (§4) and the via-in-pad option (§3).
+3. **DFM.** Read JLCPCB's DFM report for the 0.20 mm mask dams (§4) and the via-in-pad option (§3).
 
 ---
 
@@ -220,7 +216,5 @@ Stock moves, so re-run `check_stock.py` on the day of the order.
 8-layer, 1.6 mm, 1 oz outer and 1 oz inner, ENIG, TG155+.
 Via-in-pad: 83 vias in 8 exposed pads (Q13, Q14, U1, U2, U11-U14) - epoxy filled and capped.
 No impedance control.
-U10 (MSOP-10) pad gap is 0.15 mm with mask clearance 0; gang its mask opening if the dam
-cannot be held.
 Assembly top side only. THT: J2, L2.
 ```

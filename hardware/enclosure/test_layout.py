@@ -126,7 +126,7 @@ def test_gland_overlap_detected():
 def test_default_glands():
     p, lay = fresh()
     gl = lay["glands"]
-    check("seven glands", [g["name"] for g in gl] == ["feedA", "front", "rear", "CAN", "podL", "feedB", "podR"], gl)
+    check("six glands", [g["name"] for g in gl] == ["front", "rear", "CAN", "podL", "feed", "podR"], gl)
     i = lay["interior"]
     flange_under = lay["lid"]["z_underside"] - p["flange_t"]
     for a in range(len(gl)):
