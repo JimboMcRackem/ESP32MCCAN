@@ -13073,7 +13073,7 @@
 				)
 			)
 		)
-		(property "Value" "7448031002"
+		(property "Value" "7448030509"
 			(at 3.75 -5.025)
 			(layer "F.SilkS")
 			(hide yes)
@@ -29952,7 +29952,7 @@
 				)
 			)
 		)
-		(property "Value" "LM5164QDDARQ1"
+		(property "Value" "LM5164DDAR"
 			(at 0 3.4)
 			(layer "F.Fab")
 			(effects
@@ -30306,7 +30306,7 @@
 				)
 			)
 		)
-		(property "Value" "LM5164QDDARQ1"
+		(property "Value" "LM5164DDAR"
 			(at 0 3.4)
 			(layer "F.Fab")
 			(effects

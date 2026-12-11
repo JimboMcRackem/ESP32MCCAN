@@ -940,7 +940,7 @@
     31.25,
     50.8
    ],
-   "height": 25.0,
+   "height": 26.0,
    "height_src": "datasheet"
   },
   {
@@ -1052,8 +1052,8 @@
     100.88,
     72.38
    ],
-   "height": 1.1,
-   "height_src": "table"
+   "height": 1.224,
+   "height_src": "model"
   },
   {
    "ref": "Q14",
@@ -1066,8 +1066,8 @@
     100.88,
     60.88
    ],
-   "height": 1.1,
-   "height_src": "table"
+   "height": 1.224,
+   "height_src": "model"
   },
   {
    "ref": "Q2",
@@ -2172,8 +2172,8 @@
     132.6,
     15.2
    ],
-   "height": 3.8,
-   "height_src": "table"
+   "height": 1.54,
+   "height_src": "model"
   },
   {
    "ref": "SW2",
@@ -2186,8 +2186,8 @@
     132.6,
     22.2
    ],
-   "height": 3.8,
-   "height_src": "table"
+   "height": 1.54,
+   "height_src": "model"
   },
   {
    "ref": "TP1",
@@ -2620,8 +2620,8 @@
     51.7,
     14.5
    ],
-   "height": 1.75,
-   "height_src": "table"
+   "height": 1.55,
+   "height_src": "model"
   },
   {
    "ref": "U10",
@@ -2690,8 +2690,8 @@
     111.76,
     72.7
    ],
-   "height": 1.2,
-   "height_src": "table"
+   "height": 1.6,
+   "height_src": "model"
   },
   {
    "ref": "U15",
@@ -2732,8 +2732,8 @@
     67.0,
     14.5
    ],
-   "height": 1.75,
-   "height_src": "table"
+   "height": 1.55,
+   "height_src": "model"
   },
   {
    "ref": "U5",

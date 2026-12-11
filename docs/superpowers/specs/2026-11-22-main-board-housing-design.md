@@ -65,7 +65,7 @@ file is in KiCad coordinates, with the board's top-left corner at (20, 20). The 
   standoff face.
 - Underside: THT leads and soldered wire tails protrude, so the standoffs must be **at least 5 mm**.
 - The tallest part is **L2**, 25.0 mm max above the board (a Würth 7448031002, body 24 × 17 × 25 mm max at x
-  7.25–30.25, y 32.15–49.15). Next come C3 and C68 (10.5 mm), then the IHLP inductor L1.
+  7.25–30.25, y 32.15–49.15). *Amended 2026-12-11: L2 is now the Würth 7448030509, 26.0 mm max, body 23.0 × 13.5 mm max.* Next come C3 and C68 (10.5 mm), then the IHLP inductor L1.
 - Cable tails, along the bottom (cable) edge, pin 1 on the left: J1, J3, J4, J5, J8, J10, J9 and J11.
   The pads lie roughly at y 79–86, and their strain-relief holes sit toward the edge.
 - J2 is a 1×6 vertical header at (121.87, 11.37), pins running in +y. It mates from above with the

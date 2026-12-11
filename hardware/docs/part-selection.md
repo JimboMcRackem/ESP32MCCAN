@@ -2083,6 +2083,8 @@ that sets it.
 
 #### L2 IS THE WÜRTH WE-CMBNC 7448031002 — **owner's decision, 2026-09-19**
 
+**Superseded 2026-12-11: L2 is now the 7448030509 (see the end of this file).**
+
 It is the only automotive-qualified option of the three and the only one that leaves the thermal
 budget real margin. **Now carried in the schematic**: `layout_power_input.py` sets L2's value to
 `7448031002` and L1's to `1.5uH`, with the coupling between them written into the file so neither
@@ -2225,13 +2227,14 @@ attrition. The mapping is `hardware/scripts/lcsc.py`; the owner re-runs
 | L4, L5 | XAL7070-223ME (0) | **MDA7030-220M** (C2847487), KiCad `L_KOHERelec_MDA7030` | 22 µH; I<sub>sat</sub> 3 A vs the LM5164's 1 A switch; 150 mΩ DCR. The Type-3 ripple injection does not depend on L's DCR. |
 | D6 | PESD2CANFD24U-T (0) | **PESD2CANFD24LT-Q** (C6952426) | Same SOT23 pinning (1 K1, 2 K2, 3 CC), V<sub>RWM</sub> 24 V, AEC-Q101; C<sub>d</sub> 10 pF vs 3.5 pF, fine for CAN. |
 | SW1, SW2 | Panasonic EVQPUJ02K (0) | **XKB TS-1187A-B-A-B** (C318884, basic) | 5.1 mm SMD tactile; KiCad `SW_Push_1P1T_XKB_TS-1187A`. |
+| U1, U2 | LM5164DDAR (0 on 2026-11-21) | ~~LM5164QDDARQ1 (C2072225)~~ **Superseded 2026-12-11: back to LM5164DDAR (C477928), see the end of this file.** | The Q1 is the AEC-Q100 version of the same die (SNVSB51C). It was picked on 2026-11-21, when the DDAR had run out, and itself ran out by 2026-12-10. |
 
 ### Owner decisions, 2026-11-13
 
 - **U10 LTC4380HMS-2:** JLCPCB has 3 (7 needed). Keep the H grade (to 125 °C) and use **JLCPCB
   global sourcing**. The I grade (C688471, 380 in stock) is rated only to 85 °C, which is
   exactly the design ambient. `check_stock.py` reports this line as `GLOBAL`.
-- **L2 7448031002 is through-hole.** JLCPCB's THT service fits it, so the owner never solders it.
+- **L2 7448031002 is through-hole** (replaced by the 7448030509 on 2026-12-11, also through-hole). JLCPCB's THT service fits it, so the owner never solders it.
   Stock was 11 for 10 needed, the thinnest line. Its fallback is global sourcing.
 - **J2 is fitted** (PZ254V-11-06P, THT) rather than left DNP. L2 already uses the THT service, so
   J2 costs almost nothing extra, and the first bring-up flashes over it.
@@ -2311,3 +2314,45 @@ spec already calls for (§6.3: log, retry with backoff), which the firmware does
 read each quad's SNS line with DIAG_EN, treat > ~2.8 V on an enabled channel as a fault, stop
 driving that channel, and retry with backoff. Hardware fallback, only if the bench short test
 trips U10: R100 33 → 30 mΩ (1.50–1.83 A), still under the ≈ 2 A harness fuse.
+
+### U1/U2 back to LM5164DDAR, 2026-12-11 (owner)
+
+The owner's decision (2026-12-11, relayed by the coordinator): U1 and U2 change from
+**LM5164QDDARQ1 (C2072225)** to the non-automotive **LM5164DDAR (C477928)**.
+
+- **Why:** JLCPCB assembly stock of the Q1 fell to 0 (it was 1 on 2026-12-08, against 12 needed
+  for 5 boards). The DDAR was back to 2261 on 2026-12-10, and 1832 on 2026-12-11.
+- **What is the same:** it is the same die. The DDA SO-8 PowerPAD package and pinout are the
+  same, and so are 6–100 V input, 1 A output, VREF 1.200 V, the RON/FSW equation, IQ, current
+  limit and Tj −40 to 150 °C. So every value on the rails sheet stands (feedback dividers, R4/R7,
+  C8/C14, L4/L5), and the footprint and copper are unchanged.
+- **What is lost:** AEC-Q100 qualification only. The board's other automotive parts are unchanged.
+- **What changed in the files:** `lcsc.py` (C477928, no GLOBAL fallback), `gen_rails.py` (Value),
+  and the rails sheet note in `notes.py`. The board diff is the two Value fields, and check_stock
+  now reports U1/U2 as OK.
+
+### L2 to Würth 7448030509, 2026-12-11 (owner)
+
+The owner approved the swap on 2026-12-11 ("Yes, swap L2"). L2 goes from the **7448031002
+(C1519839)** to the **7448030509 (C5525308)**.
+
+- **Why:** JLCPCB stock of the 7448031002 fell to 0, against 10 needed. The 7448030509 had 18.
+- **Same series and size:** both are WE-CMBNC nanocrystalline, size M. The datasheet drawings
+  (7448030509 rev. 003.000, 2025-06-10) give the same **10.7 × 7.5 mm** hole pattern and the same
+  pin layout (4 3 over 1 2, windings 1-4 and 2-3). So the existing footprint
+  `mccan:Wurth_WE-CMBNC_7448031002` stays, Ø1.3 mm holes and all. Würth asks Ø1.1 mm for this
+  part's 0.7 mm pins; 1.3 mm leaves 0.3 mm radially, fine for THT soldering.
+- **Electrical:** **9 mH** ±50 % at 10 kHz (was 2 mH), **5 A** rated at 70 °C (was 10 A),
+  **32 mΩ** max per winding (was 6.3 mΩ), 300 V AC, −55 to +125 °C, **AEC-Q200**. The datasheet
+  does not print a grade; the old part said Grade 1.
+- **Why 5 A is enough now:** the 10 A rating dates from the old single 7 A feed. L2 carries feed A
+  only, which U10 limits at 1.36–1.67 A. Normal is about 1 A, worst normal 0.94 A (hazards). Loss at
+  1 A is 1² × 64 mΩ ≈ 64 mW for both windings, against about 13 mW before. That is negligible. The
+  higher inductance gives more common-mode attenuation.
+- **Mechanical:** **26.0 mm max** tall (was 25.0); body 23.0 × 13.5 mm max (was 24.0 × 17.0). It is
+  still the tallest part. The courtyard and silk stay sized for the larger old body. The housing
+  extractor's L2 floor is now 26.0 mm, and the lid clearance is to be re-checked.
+- **Stock:** 18 against 10 needed. It is the thinnest line on the board, so check it on the day of
+  the order.
+- **3D model:** still the 7448031002 STEP (21.3 mm placed). No 7448030509 model is in the repo, and
+  the datasheet height floor governs the housing.

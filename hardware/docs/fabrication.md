@@ -38,7 +38,7 @@ on 2026-11-14.
 
 **Assembly:** PCBA, **top side only**, Standard PCBA. Only Standard places the ESP32 module and the
 THT parts on an 8-layer board. Upload `bom.csv` and `cpl.csv`. There are two THT parts: J2 (1×6
-programming header) and L2 (Würth 7448031002 common-mode choke). Order JLCPCB's THT service for
+programming header) and L2 (Würth 7448030509 common-mode choke). Order JLCPCB's THT service for
 both: the spec leaves the owner no part to fit.
 
 ---
@@ -108,7 +108,7 @@ board.
 
 | Ref | Part | Pad-to-pad gap |
 |---|---|---|
-| U1, U2 | LM5164QDDARQ1 (SOIC-8 EP) | 0.200 mm |
+| U1, U2 | LM5164DDAR (SOIC-8 EP) | 0.200 mm |
 | U10 | LTC4380 (MSOP-10, 0.5 mm pitch) | **0.150 mm** |
 | U11, U12, U13 | TPS4HC120A (HVSSOP-28 EP) | 0.200 mm |
 | U14 | BTS7008-2EPA (TSDSO-14 EP) | 0.200 mm |
@@ -156,15 +156,19 @@ python scripts/gen_fab.py && python scripts/gen_fab.py --check && python scripts
 
 ## 6. Stock
 
-As of 2026-12-08 (`stock.txt`), JLCPCB stocks every line for 5 boards with attrition except
-three, all marked GLOBAL. The owner approved JLCPCB global sourcing for each, so `check_stock.py`
+As of 2026-12-11 (`stock.txt`), JLCPCB stocks every line for 5 boards with attrition except
+one, marked GLOBAL. The owner approved JLCPCB global sourcing for each, so `check_stock.py`
 reports them GLOBAL, not SHORT. They are still machine-placed, but lead time grows.
 
 | Part | LCSC | JLCPCB stock | Needed | Approved |
 |---|---|---|---|---|
 | U10, LTC4380HMS-2 | C688451 | 3 | 7 | owner, 2026-11-13 |
-| L2, Würth 7448031002 | C1519839 | 0 | 10 | owner, 2026-11-14 |
-| U1/U2, LM5164QDDARQ1 | C2072225 | 1 | 12 | owner, 2026-12-08 |
+
+U1/U2 were the third (LM5164QDDARQ1, C2072225, 0 in stock). On 2026-12-11 the owner moved them to
+the non-automotive **LM5164DDAR (C477928)**, the same die in the same package: 1832 in stock
+against 12 needed, so they are an ordinary OK line now. L2 went the same way on 2026-12-11: the
+Würth 7448031002 (C1519839, 0 in stock) became the **7448030509 (C5525308)**, same size and hole
+pattern. **It is the thinnest line: 18 in stock against 10 needed.**
 
 Stock moves, so re-run `check_stock.py` on the day of the order.
 
@@ -174,9 +178,10 @@ Stock moves, so re-run `check_stock.py` on the day of the order.
 
 - The outline is 140 × 100 mm with 1 mm corner radius. The four M3 mounting holes (3.2 mm, non-plated)
   are 5 mm in from each corner.
-- **The tallest part is L2, the Würth 7448031002 common-mode choke: 25.0 mm max** above the board
-  (datasheet side view; THT, seated on its own base. The 24.0 mm on the drawing is the body's width).
-  The KiCad 3D model stands 21.3 mm, under the maximum. C3 and C68, the 10 × 10.5 mm electrolytics, come next at
+- **The tallest part is L2, the Würth 7448030509 common-mode choke: 26.0 mm max** above the board
+  (datasheet side view; THT, seated on its own base. Body 23.0 × 13.5 mm max). It replaced the
+  7448031002 (25.0 mm) on 2026-12-11. The KiCad 3D model is still the 7448031002's and stands 21.3 mm,
+  so the housing extractor uses the 26.0 mm datasheet figure as a floor. C3 and C68, the 10 × 10.5 mm electrolytics, come next at
   about 10.5 mm. Size the enclosure to L2.
 - U5's antenna overhangs the top edge at the centre. Its keep-out (no copper on any layer, no
   parts) is in the Gerbers. Keep metal 15 mm clear of it in the enclosure.
