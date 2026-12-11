@@ -26,7 +26,8 @@ min-cut between each power path's terminals, at any angle, along any path.  This
 as the fast first look, and it also grades the GND planes, which have no single path.
 
 Plan3's version graded one net (/VBAT, 7 A, IPC-2221 at 10 K) on one layer.  Plan4 carries
-6.4 A on feed B's rail and return and 1 A on feed A (spec 5.2); the rise allowance and the
+7.5 A in on the single feed (2026-12-11; 6.4 A of it to the pods) and the logic branch's 1.2 A
+on VBAT (spec 5.2); the rise allowance and the
 chart are the ones check_power_paths.py uses (IPC-2152, 20 K, 1 oz on every layer).
 Exit 1 on any failure.
 """
@@ -41,9 +42,21 @@ from check_power_paths import load, ipc2152_width, RISE  # noqa: E402
 
 PCB = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HW, "mccan.kicad_pcb")
 CURRENT = {   # net -> amps the pours must carry
-    "FEED_B_P": 6.4, "VBAT_B": 6.4, "GND_B": 6.4,
+    "FEED_P": 7.5, "VBAT_PROT": 7.5, "GND_IN": 7.5,
     "POD_L_P": 3.2, "POD_R_P": 3.2,
-    "VBAT": 1.0, "GND_IN": 1.0, "GND": 1.0,
+    "VBAT": 1.2, "GND": 1.2,
+}
+# Branches: cut lines (rows if horiz, else columns) between lo and hi that cross only a branch
+# of the net's pour, graded at the branch's own current instead of the net's.
+BRANCH = {   # net -> [(horiz, lo, hi, amps, label)]
+    # F1 pad 1 sits on a tongue of the F.Cu source pour west of Q13 (layout_pcb.VBATB_SRC);
+    # only the logic tap (F1's 4 A) flows along it.  The pods' 6.4 A leaves by the vias at Q13.
+    "VBAT_PROT": [(False, 104.0, 107.0, 4.0, "F1 tap")],
+    # Between R_IN (east edge x 62.0) and R_B (west edge x 99.8) the only GND_IN pour is the
+    # EMC corridors under the pre-choke runs (layout_pcb.CORRIDORS).  They lie in parallel with
+    # the logic-return track, so at most the logic branch's 1.2 A crosses these columns; the
+    # pods' return stays inside R_B.
+    "GND_IN": [(False, 62.0, 99.8, 1.2, "corridor")],
 }
 STEP = 0.1     # mm between cut lines
 CLEAR = 0.3    # zone clearance (gen_pcb.zones writes 0.3)
@@ -167,8 +180,18 @@ def line_copper(m, net, horiz, c, cache):
     return total
 
 
-def grade(m, net):
-    """(narrowest cut mm, where) over all rows and columns that cross the net's pours."""
+def branch_of(net, horiz, c):
+    for h, lo, hi, amps, label in BRANCH.get(net, ()):
+        if h == horiz and lo <= c < hi:
+            return amps, label
+    return None
+
+
+def grade(m, net, branch=None):
+    """(narrowest cut mm, where) over all rows and columns that cross the net's pours.
+
+    branch=None grades the lines outside every BRANCH band of the net; branch=(horiz, lo, hi)
+    grades only that band's lines."""
     polys = [z[2] for z in m["zones"] if not z[3] and z[0] == net and z[2]]
     if not polys:
         return None, "no pour"
@@ -180,7 +203,11 @@ def grade(m, net):
         hi = max(p[k] for poly in polys for p in poly)
         c = lo + STEP / 2
         while c < hi:
-            if any(poly_spans(poly, c, horiz) for poly in polys):
+            if branch is None:
+                skip = branch_of(net, horiz, c) is not None
+            else:
+                skip = not (branch[0] == horiz and branch[1] <= c < branch[2])
+            if not skip and any(poly_spans(poly, c, horiz) for poly in polys):
                 w = line_copper(m, net, horiz, c, cache)
                 if w < best:
                     best, where = w, ("row y = %.2f" if horiz else "column x = %.2f") % c
@@ -202,6 +229,14 @@ def check(path=PCB):
         if got < need:
             f.append("%s pour: narrowest cut %.2f mm at %s < %.2f mm for %.1f A (IPC-2152, %g K)"
                      % (net, got, where, need, amps, RISE))
+        for h, lo, hi, bamps, label in BRANCH.get(net, ()):
+            bneed = ipc2152_width(bamps)
+            bgot, bwhere = grade(m, net, (h, lo, hi))
+            log.append("    %-7s %4.1f A  need %5.2f mm  narrowest %6.2f mm at %s"
+                       % (label, bamps, bneed, bgot, bwhere))
+            if bgot < bneed:
+                f.append("%s pour, %s branch: narrowest cut %.2f mm at %s < %.2f mm for %.1f A"
+                         % (net, label, bgot, bwhere, bneed, bamps))
     return f, log
 
 

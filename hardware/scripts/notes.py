@@ -19,7 +19,7 @@ def build(NOTES):
     note("|RAIL DOMAINS",
          "Three power domains plus one backup feed. +3V3_ALW is the always-on logic rail (U1, from VLOGIC_IN). +5V is the gated "
          "rail (U2, from VBAT) and is enabled only by EN_5V; with EN_5V floating, R19 holds the buck off. VBAT is the protected "
-         "battery rail out of the input eFuse. VBAT_B is the second protected feed (spec 4.3) and is not generated on this sheet. "
+         "battery rail behind the fuse F1 and the input filter. VBAT_PROT (the reverse-protected feed ahead of F1, for the pods) is not used on this sheet. "
          "There is no boost converter and no switched 3V3 rail on this board.")
 
     note("""|SLEEP-BUDGET CRITICAL VALUES -- DO NOT "TIDY"

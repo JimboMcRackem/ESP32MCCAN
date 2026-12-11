@@ -354,7 +354,7 @@ def place_envelopes(design, board, L):
     occ = new_component(design.rootComponent, "Envelopes")
     zb = L["params"]["standoff"] + 1.6
     for p in board["parts"]:
-        if p["height_src"] == "model" or p["ref"].startswith("TP") or p["ref"] == "NT1":
+        if p["height_src"] == "model" or p["ref"].startswith("TP"):
             continue
         x0, y0, x1, y1 = p["bbox"]
         occ.component.bRepBodies.add(box(x0, y0, zb, x1, y1, zb + p["height"])).name = "env_" + p["ref"]

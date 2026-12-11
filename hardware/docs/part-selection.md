@@ -3,6 +3,10 @@
 Every criterion below comes from the spec. A part may be chosen ONLY if every
 row for it reads PASS. Candidate families are suggestions, not decisions.
 
+> **2026-12-11: single feed.** The LTC4380 eFuse (U10), its FETs Q10/Q11, R100, the SMBJ24A (D2),
+> J9 and NT1 are gone, and F1 is back as a 4 A slow-blow on the logic branch. The sections on them
+> below are history. The current front end is the last section, "Single feed, 2026-12-11".
+
 ## 1. RGB output stage (REVISED 2026-09-11) — discrete MOSFET + sense chain
 Replaces the octal smart low-side switches, whose row 1.1 failed category-wide
 (the full superseded verification record is preserved in the Appendix at the end
@@ -1094,6 +1098,9 @@ ChannelIndex order re-checked and unchanged: LED0 → `PWM_FL_R` → Q4 unit A �
 
 ## F1 — eFuse requirements, 2026-09-19
 
+> **Superseded 2026-12-11.** There is no eFuse on the single feed; F1 is a 4 A slow-blow fuse on the
+> logic branch ("Single feed, 2026-12-11", at the end).
+
 **Decision: F1 becomes a board-mounted electronic fuse**, replacing the panel-mount ATO/ATC
 blade holder. Board-mount, resettable, no consumable, and it removes a panel penetration.
 **No part is selected — this section is the requirement, not an answer.**
@@ -1243,6 +1250,8 @@ must give it a via field and a plan for getting that heat to the plate — other
 above are optimistic.
 
 ### Candidates assessed 2026-09-19: ADI LTC4380 and TI LM5069
+
+> **Removed 2026-12-11** with feed A ("Single feed, 2026-12-11", at the end).
 
 Both supplied as "external-FET" alternatives. **They are not the same kind of answer, and the
 difference decides the row:**
@@ -2188,7 +2197,7 @@ which is the only place a pad number is written.
 | # | Criterion | Datasheet | Result |
 |---|---|---|---|
 | 1 | 4 channels | p.1 "Quad-channel 160 mΩ" | **PASS** |
-| 2 | Survives `VBAT` | p.6 abs. max VS **48 V** (t < 400 ms); p.7 operating 4–40 V | **PASS.** `VBAT` sits behind the LTC4380-2, whose 31.5 V gate clamp (SEL grounded, row "LTC4380" above) holds it near **27 V**. *Margin note:* the SMBJ24A's 8/20 µs clamp at full I<sub>PP</sub> is 50.6 V, 2.6 V over 48 V; that figure is the passive-part rule, not a level `VBAT` reaches behind the surge stopper |
+| 2 | Survives `VBAT` | p.6 abs. max VS **48 V** (t < 400 ms); p.7 operating 4–40 V | **PASS** (**re-checked 2026-12-11:** with the LTC4380 gone, `VBAT` is clamped only by the SMBJ18A: 29.2 V at 20.6 A 10/1000 µs, inside the 35 V load-dump rating of the TPS4HC120A that replaced this part; `quadpins.py`). Before: `VBAT` sits behind the LTC4380-2, whose 31.5 V gate clamp (SEL grounded, row "LTC4380" above) holds it near **27 V**. *Margin note:* the SMBJ24A's 8/20 µs clamp at full I<sub>PP</sub> is 50.6 V, 2.6 V over 48 V; that figure is the passive-part rule, not a level `VBAT` reaches behind the surge stopper |
 | 3 | Off with input open | p.4 Table 5-1: every logic pin "internal pulldown"; p.8 R(logic,pd) 100 k min / 175 k typ / 250 k max | **PASS** — and the board adds 47 kΩ (spec §3.2) |
 | 4 | 3.3 V logic | p.8 VIH **2 V**, VIL 0.8 V | **PASS** — 2.88 V reaches the pin through 4.7 kΩ (47 k ∥ 100 k min = 32.0 k; quadpins.py) |
 | 5 | Protection, fault reported | p.1, p.8: adjustable current limit, thermal shutdown 175 °C, CS goes to VCS(H) 4.5–6.5 V in fault | **PASS** |
@@ -2346,7 +2355,8 @@ The owner approved the swap on 2026-12-11 ("Yes, swap L2"). L2 goes from the **7
   **32 mΩ** max per winding (was 6.3 mΩ), 300 V AC, −55 to +125 °C, **AEC-Q200**. The datasheet
   does not print a grade; the old part said Grade 1.
 - **Why 5 A is enough now:** the 10 A rating dates from the old single 7 A feed. L2 carries feed A
-  only, which U10 limits at 1.36–1.67 A. Normal is about 1 A, worst normal 0.94 A (hazards). Loss at
+  only, which U10 limits at 1.36–1.67 A. (**Since the single feed, 2026-12-11:** L2 carries the logic
+  branch, ≈ 1.2 A worst, behind F1's 4 A slow-blow, which is what keeps a fault off it.) Normal is about 1 A, worst normal 0.94 A (hazards). Loss at
   1 A is 1² × 64 mΩ ≈ 64 mW for both windings, against about 13 mW before. That is negligible. The
   higher inductance gives more common-mode attenuation.
 - **Mechanical:** **26.0 mm max** tall (was 25.0); body 23.0 × 13.5 mm max (was 24.0 × 17.0). It is
@@ -2356,3 +2366,93 @@ The owner approved the swap on 2026-12-11 ("Yes, swap L2"). L2 goes from the **7
   the order.
 - **3D model:** still the 7448031002 STEP (21.3 mm placed). No 7448030509 model is in the repo, and
   the datasheet height floor governs the housing.
+
+## Single feed, 2026-12-11 (owner)
+
+The owner's decision (2026-12-11, relayed by the coordinator): *the bike retains its own brake
+light, go single feed.* And: aux 3 is a **15 A** circuit, and the harness fuse is a **10 A
+slow-blow**; both confirmed, not open. Then, in this session: "add the 4A fuse". The spec is the
+redesign spec §4.1.1.
+
+### What the front end is now
+
+J1 (`FEED_P`) → **Q13 ∥ Q14** (SQJ461EP, D24 gate clamp, R108 pull-down) → `VBAT_PROT`, clamped by
+**D25 (SMBJ18A)** → straight to U14 for the pods, and through **F1 → L2 → L1** to `VBAT` for the
+logic. The return is `GND_IN`; the pods return on it on the connector side of L2.
+
+| Part | Change | Why |
+|---|---|---|
+| Q13, Q14 | Kept, now the only feed's reverse-polarity pair | 7.5 A worst case: 3.75 A each, 0.36 W hot, Tj ≈ 108 °C at 85 °C ambient (`enclosure.md` §9). One alone would be ≈ 1.4 W |
+| D25 SMBJ18A | Kept, now the only clamp | See "Clamp" below |
+| **F1** | **New: Littelfuse 0452004.MRL**, Nano2 452 (slow-blow) 4 A, SMD, LCSC **C99551**, footprint `Fuse:Fuse_Littelfuse-NANO2-451_453` | Below |
+| U10 LTC4380HMS-2, Q10/Q11 IPT007N06N, R100–R107, C62–C65, D2 SMBJ24A, D21–D23, Q12 | Removed | Feed A's eFuse and its clamp. Nothing on the single feed needs a current limit the switches do not already provide |
+| J9, NT1, TP30 | Removed | J1 is the feed and takes J9's place on the board; with one return there is no star tie; TP3 is the `GND_IN` test pad |
+
+### F1
+
+- **Why a fuse at all.** L2 is rated 5 A, and the logic branch carries about 1.2 A. A 6–10 A fault on
+  the branch (a failed buck, a shorted capacitor on `VBAT`) would otherwise sit under the 10 A
+  harness fuse indefinitely and cook L2 and the branch copper. F1 clears a hard fault.
+- **Why 4 A.** 333 % of the 1.2 A worst case, so the buck start-up surge and C3's charge do not age it;
+  below L2's 5 A. **It does not fully protect the choke:** a 4 A slow-blow is not guaranteed to open
+  below about 135 % (up to an hour) and takes seconds to minutes at 200 %, so a 4–6 A fault can
+  persist, and L2's 5 A is at 70 °C against the board's 85 °C ambient. A 2.5–3 A part would keep
+  about 2× over the 1.2 A load; its I²t against the start-up surge would need checking. Open. The branch copper is graded at 4 A
+  (`check_power_paths.py`: logic tap, feed, filter and return all ≥ 2.43 mm).
+- **Why slow-blow.** The bucks' input capacitors charge through it at every power-up.
+- **Stock:** 4886 at JLCPCB against 7 needed (2026-12-11).
+- **What it does not protect.** F1 guards the main branch only. The traces beyond `VBAT` rely on
+  their own limits: the quads' 0.5 A ILIM and the bucks' switch current limits.
+- **[TO CONFIRM] from the Littelfuse 452 datasheet before ordering:** the breaking capacity at
+  14.4 V DC against the prospective fault current (the battery through the 10 A harness fuse and the
+  feed copper), the I²t against the buck start-up surge, the cold resistance (for the thermal
+  tally), and the body height (gen_pcb uses an SMB model as a stand-in; `extract_board.py` floors
+  F1 at 2.69 mm).
+
+### Clamp
+
+Without the LTC4380, `VBAT` is clamped only by the SMBJ18A: **29.2 V at 20.6 A** (10/1000 µs),
+about **38 V at 103 A** (8/20 µs). U14 has had the same exposure since 2026-11-15. The quads
+(TPS4HC120A, VBB 28 V continuous, 35 V load dump) take the 10/1000 µs clamp inside their
+load-dump rating; L2, L1 and C3 blunt the 8/20 µs peak before it reaches them. The margin is
+smaller than the LTC4380's ~27 V gave (`quadpins.py`). The 63–100 V capacitors on `VBAT_PROT`
+(C66–C70) are well clear.
+
+### EMC: the pre-choke run
+
+L2 stayed at the left edge, where feed A came in. The feed now enters at J1 near the right, so
+the logic feed (`VBAT_FUSED`, F1 to L2, 3.0 mm on In3) and its return (`GND_IN`, 2.0 mm on B.Cu and
+In3) run about 65 mm across the board **ahead of the choke**. Over solid GND they sat 0.1–0.2 mm
+from the logic planes (In4, In6), a capacitive path around L2 of exactly the kind the power_input
+sheet's note forbids. Measured on the filled board that was 212 mm² of feed over In4 (≈ 42 pF),
+plus 75 mm² of return over In6 and 76 mm² over In4 (≈ 30 + 15 pF).
+
+**Resolved 2026-12-11 with GND_IN corridors** (`layout_pcb.CORRIDORS`, chosen over moving L2,
+which would have re-placed the rails region):
+
+- **Where the corridors are.** In4 and In6 become GND_IN under the run, from R_IN's east edge
+  to R_B. On In4 they cover the feed (along y 101, the dog-leg, and up x 104.6 to F1) and the
+  return; on In6, the return. Each corridor is 0.3–0.8 mm wider than the copper above it, so it
+  still covers the track once the fill pulls back from foreign copper. It overlaps R_IN and R_B
+  by 1 mm, so the pour is continuous.
+- **The GND cut.** GND is cut back 0.3 mm round the corridors. On In4 the strip between the two
+  corridors and a pocket under the diagonal go too, because otherwise they would be GND islands
+  with no via. In1 stays solid GND, so the cut pieces of In4 and In6 stay tied through it.
+  Stitching is laid only where all three planes are GND.
+- **Measured result.** On the filled board no logic GND lies under the run. What is left is
+  F1's F.Cu stub over In1 (1.7 mm², ≈ 0.7 pF) and a GND_IN F.Cu run near U14 (9.5 mm², ≈ 3.8 pF).
+- **Cost.** Signals that cross the corridors on In5 and B.Cu (lamp outputs, CAN to J8, the SNS
+  lines, all slow) reference GND_IN for 3–5 mm.
+
+The pod path (VBAT_PROT to U14 on In3; POD_L_P on In2 over In1; POD_R_P on In5) couples about
+20 pF to logic GND. It never went through L2: U14 is supplied straight from VBAT_PROT and
+referenced to logic GND by design, so it is not a bypass of the choke.
+
+Checker changes that came with this:
+- `check_power_paths.Graph` (used by `check_grounds` reach) now joins two same-net zones when
+  either outline holds a corner of the other, or their edges cross. Before, only one direction was
+  tested, so the answer depended on the order the zones were listed in.
+- `check_plane_width` grades the corridor columns (x 62–99.8) at the logic branch's 1.2 A.
+- `check_geometry.py` accepts tracks on a plane layer where no other net's pour lies under them,
+  and still fails any that cut a pour.
+

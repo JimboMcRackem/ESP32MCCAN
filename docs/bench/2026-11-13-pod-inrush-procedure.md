@@ -1,6 +1,9 @@
 # Oxford 4K pod: inrush and pulse-current measurement
 
 **Why:** this sizes the pod high-side switches on the aux stage (feed B, aux 3).
+(**Since 2026-12-11 there is one feed**, on aux 3 behind a 10 A slow-blow, shared with the logic.
+Repeat the measurement with the logic running as `hardware/docs/bring-up.md` Stage 5 describes:
+the firmware's staged pod start, PR #20, is what holds the logic rail up.)
 Steady draw is already known: 3.2 A per pod at stage 5 and 12 V. What we don't
 know is how high the current spikes when the switch closes, and how high the
 150 Hz pulses peak. Both of these set the switch rating and its current limit.

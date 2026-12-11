@@ -21,11 +21,6 @@
 	(constraint clearance (min 0.12mm))
 	(condition "A.memberOfFootprint('U2') && (B.memberOfFootprint('U2') || B.NetName == '/EN_5V' || B.NetName == '/VBAT' || B.NetName == '/rails/FB_5V' || B.NetName == '/rails/SW_5V' || B.NetName == 'GND' || B.NetName == 'Net-(U2-BST)' || B.NetName == 'Net-(U2-RON)' || B.NetName == 'unconnected-(U2-PGOOD-Pad6)')"))
 
-# U10 needs 0.150 mm pad-to-pad
-(rule "land pattern U10"
-	(constraint clearance (min 0.12mm))
-	(condition "A.memberOfFootprint('U10') && (B.memberOfFootprint('U10') || B.NetName == '/power_input/GND_IN' || B.NetName == '/power_input/SNS' || B.NetName == '/power_input/U10_DRN' || B.NetName == '/power_input/U10_GATE' || B.NetName == '/power_input/VBAT_PROT' || B.NetName == '/power_input/VCC10' || B.NetName == 'Net-(U10-TMR)' || B.NetName == 'unconnected-(U10-FLT-Pad7)')"))
-
 # U11 needs 0.200 mm pad-to-pad
 (rule "land pattern U11"
 	(constraint clearance (min 0.12mm))
@@ -44,7 +39,7 @@
 # U14 needs 0.200 mm pad-to-pad
 (rule "land pattern U14"
 	(constraint clearance (min 0.12mm))
-	(condition "A.memberOfFootprint('U14') && (B.memberOfFootprint('U14') || B.NetName == '/VBAT_B' || B.NetName == '/outputs/IN_AUX_L' || B.NetName == '/outputs/IN_AUX_R' || B.NetName == '/outputs/POD_L_P' || B.NetName == '/outputs/POD_R_P' || B.NetName == 'GND' || B.NetName == 'Net-(U14-DEN)' || B.NetName == 'Net-(U14-DSEL)' || B.NetName == 'Net-(U14-IS)' || B.NetName == 'unconnected-(U14-n.c.-Pad11)' || B.NetName == 'unconnected-(U14-n.c.-Pad7)')"))
+	(condition "A.memberOfFootprint('U14') && (B.memberOfFootprint('U14') || B.NetName == '/VBAT_PROT' || B.NetName == '/outputs/IN_AUX_L' || B.NetName == '/outputs/IN_AUX_R' || B.NetName == '/outputs/POD_L_P' || B.NetName == '/outputs/POD_R_P' || B.NetName == 'GND' || B.NetName == 'Net-(U14-DEN)' || B.NetName == 'Net-(U14-DSEL)' || B.NetName == 'Net-(U14-IS)' || B.NetName == 'unconnected-(U14-n.c.-Pad11)' || B.NetName == 'unconnected-(U14-n.c.-Pad7)')"))
 
 # GND plane necks between via antipads may be 0.12mm (see gen_netclasses.py)
 (rule "GND plane neck"

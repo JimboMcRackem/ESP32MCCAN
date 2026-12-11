@@ -19,51 +19,55 @@ PowerShell: & "C:\Program Files\KiCad\10.0\bin\kicad-cli.exe" <args>
 
 On Windows, set `PYTHONIOENCODING=utf-8`, because several scripts print non-ASCII.
 
-## Board status (phase B, 2026-11-14)
+## Board status (phase B, 2026-11-14; single feed, 2026-12-11)
 
 **The board is ready to order.**
 
 - DRC is clean at every severity.
 - The JLCPCB package is generated and checked.
-- Every BOM line is in stock. U10 relies on owner-approved global sourcing, and L2 (11 in
-  stock against 10) is approved for it if it runs short.
+- Every BOM line is in stock (2026-12-11), with no global sourcing: U10, the last GLOBAL line,
+  went with the single feed. The thinnest line is L2 (18 in stock against 10).
+- **Single feed (2026-12-11, owner):** J1 on the bike's 15 A aux 3 behind a 10 A slow-blow. Feed A,
+  the LTC4380 eFuse, J9 and NT1 are gone; F1 (4 A slow-blow) protects the logic branch
+  (spec `2026-10-17-emarked-module-redesign-design.md` §4.1.1).
 
 See "Last full run" below for the evidence.
 
 - **Outline: 140 × 100 mm, 1 mm corner radius, M3 holes 5 mm in from each corner.**
-  - The board fits because the eight wire tails go in one row on the bottom (cable) edge. Their
-    courtyards total 122.2 mm, against 123.1 mm between the courtyards of the bottom mounting
-    holes.
+  - The board fits because the seven wire tails go in one row on the bottom (cable) edge. Their
+    courtyards total 111.7 mm (122.2 mm with J9), against 123.1 mm between the courtyards of the
+    bottom mounting holes.
   - U5 sits on the opposite (top) edge. Its antenna overhangs the edge, and the antenna keep-out
     is clear on every layer.
   - Regions, left to right (`scripts/layout_pcb.py`):
-    - feed A input and filter;
+    - the logic filter (L2, L1) at the left edge;
     - rails;
     - outputs (U11–U13), with test-pad bank 1;
     - MCU and CAN;
-    - feed B and the aux stage (Q13/Q14, U14), with bank 2.
+    - the feed (J1, Q13/Q14, F1) and the aux stage (U14), with bank 2. The logic feed and
+      return run from F1 back to L2 on In3 and B.Cu, about 65 mm ahead of the choke.
 - **Stackup: 8 layers, 1.6 mm, 1 oz on every layer.**
   - Signals run on F.Cu, In2, In5 and B.Cu.
-  - GND planes are on In1, In4 and In6, with GND_IN and GND_B islands.
-  - In3 is power (VBAT, VBAT_B).
-  - Feed B's 6.4 A runs on FEED_B_P pours on F.Cu, In5 and B.Cu.
+  - GND planes are on In1, In4 and In6, with two GND_IN islands (at L2, and at the feed). On In4
+    and In6, GND_IN corridors join the two islands under the logic feed and return.
+  - In3 is power (VBAT, VBAT_PROT), plus the logic feed and return tracks on bare In3.
+  - The feed's 7.5 A runs on FEED_P pours on F.Cu, In5 and B.Cu.
   - There is no controlled impedance.
 - **Assembly:** single-sided, top only, with every part placed by JLCPCB. The only THT parts are
   J2 and L2.
 - **J2 (programming header) is fitted by JLCPCB, not left DNP.** L2 needs THT service anyway, and
   bring-up flashes the board over J2. J2 is reachable only with the lid off, as are SW1 and SW2
   beside it. Normal updates go over WiFi (signed OTA).
-- **Test pads:** 30 bare SMD pads (TP1–TP30), each labelled with its net name on the silkscreen.
-  They are in two banks plus TP30 (GND_IN), and every bank is within clip reach of a GND pad. They
-  are not in the BOM.
-- **Cables:** one row on the bottom edge, through seven glands (`docs/harness.md` §2).
+- **Test pads:** 29 bare SMD pads (TP1–TP29), each labelled with its net name on the silkscreen.
+  They are in two banks, and every bank is within clip reach of a GND pad. They are not in the BOM.
+- **Cables:** one row on the bottom edge, through six glands (`docs/harness.md` §2).
 
 ### Before ordering
 
 1. Re-run the stock check on the day of the order: `python scripts/check_stock.py`. It exits 1 on
    any SHORT or MISSING line. Use `--boards N` for a different quantity.
 2. Follow `docs/fabrication.md` §8:
-   - confirm **every** row of `output/jlcpcb/rotation-review.txt` (39 parts) in JLCPCB's
+   - confirm **every** row of `output/jlcpcb/rotation-review.txt` (30 parts) in JLCPCB's
      placement preview: no rotation offset has been checked against JLCPCB;
    - read JLCPCB's DFM report.
 
@@ -117,7 +121,22 @@ along rows and columns, which can pass a diagonally necked pour; keep it as the 
 
 `check_density.py` reports how full each region is. It is informational, not a gate.
 
-### Last full run (2026-11-15, robustness changes: U10 ON tie, D25 SMBJ18A, ILIM 56.2 k, J2 silk)
+### Last full run (2026-12-11, single feed)
+
+| Step | Result |
+|---|---|
+| Schematic generators | `power_input` rewritten (single feed, F1); `outputs` and `rails` net renames and notes; `mcu_can` byte-identical |
+| Netlist | `/power_input/FEED_P`: J1.1, Q13.5, Q14.5. `/VBAT_PROT`: Q13/Q14 S, D24 K, D25 K, C66–C68, F1.1, TP2, U14.15. `VBAT_FUSED`: F1.2, L2.1, R2.1. `/GND_IN`: J1.2, J10.2, J11.2, D25, R108, C66–C70, L2.2, R3.1, TP3. Read by hand |
+| ERC | 0 violations |
+| `check_netlist.py`, `verify_fpmap.py` | every group PASS (new `feed` group); 173 footprints, 0 failures |
+| `gen_pcb.py` | exit 0 (hand routes clear); 1951 frozen segments, 463 router vias. Only J1 moved; every other part is where it was. Re-run after the GND_IN corridors: no part moved, GND stitching 43 + 4 vias |
+| DRC, all severities, parity | **0 violations, 0 unconnected, 0 parity issues** |
+| `check_frame`, `placement`, `antenna`, `courtyards`, `grounds`, `zone_islands`, `power_paths`, `plane_width`, `plane_mincut`, `vias`, `geometry`, `test_check_plane_mincut` | PASS |
+| `gen_fab.py --check` | PASS: 30 orientation-checked parts (10 recalled, 20 unverified; none confirmed) |
+| `check_stock.py --boards 5` | exit 0, every line OK. F1 (0452004.MRL, C99551) 4886 for 7; L2 18 for 10 |
+| Housing: `extract_board`, `test_extract_board`, `test_layout`, `layout.py` | pass; six glands, interior 146 × 125 × 39.6 mm. The Fusion build was not re-run |
+
+### Previous full run (2026-11-15, robustness changes: U10 ON tie, D25 SMBJ18A, ILIM 56.2 k, J2 silk)
 
 | Step | Result |
 |---|---|
@@ -150,10 +169,10 @@ scoped rule in `mccan.kicad_dru` (`scripts/gen_netclasses.py`, `PLANE_NECK_RULE`
 
 | Sheet | Contents |
 |---|---|
-| power_input | Feed A (J1): LTC4380 U10 surge stopper with Q10/Q11 (no board fuse; the fuse is in the harness), 24 V TVS, pi + CM filter -> `VBAT`. Feed B (J9): SQJ461EP P-FET Q13 for reverse polarity, 15 V gate zener D24, SMBJ18A TVS D25 (29.2 V clamp, inside U14's 35 V) -> `VBAT_B`, no filter, no LTC4380. `GND_B` (also the pods' return, out to the outputs sheet) meets `GND_IN` (the connector side of choke L2) only at net-tie NT1, so neither feed's return current bypasses L2's return winding |
+| power_input | **Single feed since 2026-12-11.** J1 (`FEED_P`, `GND_IN`) -> paralleled SQJ461EP P-FETs Q13/Q14 for reverse polarity (15 V gate zener D24, pull-down R108) -> `VBAT_PROT`, clamped by SMBJ18A D25 (29.2 V) and fed straight to U14 for the pods. The logic branch: F1 (4 A slow-blow, Littelfuse 0452004.MRL) -> `VBAT_FUSED` -> common-mode choke L2 -> pi filter L1 -> `VBAT` -> D3 -> `VLOGIC_IN`. `GND_IN` (the feed's and the pods' return) meets `GND` only through L2's second winding (R3, DNP, bypasses it). Feed A's LTC4380 U10, Q10/Q11, J9 and NT1 are gone |
 | rails | Low-Iq buck -> `+3V3_ALW`, gated `+5V` (`EN_5V`). No boost and no `+3V3_SW` |
 | mcu_can | ESP32-WROOM-32E, TJA1042T/3 (listen-only, TXD pulled up, no MCU link), programming header, 4.7 k series resistors on the diagnostic lines. GPIO 13 is `AUX_PWM` (left pod PWM, `POD_L_PWM`; the status LED is gone, 2026-11-13) and GPIO 12 is `AUX_PWM_R` (right pod yellow, 2026-11-21) |
-| outputs | Three TPS4HC120A-Q1 quads U11-U13 (TPS4H160B until 2026-11-13, no stock) (D1: 12 channels, 10 used, 2 spare), harness tails J3 (front, 5), J4 + J5 (rear, 4 + 3), CAN tail J8. Aux stage (2026-11-13): BTS7008-2EPA U14 switches both pods from `VBAT_B`, 74AHCT1G126GV U15 (left) buffers `AUX_PWM` and U16 (right) buffers `AUX_PWM_R` to its pod's PWM input (enabled only while that pod is powered), pod tails J10/J11. See `docs/superpowers/specs/2026-11-13-aux-stage-design.md` |
+| outputs | Three TPS4HC120A-Q1 quads U11-U13 (TPS4H160B until 2026-11-13, no stock) (D1: 12 channels, 10 used, 2 spare), harness tails J3 (front, 5), J4 + J5 (rear, 4 + 3), CAN tail J8. Aux stage (2026-11-13): BTS7008-2EPA U14 switches both pods from `VBAT_PROT` (`VBAT_B` until 2026-12-11), 74AHCT1G126GV U15 (left) buffers `AUX_PWM` and U16 (right) buffers `AUX_PWM_R` to its pod's PWM input (enabled only while that pod is powered), pod tails J10/J11. See `docs/superpowers/specs/2026-11-13-aux-stage-design.md` |
 
 The pin map and net names are the generators' (`scripts/gen_*.py`, `scripts/quadpins.py`) and the
 netlist `output/netlist.net`. The plan3 pin tables that used to be here (PCA9685, mux, ignition
@@ -182,20 +201,22 @@ sense, PWM nets) described a board that no longer exists and have been removed.
 
 ### Layout notes (honoured by the plan4 layout)
 
-- **U10 (LTC4380) `ON` is tied to `VCC10`** (2026-11-15). It used to be left open on its internal
-  1 Mohm pull-up, which needs < 1 uA leakage to ground: about 400 kOhm of moisture or flux would
-  have held the whole board off. A 0.15 mm F.Cu track runs from pad 9 under the body to `VCC10`'s
-  via. The old In1 keep-out and `check_power_paths` guard stay as belt-and-braces.
-- `NT1` is the deliberate `GND_B` / `GND_IN` star point (connector side of L2, so no return current bypasses L2's return winding); place it deliberately (spec §4.1.1). It is a 2.0 mm tie so it outlasts the harness fuse when one feed is reversed while the other is connected.
+- **The logic feed and return run ahead of the choke** (2026-12-11). L2 stayed at the left edge when
+  the feed moved to J1, so `VBAT_FUSED` (F1 to L2) and its `GND_IN` return cross about 65 mm of
+  board on In3 and B.Cu. The planes next to them are GND_IN corridors (In4 under In3, In6 under
+  B.Cu; `layout_pcb.CORRIDORS`), not logic GND, so nothing couples round L2. On the filled board
+  that took the pre-choke-to-GND coupling of this run from about 85 pF to under 5 pF
+  (`hardware/docs/part-selection.md`, "EMC: the pre-choke run").
+- **F1 protects the main branch only.** Traces beyond `VBAT` rely on their own limits (the quads'
+  ILIM, the bucks' switch limits).
 
 ### Bring-up checklist
 
 - **ROM boot log may be absent.** The three SEH internal pull-downs load GPIO 15 (MTDO), so the boot ROM log is probably muted. Harmless. Optional fix: a 10 k pull-up on the MCU side of R32 (not fitted).
 - **GPIO12 / flash voltage.** The TWAI driver needs a TX pin and drives it high; on this board that is GPIO12, the MTDI strap. Since 2026-11-15 `CanBus::begin` returns GPIO12 to input + pull-down right after `twai_start()` (listen-only never transmits), and R36 holds it low at every reset. Since 2026-11-21 GPIO12 is also `AUX_PWM_R`, the right pod's PWM, attached only after `CanBus::begin`. Check on the bench: GPIO12 reads ~0 V while running with the right pod off, carries the pod PWM when it is on, and CAN frames still arrive. The optional permanent remedy is `espefuse.py set_flash_voltage 3.3V`, which is **IRREVERSIBLE** and is the owner's decision; it has not been run.
 - **Diagnostics settling.** After any `DIAG_SEL` or `DIAG_EN` change wait >= 400 us before reading `SNS_x`.
-- **Reverse polarity.** Test one feed reversed with the other disconnected, and the whole harness reversed. Test one feed reversed with the other connected only on a current-limited bench supply: that drives fault current through NT1 and the shared return until the harness fuse clears.
-- `R100` (33 mOhm) sets feed A's limit at 1.36-1.67 A, between its ~0.87 A load and its ~2 A fuse (aux spec A10). Re-check it against the measured start-up current.
-- **Shorted lamp vs feed A's limit.** The quads' ILIM is 0.5 A (R62-R64 43.2 k; it was 56.2 k / 0.25 A from 2026-11-15 to 2026-12-08, reverted because the EL360 indicator peaks at 0.19 A at 14.4 V). Re-tallied with measured lamps (`docs/part-selection.md`, "ILIM back to 43.2 k"): one short stays under U10's 1.36 A minimum, except with hazards on and an indicator output shorted, where it reaches ~1.39 A only with every tolerance at its worst. Firmware fault latch-off (spec 6.3) closes that corner. Check on a current-limited bench supply: with hazards on, short one indicator output to GND; the board must stay up and only that channel go dark. If U10 trips, R100 goes 33 -> 30 mOhm. Two simultaneous shorts can still trip U10.
+- **Three single-feed bench tests** (`docs/bring-up.md`): reverse polarity on J1 (Stage 2); pod inrush with the logic running, which confirms the firmware's staged pod start (PR #20) holds the logic up; and a pod short plus a 15–30 A partial overload (Stage 5).
+- **Shorted lamp.** The quads' ILIM is 0.5 A (R62-R64 43.2 k; it was 56.2 k / 0.25 A from 2026-11-15 to 2026-12-08, reverted because the EL360 indicator peaks at 0.19 A at 14.4 V). Since the single feed (2026-12-11) a short is held by its channel and is far below F1's 4 A, so the board stays up; the old U10 corner case (hazards on, an indicator shorted, ~1.39 A against U10's 1.36 A) is gone. Check on a current-limited bench supply: short one output to GND; the board must stay up and only that channel go dark.
 - **J2 is not an FTDI header.** Pin order 3V3 GND TX RX DTR RTS (labelled on the silk). A generic FTDI cable (GND CTS VCC TX RX RTS) puts GND on +3V3_ALW and 5 V on TXD0. Use the MCCAN programmer.
 
 Plan3 history (the 200 × 140 mm PCBWay board, the RGB output stage, Task 1 status) is in git history and `archive/`.

@@ -22,7 +22,7 @@ coating masks (§7) and the thermal basis (§9, an 85 °C internal design ambien
 
 **Goals**
 - Holds the board on its four M3 holes and survives vibration on the bike.
-- **IP67 by design**: a gasketed lid joint, seven sealed cable glands and a membrane vent.
+- **IP67 by design**: a gasketed lid joint, six sealed cable glands (seven until the single feed, 2026-12-11) and a membrane vent.
 - Screwed shut: lid screws go into threaded metal (heat-set inserts), never self-tapped into plastic.
 - WiFi works: no metal in the antenna zone (§4.2).
 - With the lid off, J2, SW1, SW2 and all 30 test pads are reachable on the bike or the bench.
@@ -48,7 +48,7 @@ coating masks (§7) and the thermal basis (§9, an 85 °C internal design ambien
 | How it is made | **ASA 3D print** for the prototypes; **injection moulded** in production |
 | Sealing | **IP67 design, gasketed** lid joint and a breather vent |
 | Mounting | **Four ears with rubber grommets** (metal sleeves, M5 bolts) |
-| Cable entry | **Seven glands in two staggered rows** on the cable wall, one per sheathed cable (`harness.md` §2) |
+| Cable entry | **Six glands in two staggered rows** on the cable wall, one per sheathed cable (`harness.md` §2). Seven until 2026-12-11 |
 | J2 | **Open the lid** to program; no access port |
 | CAD | **Autodesk Fusion** (through the Fusion MCP) |
 
@@ -66,7 +66,7 @@ file is in KiCad coordinates, with the board's top-left corner at (20, 20). The 
 - Underside: THT leads and soldered wire tails protrude, so the standoffs must be **at least 5 mm**.
 - The tallest part is **L2**, 25.0 mm max above the board (a Würth 7448031002, body 24 × 17 × 25 mm max at x
   7.25–30.25, y 32.15–49.15). *Amended 2026-12-11: L2 is now the Würth 7448030509, 26.0 mm max, body 23.0 × 13.5 mm max.* Next come C3 and C68 (10.5 mm), then the IHLP inductor L1.
-- Cable tails, along the bottom (cable) edge, pin 1 on the left: J1, J3, J4, J5, J8, J10, J9 and J11.
+- Cable tails, along the bottom (cable) edge, pin 1 on the left: J3, J4, J5, J8, J10, J1 and J11 (J1 took J9's place on 2026-12-11).
   The pads lie roughly at y 79–86, and their strain-relief holes sit toward the edge.
 - J2 is a 1×6 vertical header at (121.87, 11.37), pins running in +y. It mates from above with the
   programmer's jumper cable. SW1 and SW2 are beside it, and the test pads cluster in the board's
@@ -147,10 +147,11 @@ file is in KiCad coordinates, with the board's top-left corner at (20, 20). The 
 - **Moulding later:** the inserts go in after moulding (heat or ultrasonic), in the same holes.
 
 ### 6.6 Cable glands
-- **Seven nylon IP68 glands**, threaded into through-holes and held by locknuts inside, are placed
-  over their tails from left to right: feed A, front, rear, CAN, pod L, feed B, pod R.
-- **Sizes (provisional):** M16 × 1.5 for feed B, pod L and pod R (cables around 7–9 mm OD); M12 × 1.5
-  for feed A, front, rear and CAN. **[TO CONFIRM]** against the cables bought. Sizes and positions
+- **Six nylon IP68 glands** (seven until the single feed, 2026-12-11, when feed A's went), threaded
+  into through-holes and held by locknuts inside, are placed over their tails from left to right:
+  front, rear, CAN, pod L, feed, pod R.
+- **Sizes (provisional):** M16 × 1.5 for the feed, pod L and pod R (cables around 7–9 mm OD); M12 × 1.5
+  for front, rear and CAN. **[TO CONFIRM]** against the cables bought. Sizes and positions
   are parameters.
 - **Two staggered rows**, alternating, so neighbouring hexes and locknuts clear each other, with
   spanner room outside and nut room inside. The upper row also clears the flange above it. If the

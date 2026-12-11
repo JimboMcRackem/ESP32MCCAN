@@ -617,15 +617,15 @@
     "netclass_patterns": [
       {
         "netclass": "FEED_B",
-        "pattern": "/power_input/FEED_B_P"
+        "pattern": "/power_input/FEED_P"
       },
       {
         "netclass": "FEED_B",
-        "pattern": "/VBAT_B"
+        "pattern": "/VBAT_PROT"
       },
       {
         "netclass": "FEED_B",
-        "pattern": "/GND_B"
+        "pattern": "/GND_IN"
       },
       {
         "netclass": "FEED_B",
@@ -637,11 +637,7 @@
       },
       {
         "netclass": "FEED",
-        "pattern": "/power_input/FEED_P"
-      },
-      {
-        "netclass": "FEED",
-        "pattern": "/power_input/MID"
+        "pattern": "/power_input/VBAT_FUSED"
       },
       {
         "netclass": "FEED",
@@ -649,15 +645,7 @@
       },
       {
         "netclass": "FEED",
-        "pattern": "/power_input/VBAT_PROT"
-      },
-      {
-        "netclass": "FEED",
         "pattern": "/VBAT"
-      },
-      {
-        "netclass": "FEED",
-        "pattern": "/power_input/GND_IN"
       },
       {
         "netclass": "POWER",

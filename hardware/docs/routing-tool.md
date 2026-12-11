@@ -518,5 +518,7 @@ Sections 1–6 describe the plan3 200 × 140 mm board. For plan4:
   0.15 mm track is a 0.15 mm connection, and the quads' fine passes need 0.15), and a
   `GND plane neck` rule in mccan.kicad_dru letting GND zone copper neck to 0.12 mm between via
   antipads (four spots on each GND plane; tracks and every other pour keep 0.15).
-- **`check_geometry`** allows a track on a plane layer only where its own net is poured on that
-  layer (VBAT_B's test-pad feed on In3); any other plane-layer track is still a slot and fails.
+- **`check_geometry`** allows a track on a plane layer where its own net is poured on that layer
+  (VBAT_PROT's test-pad feed on In3), or (2026-12-11) where no other net's pour lies under it:
+  the single feed's logic feed and return on bare In3. A plane-layer track that reaches into a
+  foreign pour is still a slot and fails.

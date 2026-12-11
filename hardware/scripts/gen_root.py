@@ -49,9 +49,9 @@ PINS = {
     "power_input": [
         ("VBAT",      "output", "R"),
         ("VLOGIC_IN", "output", "R"),
-        # second feed: both pod switches (U14, outputs).  PWR_FLAG at root (see FLAG_NETS)
-        ("VBAT_B",    "output", "R"),
-        ("GND_B",     "output", "R"),
+        # the protected feed: the pod switch (U14, outputs).  PWR_FLAG at root (see FLAG_NETS)
+        ("VBAT_PROT",    "output", "R"),
+        ("GND_IN",     "output", "R"),
     ],
     "rails": [
         ("VBAT",      "input",  "L"),
@@ -77,8 +77,8 @@ PINS = {
         ("+3V3_ALW",  "input",         "L"),
         ("+5V",       "input",         "L"),
         ("VBAT",      "input",         "L"),
-        ("VBAT_B",    "input",         "L"),
-        ("GND_B",     "input",         "L"),
+        ("VBAT_PROT",    "input",         "L"),
+        ("GND_IN",     "input",         "L"),
         ("AUX_PWM",   "input",         "L"),
         ("AUX_PWM_R", "input",         "L"),
         ("SNS_A",     "output",        "R"),
@@ -91,7 +91,7 @@ PINS = {
 
 # Nets that need a PWR_FLAG at root: supplied from connector pins (passive) and
 # otherwise unflagged at root scope.
-FLAG_NETS = ["VBAT_B"]
+FLAG_NETS = ["VBAT_PROT"]
 
 GRID = 1.27
 STUB = 8.89
@@ -281,7 +281,7 @@ def flag(n, nm, x, y):
 for b in blocks:
     A(b)
 for k, nm in enumerate(FLAG_NETS, 1):
-    # one flag per net, on its first root label: VBAT_B now has a consumer sheet as well
+    # one flag per net, on its first root label: VBAT_PROT has a consumer sheet as well
     lx, ly = next((lx, ly) for lbl, lx, ly, _r in LABELS if lbl == nm)
     flag(k, nm, lx, ly)
 

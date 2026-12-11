@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
-"""The three-ground split (plan4 phase B, Task 5; spec 5.2).
+"""The ground split (plan4 phase B, Task 5; spec 5.2; single feed since 2026-12-11).
 
   python check_grounds.py [board.kicad_pcb]
 
-GND (logic, board side of L2), GND_IN (feed A connector side of L2) and GND_B (feed B / pod
-return) are three nets that may meet only at named parts:
+GND (logic, board side of L2) and GND_IN (the connector side of L2: the feed's return and the
+pods' return) are two nets that may meet only at named parts:
 
     GND    -- GND_IN   only through L2 (winding B) and R3 (the DNP 0R link across it)
-    GND_B  -- GND_IN   only at NT1, the 2 mm star tie
-    GND    -- GND_B    nowhere
+
+Until 2026-12-11 there was a third, GND_B (feed B), tied to GND_IN at NT1.
 
 KiCad never shorts two nets -- a pour simply notches around foreign copper -- so DRC passes a
 board whose GND plane has been drawn straight over the GND_IN island.  This file checks the
@@ -18,10 +18,11 @@ INTENT instead, geometrically, against the authored zone outlines and copper:
   2. zones:  no zone of one ground net overlaps a zone of another on the same layer;
   3. copper: no via, track or through-hole pad of one ground net lies inside another ground
              net's zone (a via or THT pad pierces every layer, so it is tested on all of them);
-  4. reach:  every GND_B zone, track and via is connected to J9.2 through GND_B copper (and by
-             2-3, none of that copper sits in GND);
-  5. pods:   J10.2, J11.2 and the GND_B pads of C67-C70 lie over GND_B zone copper, and over no
-             GND or GND_IN zone on any layer.
+  4. reach:  every GND_IN zone, track, via and pad is connected to J1.2 through GND_IN copper
+             (and by 2-3, none of that copper sits in GND) -- L2 pad 2 included, so the logic
+             return from R_IN to R_B is proved continuous;
+  5. pods:   J10.2, J11.2 and the GND_IN pads of C67-C70 lie over GND_IN zone copper, and over no
+             GND zone on any layer.
 Exit 1 on any failure.
 """
 import math
@@ -36,11 +37,9 @@ from check_antenna import point_in_poly, layers_of  # noqa: E402
 from check_placement import footprints  # noqa: E402
 
 PCB = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HW, "mccan.kicad_pcb")
-GROUNDS = ("GND", "GND_IN", "GND_B")
+GROUNDS = ("GND", "GND_IN")
 ALLOWED = {  # frozenset of nets -> the refs allowed to carry both
     frozenset(("GND", "GND_IN")): {"L2", "R3"},
-    frozenset(("GND_B", "GND_IN")): {"NT1"},
-    frozenset(("GND", "GND_B")): set(),
 }
 POD_PADS = [("J10", "2"), ("J11", "2"), ("C67", "2"), ("C68", "2"), ("C69", "2"), ("C70", "2")]
 
@@ -146,26 +145,26 @@ def seg_in_poly(x0, y0, x1, y1, w, poly):
 
 
 def reach(text):
-    """Failures for GND_B copper not connected to J9.2.
+    """Failures for GND_IN copper not connected to J1.2.
 
     Task 6: connectivity is check_power_paths.Graph's -- a track joins a pad anywhere it
     overlaps the pad (SMD or THT), and a track joins a track anywhere they touch.  The Task 5
     version linked a track to a pad only at the pad centre and to another track only at a
     shared endpoint, which reported the feed-B decoupling stubs as islands."""
     from check_power_paths import load, Graph
-    g = Graph(load(text), "GND_B")
-    start = g.index("J9.2")
+    g = Graph(load(text), "GND_IN")
+    start = g.index("J1.2")
     if not start:
-        return ["reach: J9 pad 2 not found"]
+        return ["reach: J1 pad 2 not found"]
     seen = g.component(start[0])
     f = []
     for i, it in enumerate(g.items):
         if i in seen or it[0] == "pad":
             continue
-        f.append("reach: GND_B %s %s is not connected to J9.2" % (it[0], it[1]))
+        f.append("reach: GND_IN %s %s is not connected to J1.2" % (it[0], it[1]))
     for i, it in enumerate(g.items):
         if it[0] == "pad" and i not in seen:
-            f.append("reach: GND_B pad %s is not connected to J9.2" % it[1])
+            f.append("reach: GND_IN pad %s is not connected to J1.2" % it[1])
     return f
 
 
@@ -216,22 +215,22 @@ def check():
                 f.append("bridge: %s track (%.2f, %.2f)-(%.2f, %.2f) on %s enters zone %s [%s]"
                          % (tn, x0, y0, x1, y1, tl, zname, net))
 
-    # 4. GND_B reachability from J9.2
+    # 4. GND_IN reachability from J1.2
     f += reach(text)
 
-    # 5. pod returns over GND_B copper only
+    # 5. pod returns over GND_IN copper only
     for ref, pad in POD_PADS:
         ps = [p for p in fps.get(ref, {"pads": []})["pads"] if p[0] == pad]
         if not ps:
             f.append("pods: %s pad %s not found" % (ref, pad))
             continue
         p = ps[0]
-        if p[5] != "GND_B":
-            f.append("pods: %s.%s is on %s, want GND_B" % (ref, pad, p[5]))
-        if not any(z[0] == "GND_B" and point_in_poly(p[1], p[2], z[2]) for z in zs):
-            f.append("pods: %s.%s at (%.2f, %.2f) is not over any GND_B zone" % (ref, pad, p[1], p[2]))
+        if p[5] != "GND_IN":
+            f.append("pods: %s.%s is on %s, want GND_IN" % (ref, pad, p[5]))
+        if not any(z[0] == "GND_IN" and point_in_poly(p[1], p[2], z[2]) for z in zs):
+            f.append("pods: %s.%s at (%.2f, %.2f) is not over any GND_IN zone" % (ref, pad, p[1], p[2]))
         for z in zs:
-            if z[0] != "GND_B" and point_in_poly(p[1], p[2], z[2]):
+            if z[0] != "GND_IN" and point_in_poly(p[1], p[2], z[2]):
                 f.append("pods: %s.%s lies over zone %s [%s] on %s" % (ref, pad, z[3], z[0], z[1]))
     return f
 

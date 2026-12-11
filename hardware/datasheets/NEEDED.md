@@ -134,3 +134,12 @@ it cannot have:
   alternative, and the constraint to check against the enclosure lid (§9)**
 - **TDK ACT45B** — no KiCad footprint exists for it; `L_CommonModeChoke_Coilank_ACM4532` is the right
   size class but **its land pattern must be checked against the ACT45B drawing before use**
+
+## Single feed, 2026-12-11
+
+| Part | Datasheet | Needed for |
+|---|---|---|
+| **F1, Littelfuse 0452004.MRL** (Nano2 452, 4 A slow-blow) | Littelfuse 452/454 series | Breaking capacity at 14.4 V DC against the prospective fault current, I²t against the buck start-up surge, cold resistance, body height (`../docs/part-selection.md`, "Single feed, 2026-12-11") |
+
+The LTC4380 and IPT008N06NM5LF rows above are history: both went with feed A.
+

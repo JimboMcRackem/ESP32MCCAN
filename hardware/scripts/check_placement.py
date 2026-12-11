@@ -6,14 +6,14 @@ Reads the GENERATED board (mccan.kicad_pcb) and the netlist, and asserts:
   * every netlist footprint is on the board, and on F.Cu (single-sided assembly, spec goal 4);
   * every pad is inside the outline, and every courtyard too unless the ref is in
     layout_pcb.OFFBOARD_OK (U5: its antenna clearance overhangs the edge on purpose);
-  * the cable tails J1 J3 J4 J5 J8 J9 J10 J11 exit within 15 mm of layout_pcb.CABLE_EDGE.  A
+  * the cable tails J1 J3 J4 J5 J8 J10 J11 exit within 15 mm of layout_pcb.CABLE_EDGE.  A
     tail's exit is its strain-relief hole (the unnumbered NPTH the wire passes through); a
     tail without one is measured at its nearest pad;
   * every TP* is on F.Cu and no other part's courtyard comes within 1 mm of its pad;
-  * every non-ground test point has a GND, GND_B or GND_IN test point within 25 mm (spec 8:
+  * every non-ground test point has a GND or GND_IN test point within 25 mm (spec 8:
     "a GND pad within probe-clip reach of each group");
-  * C67 and C68 have a pad within 10 mm of U14 pad 15 (feed-B bulk at the pod switch);
-  * R100 has a pad within 8 mm of U10 pin 4 (the Kelvin sense resistor at its sense pin).
+  * C67 and C68 have a pad within 10 mm of U14 pad 15 (the pods' bulk at the pod switch);
+  * F1 has a pad within 8 mm of Q13's source pins (the logic tap at the protected feed).
 Exit 1 on any failure.
 """
 import math
@@ -28,15 +28,15 @@ import gen_pcb as G  # noqa: E402
 import layout_pcb as L  # noqa: E402
 
 BOARD = os.path.join(HW, "mccan.kicad_pcb")
-TAILS = ("J1", "J3", "J4", "J5", "J8", "J9", "J10", "J11")
+TAILS = ("J1", "J3", "J4", "J5", "J8", "J10", "J11")
 TAIL_REACH = 15.0
 TP_HALO = 1.0
 GND_TP_REACH = 25.0
-GND_NETS = ("GND", "GND_B", "GND_IN")
+GND_NETS = ("GND", "GND_IN")
 NEAR = [  # (ref, (anchor ref, anchor pad), mm)
     ("C67", ("U14", "15"), 10.0),
     ("C68", ("U14", "15"), 10.0),
-    ("R100", ("U10", "4"), 8.0),
+    ("F1", ("Q13", "1"), 10.0),
 ]
 
 
