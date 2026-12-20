@@ -143,3 +143,15 @@ it cannot have:
 
 The LTC4380 and IPT008N06NM5LF rows above are history: both went with feed A.
 
+## Automotive drop-ins, 2026-12-20
+
+| Part | Datasheet | Needed for |
+|---|---|---|
+| **D25, Bourns SMBJ18A-Q** | Bourns SMBJ-Q series | Breakdown band and 10/1000 µs clamp (29.2 V at 20.6 A assumed); JLCPCB lists a 24.5 V field |
+| D24, onsemi SZMMSZ5245BT1G | onsemi MMSZ52xx | Confirm the 15 V zener and SOD-123 cathode band (graded as MMSZ5245B) |
+| D3, Vishay SS14HE3_B/I | Vishay SS12-SS16 (HE3) | Forward drop at 1 A and SMA land |
+| D26/D27, Diodes BZT52C5V6Q-7-F; Q2/Q3, onsemi SMMBT3904LT1G; D8-D10, onsemi BAT54T1G | maker sheets | Pinout already standard (SOD-123 cathode pad 1; SOT-23 B/E/C), keep on file |
+| C1, C2..., C69/C70, Murata GCM188R72A104KA64D / GCM21BR72A104KA37L / GCM21BR72A103KA37L | Murata GCM | DC-bias derating at 14-50 V |
+
+`74AHC_AHCT1G126.pdf` already here gives the U15/U16 pinout (1 OE, 2 A, 3 GND, 4 Y, 5 VCC); Nexperia's
+own 74AHCT1G126 sheet is the same pinout.

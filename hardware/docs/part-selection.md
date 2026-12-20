@@ -2236,7 +2236,7 @@ attrition. The mapping is `hardware/scripts/lcsc.py`; the owner re-runs
 | L4, L5 | XAL7070-223ME (0) | **MDA7030-220M** (C2847487), KiCad `L_KOHERelec_MDA7030` | 22 µH; I<sub>sat</sub> 3 A vs the LM5164's 1 A switch; 150 mΩ DCR. The Type-3 ripple injection does not depend on L's DCR. |
 | D6 | PESD2CANFD24U-T (0) | **PESD2CANFD24LT-Q** (C6952426) | Same SOT23 pinning (1 K1, 2 K2, 3 CC), V<sub>RWM</sub> 24 V, AEC-Q101; C<sub>d</sub> 10 pF vs 3.5 pF, fine for CAN. |
 | SW1, SW2 | Panasonic EVQPUJ02K (0) | **XKB TS-1187A-B-A-B** (C318884, basic) | 5.1 mm SMD tactile; KiCad `SW_Push_1P1T_XKB_TS-1187A`. |
-| U1, U2 | LM5164DDAR (0 on 2026-11-21) | ~~LM5164QDDARQ1 (C2072225)~~ **Superseded 2026-12-11: back to LM5164DDAR (C477928), see the end of this file.** | The Q1 is the AEC-Q100 version of the same die (SNVSB51C). It was picked on 2026-11-21, when the DDAR had run out, and itself ran out by 2026-12-10. |
+| U1, U2 | LM5164DDAR (0 on 2026-11-21) | **LM5164QDDARQ1 (C2072225)**, global-sourced. (LM5164DDAR C477928 from 2026-12-11 to 2026-12-20; **restored 2026-12-20**, see the end of this file.) | The Q1 is the AEC-Q100 version of the same die (SNVSB51C). It was picked on 2026-11-21, when the DDAR had run out, and itself ran out by 2026-12-10. |
 
 ### Owner decisions, 2026-11-13
 
@@ -2325,6 +2325,8 @@ driving that channel, and retry with backoff. Hardware fallback, only if the ben
 trips U10: R100 33 → 30 mΩ (1.50–1.83 A), still under the ≈ 2 A harness fuse.
 
 ### U1/U2 back to LM5164DDAR, 2026-12-11 (owner)
+
+**Reversed 2026-12-20: U1/U2 are the LM5164QDDARQ1 again (see "U1/U2 back to LM5164QDDARQ1" below).**
 
 The owner's decision (2026-12-11, relayed by the coordinator): U1 and U2 change from
 **LM5164QDDARQ1 (C2072225)** to the non-automotive **LM5164DDAR (C477928)**.
@@ -2456,3 +2458,63 @@ Checker changes that came with this:
 - `check_geometry.py` accepts tracks on a plane layer where no other net's pour lies under them,
   and still fails any that cut a pour.
 
+## U1/U2 back to LM5164QDDARQ1, 2026-12-20 (owner)
+
+The owner's words, relayed by the coordinator: "having automotive grade parts whilst slightly more
+expensive will be more reliable and we want reliability". Recorded: **owner 2026-12-20, automotive
+grade preferred for reliability.** U1 and U2 go back from the LM5164DDAR (C477928) to the
+**LM5164QDDARQ1 (C2072225)**. This reverses only the U1/U2 half of PR #22. L2 stays the Würth
+7448030509, which is already AEC-Q200.
+
+- **Electrical:** nothing changes. It is the same die, and the DDA package, pinout, VREF, RON/FSW
+  equation, IQ and current limit are the same (SNVSB51C). Every rails value stands, and the
+  footprint and copper are untouched.
+- **Sourcing:** JLCPCB has 0 in stock against 12 needed for 5 boards, while the DDAR has 4735.
+  `lcsc.py` marks the line `GLOBAL`. The owner approved global sourcing on 2026-12-08 and
+  re-confirmed it on 2026-12-20, so `check_stock.py` reports it as GLOBAL, not SHORT. Expect a
+  longer lead time and a higher unit price, set at order time.
+- **Files changed:** `lcsc.py` (C2072225, `GLOBAL`), `gen_rails.py` (Value) and the rails-sheet
+  note in `notes.py`. The board diff is the two Value fields.
+
+## Automotive drop-ins, 2026-12-20 (owner)
+
+The owner approved the drop-in swaps from the AEC-Q audit ("ok", 2026-12-20, relayed by the
+coordinator), for reliability. They are BOM changes only: the value, footprint, schematic and
+copper are untouched, and `lcsc.py` is the only file edited.
+
+| Refs | Was | Now | Grade | Pinout / package check |
+|---|---|---|---|---|
+| D24 | CJ MMSZ5245B (C2126) | **onsemi SZMMSZ5245BT1G (C513074)** | AEC-Q101 (SZ prefix) | SOD-123, cathode pad 1 (VBAT_PROT), as before |
+| D3 | MDD SS14 (C2480) | **Vishay SS14HE3_B/I (C467991)** | AEC-Q101 (HE3) | SMA, cathode pad 1 (VLOGIC_IN), as before |
+| Q2, Q3 | CJ MMBT3904 (C20526) | **onsemi SMMBT3904LT1G (C84555)** | AEC-Q101 (S prefix) | SOT-23, 1 B / 2 E / 3 C, as before |
+| D26, D27 | CJ BZT52C5V6 (C2119) | **Diodes BZT52C5V6Q-7-F (C260922)** | AEC-Q101 | SOD-123, cathode pad 1 |
+| D25 | MDD SMBJ18A (C168805) | **Bourns SMBJ18A-Q (C1979859)**, GLOBAL | AEC-Q101 | SMB unidirectional, cathode pad 1 (VBAT_PROT) |
+| C2, C5, C7, C13, C41–C43, C66, C67 | Samsung CL21B104KCFNNNE (C28233) | **Murata GCM21BR72A104KA37L (C85866)** | AEC-Q200 | 0805, 100 nF, 100 V, X7R, ±10 % |
+| C1 | Samsung CL10B104KC8NNNC (C15725) | **Murata GCM188R72A104KA64D (C415406)** | AEC-Q200 | 0603, 100 nF, 100 V, X7R, ±10 % |
+| C69, C70 | Samsung CL21B103KCANNNC (C18741) | **Murata GCM21BR72A103KA37L (C161265)** | AEC-Q200 | 0805, 10 nF, 100 V, X7R, ±10 % |
+| D8–D10 | C699107 (delisted by JLCPCB) | **onsemi BAT54T1G (C152458)** | not automotive | SOD-123, cathode pad 1 (+3V3_ALW) |
+| U15, U16 | MDD 74AHCT1G126GV clone (C52140416) | **Nexperia 74AHCT1G126GV,125 (C554572)** | not automotive | SOT753 = SOT-23-5 land, 1 OE / 2 A / 3 GND / 4 Y / 5 VCC |
+
+- **What is not automotive.**
+  - D8–D10 and U15/U16 are genuine-maker replacements, not automotive parts. The automotive
+    versions (onsemi SBAT54T1G C894272, Nexperia 74AHCT1G126GV-Q100) had 0 stock at JLCPCB.
+  - D8–D10 had to change anyway, because C699107 is no longer listed.
+- **D25 is GLOBAL.** JLCPCB holds 3 against 10 needed; the owner approved global sourcing on
+  2026-12-20.
+  - The datasheet rating to confirm: JLCPCB's listing for the Bourns part shows a 24.5 V field and a
+    38 V clamp at 103 A (8/20 µs). The SMBJ18A's 10/1000 µs figure is 29.2 V at 20.6 A.
+  - Confirm on Bourns' sheet that the breakdown band and 10/1000 µs clamp match the SMBJ18A the
+    design was graded on (`datasheets/NEEDED.md`).
+- **Left for revision 2:**
+  - the 1206 100 V MLCCs (C4; C6/C12);
+  - C3/C68 (Panasonic FK, a larger can);
+  - L1 (IHLP…M5A);
+  - the resistors and the logic-side MLCCs.
+- **Rotations:** `ROT_FIX` is keyed by footprint, and no footprint changed, so the rotation list is
+  unchanged (30 parts). The new makers' reel orientation is checked in JLCPCB's placement preview,
+  like every other line.
+- **Cost.**
+  - Parts: about +$0.9 a board.
+  - Fees: three lines move from JLCPCB basic to extended (C28233 → C85866, MMBT3904, SS14), adding
+    about $3 per line per order, so +$9.
+  - Extended lines go from 35 to 38 of 52.

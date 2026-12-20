@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "D:\\Projects\\ESP32MCCAN\\hardware\\mccan.kicad_sch")
-		(date "2026-12-11T15:35:23")
+		(date "2026-12-20T22:51:18")
 		(tool "Eeschema 10.0.2")
 		(sheet
 			(number "1")
@@ -4234,7 +4234,7 @@
 		)
 		(comp
 			(ref "U1")
-			(value "LM5164DDAR")
+			(value "LM5164QDDARQ1")
 			(footprint "Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.62x3.51mm")
 			(description "1A synchronous buck converter with ultra-low IQ, 6V - 100V input, adjustable output voltage, HSOP-8")
 			(fields
@@ -4309,7 +4309,7 @@
 		)
 		(comp
 			(ref "U2")
-			(value "LM5164DDAR")
+			(value "LM5164QDDARQ1")
 			(footprint "Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.62x3.51mm")
 			(description "1A synchronous buck converter with ultra-low IQ, 6V - 100V input, adjustable output voltage, HSOP-8")
 			(fields
