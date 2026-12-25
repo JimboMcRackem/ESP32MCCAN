@@ -110,7 +110,7 @@ board.
 
 | Ref | Part | Pad-to-pad gap |
 |---|---|---|
-| U1, U2 | LM5164DDAR (SOIC-8 EP) | 0.200 mm |
+| U1, U2 | LM5164QDDARQ1 (SOIC-8 EP) | 0.200 mm |
 | U11, U12, U13 | TPS4HC120A (HVSSOP-28 EP) | 0.200 mm |
 | U14 | BTS7008-2EPA (TSDSO-14 EP) | 0.200 mm |
 
@@ -155,16 +155,23 @@ python scripts/gen_fab.py && python scripts/gen_fab.py --check && python scripts
 
 ## 6. Stock
 
-As of 2026-12-11 (`stock.txt`), JLCPCB stocks every line for 5 boards with attrition. Nothing
-needs global sourcing: the last GLOBAL line, U10 (LTC4380HMS-2, C688451, 3 in stock against 7),
-went with the single feed. F1, the new **Littelfuse 0452004.MRL (C99551)**, has 4886 in stock
-against 7 needed.
+As of 2026-12-20, after the automotive drop-ins (`stock.txt`, `check_stock.py` exit 0), JLCPCB
+stocks every line for 5 boards with attrition except two, both GLOBAL:
 
-U1/U2 were another (LM5164QDDARQ1, C2072225, 0 in stock). On 2026-12-11 the owner moved them to
-the non-automotive **LM5164DDAR (C477928)**, the same die in the same package: 1832 in stock
-against 12 needed, so they are an ordinary OK line now. L2 went the same way on 2026-12-11: the
-Würth 7448031002 (C1519839, 0 in stock) became the **7448030509 (C5525308)**, same size and hole
-pattern. **It is the thinnest line: 18 in stock against 10 needed** (then Q13/Q14, SQJ461EP: 41 against 12).
+- **U1/U2, LM5164QDDARQ1 (C2072225): GLOBAL.** JLCPCB has 0 in stock against 12 needed. The owner
+  chose the AEC-Q100 part over the in-stock LM5164DDAR on 2026-12-20, for reliability, and
+  approved global sourcing (2026-12-08, re-confirmed 2026-12-20). Order it through JLCPCB global
+  sourcing (or pre-order) before paying for assembly.
+- **D25, Bourns SMBJ18A-Q (C1979859): GLOBAL.** 3 in stock against 10 needed; the owner approved
+  global sourcing on 2026-12-20 (part-selection.md, "Automotive drop-ins, 2026-12-20").
+
+D8–D10 moved to onsemi BAT54T1G (C152458) when JLCPCB delisted C699107. The thinnest new line
+is C69/C70's Murata GCM21BR72A103KA37L (C161265): 293 in stock against 15 needed. **38 of the 52
+lines are extended parts** (about $3 each per order at JLCPCB); 14 are basic.
+
+U10 (LTC4380HMS-2), the earlier GLOBAL line, went with the single feed. F1, the **Littelfuse
+0452004.MRL (C99551)**, has 9762 in stock against 7. L2, the Würth **7448030509 (C5525308)**, is
+the thinnest stocked line: **18 in stock against 10 needed**.
 
 Stock moves, so re-run `check_stock.py` on the day of the order.
 
