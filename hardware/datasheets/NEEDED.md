@@ -147,7 +147,7 @@ The LTC4380 and IPT008N06NM5LF rows above are history: both went with feed A.
 
 | Part | Datasheet | Needed for |
 |---|---|---|
-| **D25, Bourns SMBJ18A-Q** | Bourns SMBJ-Q series | Breakdown band and 10/1000 µs clamp (29.2 V at 20.6 A assumed); JLCPCB lists a 24.5 V field |
+| ~~D25, Bourns SMBJ18A-Q~~ | **Supplied 2026-12-25 as `smbj_q.pdf`** (Bourns SMBJ-Q series) | Confirmed: AEC-Q101; V<sub>BR</sub> 20.0–22.1 V at 1 mA, V<sub>RWM</sub> 18 V, I<sub>R</sub> 1 µA, V<sub>C</sub> 29.2 V at 20.6 A (10/1000 µs) and 38.0 V at 103 A (8/20 µs), T<sub>J</sub> −55 to 150 °C, cathode band = unidirectional. Same as the SMBJ18A the design was graded on; JLCPCB's 24.5 V field is wrong |
 | D24, onsemi SZMMSZ5245BT1G | onsemi MMSZ52xx | Confirm the 15 V zener and SOD-123 cathode band (graded as MMSZ5245B) |
 | D3, Vishay SS14HE3_B/I | Vishay SS12-SS16 (HE3) | Forward drop at 1 A and SMA land |
 | D26/D27, Diodes BZT52C5V6Q-7-F; Q2/Q3, onsemi SMMBT3904LT1G; D8-D10, onsemi BAT54T1G | maker sheets | Pinout already standard (SOD-123 cathode pad 1; SOT-23 B/E/C), keep on file |
