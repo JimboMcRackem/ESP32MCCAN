@@ -2501,10 +2501,10 @@ copper are untouched, and `lcsc.py` is the only file edited.
   - D8–D10 had to change anyway, because C699107 is no longer listed.
 - **D25 is GLOBAL.** JLCPCB holds 3 against 10 needed; the owner approved global sourcing on
   2026-12-20.
-  - The datasheet rating to confirm: JLCPCB's listing for the Bourns part shows a 24.5 V field and a
-    38 V clamp at 103 A (8/20 µs). The SMBJ18A's 10/1000 µs figure is 29.2 V at 20.6 A.
-  - Confirm on Bourns' sheet that the breakdown band and 10/1000 µs clamp match the SMBJ18A the
-    design was graded on (`datasheets/NEEDED.md`).
+  - **Datasheet confirmed 2026-12-25** (`datasheets/smbj_q.pdf`, Bourns SMBJ-Q): AEC-Q101,
+    V<sub>BR</sub> 20.0–22.1 V, V<sub>RWM</sub> 18 V, V<sub>C</sub> 29.2 V at 20.6 A (10/1000 µs) and
+    38.0 V at 103 A (8/20 µs), T<sub>J</sub> −55 to 150 °C. These are the SMBJ18A figures the design
+    was graded on. The 24.5 V field in JLCPCB's listing does not appear in the datasheet.
 - **Left for revision 2:**
   - the 1206 100 V MLCCs (C4; C6/C12);
   - C3/C68 (Panasonic FK, a larger can);
