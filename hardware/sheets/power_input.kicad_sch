@@ -2244,7 +2244,7 @@
 			(embedded_fonts no)
 		)
 	)
-	(text_box "SINGLE FEED (2026-12-11) -- J1 -> Q13 || Q14 -> VBAT_PROT -> pods, and F1 -> the logic\nOne fused 12 V run feeds the whole board: aux 3 (a 15 A circuit) through a 10 A slow-blow harness fuse,\nboth confirmed by the owner on 2026-12-11 (harness.md).  The bike keeps its own brake light, so losing\nthis board loses aux and the signal lamps but never the brake light.\n  * Q13 || Q14 (SQJ461EP, P-channel) are the reverse-polarity block: DRAIN to FEED_P (J1.1), SOURCE to\n    VBAT_PROT.  R108 (100k) pulls GATE_RP to GND_IN; D24 (15 V Zener, cathode VBAT_PROT, anode GATE_RP)\n    holds VGS inside the +/-20 V rating under a surge.  Two in parallel: at the 7.5 A night load each\n    carries 3.75 A (enclosure.md s.9: one alone runs past 125 C).\n  * D25 (SMBJ18A) on the PROTECTED side, VBAT_PROT to GND_IN, is the board's only TVS.  It clamps 29.2 V at\n    20.6 A (10/1000 us): inside U14's and the TPS4HC120A quads' 35 V load-dump rating.  A sustained\n    overvoltage fails it short, which blows the harness fuse -- the safe way round.  C66 = 100 nF 100 V.\n    D25 is drawn with Device:D_Zener (K / A): the SMBJ18A is unidirectional, D_TVS is the bidirectional symbol.\n  * The pods (U14, outputs sheet) take VBAT_PROT directly.  U14 trips a dead short in microseconds; a\n    partial 10-77 A pod overload may blow the harness fuse instead, which the owner accepts.\n  * F1 (Littelfuse 0452004.MRL, 4 A Nano2 slow-blow) feeds the logic branch: the bucks and the signal lamps,\n    <= 1.2 A.  L2 is a 5 A part and, with the eFuse gone, nothing else would stop a 5-10 A fault behind it\n    (too little to clear the 10 A harness fuse) from cooking L2 and the cross-board feed.  If F1 opens, the\n    logic and lamps go dark and the pods keep their own path.\nQ13/Q14 use the Si7141DP symbol (S = pins 1-3, G = 4, D = 5) because it matches the SQJ461EP PowerPAK SO-8L\nfootprint's five pads; their Value field is SQJ461EP."
+	(text_box "SINGLE FEED (2026-12-11) -- J1 -> Q13 || Q14 -> VBAT_PROT -> pods, and F1 -> the logic\nOne fused 12 V run feeds the whole board: aux 3 (a 15 A circuit) through a 10 A slow-blow harness fuse,\nboth confirmed by the owner on 2026-12-11 (harness.md).  The bike keeps its own brake light, so losing\nthis board loses aux and the signal lamps but never the brake light.\n  * Q13 || Q14 (SQJ461EP, P-channel) are the reverse-polarity block: DRAIN to FEED_P (J1.1), SOURCE to\n    VBAT_PROT.  R108 (100k) pulls GATE_RP to GND_IN; D24 (15 V Zener, cathode VBAT_PROT, anode GATE_RP)\n    holds VGS inside the +/-20 V rating under a surge.  Two in parallel: at the 7.5 A night load each\n    carries 3.75 A (enclosure.md s.9: one alone runs past 125 C).\n  * D25 (SMBJ18A) on the PROTECTED side, VBAT_PROT to GND_IN, is the board's only TVS.  It clamps 29.2 V at\n    20.6 A (10/1000 us): inside U14's and the TPS4HC120A quads' 35 V load-dump rating.  A sustained\n    overvoltage fails it short, which blows the harness fuse -- the safe way round.  C66 = 100 nF 100 V.\n    D25 is drawn with Device:D_Zener (K / A): the SMBJ18A is unidirectional, D_TVS is the bidirectional symbol.\n  * The pods (U14, outputs sheet) take VBAT_PROT directly.  U14 trips a dead short in microseconds; a\n    partial 10-77 A pod overload may blow the harness fuse instead, which the owner accepts.\n  * F1 (Littelfuse 0452003.MRL, 3 A Nano2 slow-blow) feeds the logic branch: the bucks and the signal lamps,\n    <= 1.2 A.  L2 is a 5 A part and, with the eFuse gone, nothing else would stop a 5-10 A fault behind it\n    (too little to clear the 10 A harness fuse) from cooking L2 and the cross-board feed.  If F1 opens, the\n    logic and lamps go dark and the pods keep their own path.\nQ13/Q14 use the Si7141DP symbol (S = pins 1-3, G = 4, D = 5) because it matches the SQJ461EP PowerPAK SO-8L\nfootprint's five pads; their Value field is SQJ461EP."
 		(exclude_from_sim no)
 		(at 240.03 11.43 0)
 		(size 171.45 38.1)
@@ -2264,7 +2264,7 @@
 		)
 		(uuid "1232f413-f5fd-55ad-88d5-4168673f9e30")
 	)
-	(text_box "VALUE NOTES\nF1 = 4 A slow-blow (Littelfuse 452 series, 125 V, 50 A interrupting): above the logic branch's ~1.2 A worst\ncase with margin for start-up, below L2's 5 A rating.\nR2 and R3 = 0R links.  Fit EITHER L2 OR R2+R3, never both -- see the split-ground note.\nD3 = 40 V Schottky feeding the logic rail.  C3 = 220 uF electrolytic bulk; C1 / C2 / C4 / C5 ceramic.\nL1 = 1.5 uH, the series element of the pi filter; L2 = the common-mode choke."
+	(text_box "VALUE NOTES\nF1 = 3 A slow-blow (Littelfuse 452 series, 125 V; 300 A interrupting at 32 V DC).  The ~1.2 A worst case is\n56 % of its 85 C continuous rating (x0.75 x0.95); a 6 A fault (200 %) opens it in 1-60 s, where 4 A could hold.\nR2 and R3 = 0R links.  Fit EITHER L2 OR R2+R3, never both -- see the split-ground note.\nD3 = 40 V Schottky feeding the logic rail.  C3 = 220 uF electrolytic bulk; C1 / C2 / C4 / C5 ceramic.\nL1 = 1.5 uH, the series element of the pi filter; L2 = the common-mode choke."
 		(exclude_from_sim no)
 		(at 240.03 69.85 0)
 		(size 171.45 13.97)
@@ -2282,7 +2282,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "795439a2-3ebd-52a1-8e86-7e2f88459b80")
+		(uuid "6177cdfa-fa9c-5d71-9035-05abaa347ed2")
 	)
 	(text_box "SYMBOL AND PIN-NUMBER NOTES (this sheet was authored as text, not drawn in the GUI)\nL2 uses mccan_parts:CM_CHOKE_4T, not Device:L_Coupled.  Winding A is pins 1-4 and carries the FEED\n(VBAT_FUSED -> VBAT_F); winding B is pins 2-3 and carries the RETURN (GND_IN -> GND).  L_Coupled numbers\nthe same part 1-2 / 3-4, and using it here shorted the feed to GND through a winding.\nIn the KiCad 10 Device library a diode's pin 1 is the CATHODE (K) and pin 2 is the ANODE (A), and the\nunrotated symbol draws the cathode on the LEFT.  Check polarity by the K / A pin names, not by pin-number\nhabits carried over from KiCad 9 or earlier."
 		(exclude_from_sim no)
@@ -4665,7 +4665,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "0452004.MRL"
+		(property "Value" "0452003.MRL"
 			(at 138.43 73.66 90)
 			(show_name no)
 			(do_not_autoplace no)

@@ -50,7 +50,7 @@ CURRENT = {   # net -> amps the pours must carry
 # of the net's pour, graded at the branch's own current instead of the net's.
 BRANCH = {   # net -> [(horiz, lo, hi, amps, label)]
     # F1 pad 1 sits on a tongue of the F.Cu source pour west of Q13 (layout_pcb.VBATB_SRC);
-    # only the logic tap (F1's 4 A) flows along it.  The pods' 6.4 A leaves by the vias at Q13.
+    # only the logic tap flows along it, graded at 4 A (above F1's 3 A).  The pods' 6.4 A leaves by the vias at Q13.
     "VBAT_PROT": [(False, 104.0, 107.0, 4.0, "F1 tap")],
     # Between R_IN (east edge x 62.0) and R_B (west edge x 99.8) the only GND_IN pour is the
     # EMC corridors under the pre-choke runs (layout_pcb.CORRIDORS).  They lie in parallel with

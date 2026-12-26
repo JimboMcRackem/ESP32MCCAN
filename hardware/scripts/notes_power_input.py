@@ -60,7 +60,7 @@ this board loses aux and the signal lamps but never the brake light.
     D25 is drawn with Device:D_Zener (K / A): the SMBJ18A is unidirectional, D_TVS is the bidirectional symbol.
   * The pods (U14, outputs sheet) take VBAT_PROT directly.  U14 trips a dead short in microseconds; a
     partial 10-77 A pod overload may blow the harness fuse instead, which the owner accepts.
-  * F1 (Littelfuse 0452004.MRL, 4 A Nano2 slow-blow) feeds the logic branch: the bucks and the signal lamps,
+  * F1 (Littelfuse 0452003.MRL, 3 A Nano2 slow-blow) feeds the logic branch: the bucks and the signal lamps,
     <= 1.2 A.  L2 is a 5 A part and, with the eFuse gone, nothing else would stop a 5-10 A fault behind it
     (too little to clear the 10 A harness fuse) from cooking L2 and the cross-board feed.  If F1 opens, the
     logic and lamps go dark and the pods keep their own path.
@@ -77,8 +77,8 @@ unrotated symbol draws the cathode on the LEFT.  Check polarity by the K / A pin
 habits carried over from KiCad 9 or earlier.""")
 
 _box("right", """VALUE NOTES
-F1 = 4 A slow-blow (Littelfuse 452 series, 125 V, 50 A interrupting): above the logic branch's ~1.2 A worst
-case with margin for start-up, below L2's 5 A rating.
+F1 = 3 A slow-blow (Littelfuse 452 series, 125 V; 300 A interrupting at 32 V DC).  The ~1.2 A worst case is
+56 % of its 85 C continuous rating (x0.75 x0.95); a 6 A fault (200 %) opens it in 1-60 s, where 4 A could hold.
 R2 and R3 = 0R links.  Fit EITHER L2 OR R2+R3, never both -- see the split-ground note.
 D3 = 40 V Schottky feeding the logic rail.  C3 = 220 uF electrolytic bulk; C1 / C2 / C4 / C5 ceramic.
 L1 = 1.5 uH, the series element of the pi filter; L2 = the common-mode choke.""")

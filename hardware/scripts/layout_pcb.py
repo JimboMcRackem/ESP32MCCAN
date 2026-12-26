@@ -99,22 +99,30 @@ NETCLASSES = [
 #   y 50  |                           | TP bank 1   |  MCU support                   |---------|
 #         |                           | outputs     |                                | TP bk 2 |
 #         |                           | U11-U13     |  CAN (U6 L6 D6)  |  feed + aux (U14 ...)   |
-#   y 97  |      |    J3    |   J4   |  J5  | J8 |   J10   | J1 |   J11   |  <- cable edge
+#   y 97  |J12|   J3    |J13|  J4  |  J5  | J8 |   J10   | J1 |   J11   |  <- cable edge
 #
-# CABLE ROW.  One row fits: seven tail courtyards (eight until J9, the second feed, went with the
-# single feed on 2026-12-11; the left end is free since) inside the 123.1 mm between the bottom
-# mounting holes' courtyards (28.45 .. 151.55), so no stagger is needed.
+# CABLE ROW.  One row fits: nine tail courtyards inside the 123.1 mm between the bottom mounting
+# holes' courtyards (28.45 .. 151.55), so no stagger is needed.  Lamp trunks (2026-12-26): two
+# 7-core trailer cables, 6 x 1.0 + 1 x 2.0 mm2.  Front trunk = J12 (2.0 mm2 return) + J3
+# (4 x 1.0 mm2); rear trunk = J13 (2.0 mm2 return) + J4 + J5 (3 x 1.0 mm2 each).  All five
+# lamp tails are project footprints (gen_fp_tails.py): KiCad's 1 mm2 / 2 mm2 holes with the relief
+# loop cut to 12.6 / 12.0 mm, so their pads sit at y 104.4 / 105.0, off the In3 logic feed along
+# y 101 (stock spacing put them at 100.8 / 93.6, on top of it).  The lamp group spans 28.70 ..
+# 91.10 against J8's courtyard at 91.6: 0.5 mm spare.  J8, J10, J1 and J11 did not move.
 # Every tail is at rot 0, which puts its strain-relief holes (local +y) at the cable edge:
 # all relief holes sit on y = TAIL_RELIEF_Y, 3 mm in from the edge.  Order, left to right:
-# front | rear 1, rear 2 (one 7-core cable, so adjacent: one gland) | CAN | pod L, the feed J1,
+# front trunk | rear trunk (each one 7-core cable, adjacent: one gland each) | CAN | pod L, the feed J1,
 # pod R (the feed between its two big loads keeps both 3.2 A paths short).  J1 sits where feed
 # B's J9 was, so the pods' copper is unchanged.
 TAIL_RELIEF_Y = Y1 - 3.0
 _R15, _R10, _R05 = 18.0, 16.2, 12.6       # relief-hole offset from pad 1, by wire gauge
+_T10, _T20 = 12.6, 12.0                   # the lamp trunks' short-relief tails (gen_fp_tails.py)
 CABLE_ROW = [  # ref, x of pad 1 (origin), relief offset
-    ("J3", 40.90, _R05),
-    ("J4", 63.00, _R05),
-    ("J5", 80.50, _R05),
+    ("J12", 31.40, _T20),   # courtyard 28.70 .. 34.10
+    ("J3", 36.50, _T10),    # 34.40 .. 54.80
+    ("J13", 57.80, _T20),   # 55.10 .. 60.50
+    ("J4", 62.90, _T10),    # 60.80 .. 75.80
+    ("J5", 78.20, _T10),    # 76.10 .. 91.10
     ("J8", 93.40, _R05),
     ("J10", 102.00, _R10),
     ("J1", 122.65, _R15),
@@ -161,7 +169,7 @@ PLACE.update({
     # sits inside R_B, below the feed pours.
     "D24": (110.0, 91.6, 0),
     "R108": (113.0, 94.3, 270),
-    # F1, the logic branch's 4 A fuse (2026-12-11), beside Q13/Q14's source pour.  Rot 90: pad 1
+    # F1, the logic branch's fuse (2026-12-11; 3 A since 2026-12-25), beside Q13/Q14's source pour.  Rot 90: pad 1
     # (VBAT_PROT) south, inside an extension of that pour; pad 2 (VBAT_FUSED) north, onto three
     # vias to the In3 logic feed.  West of it the POD_L In2 trunk (x 101-103) leaves no room for vias.
     "F1": (105.2, 89.5, 90),
@@ -541,8 +549,8 @@ _buck("b3", 68.0, ("U1", "L4", "C7", "C6", "C8", "C10", "C11", "R4", "R6", "R5",
 _buck("b5", 83.3, ("U2", "L5", "C13", "C12", "C14", "C16", "C17", "R7", "R9", "R8", "C15", "R18",
                    "C29"), "VBAT", "SW_5V", _u2_extra)
 
-# ---- THE LOGIC BRANCH (single feed, 2026-12-11).  F1 (4 A slow-blow, beside Q13/Q14) -> the
-# In3 logic feed -> L2 -> L1 -> VBAT.  Everything from F1 to L1 is sized for F1's 4 A (2.43 mm):
+# ---- THE LOGIC BRANCH (single feed, 2026-12-11).  F1 (3 A slow-blow, beside Q13/Q14) -> the
+# In3 logic feed -> L2 -> L1 -> VBAT.  Everything from F1 to L1 is sized for 4 A, above F1's 3 A (2.43 mm):
 # a fault under 4 A behind L2 holds F1 indefinitely, so this copper must carry it.  The return,
 # L2 winding B -> J1.2, runs on B.Cu and In3 together (2 x 2.0 mm, the most the y 93.4-95.4
 # band between the outputs' via rows takes).

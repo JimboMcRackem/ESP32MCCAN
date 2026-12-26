@@ -59,7 +59,7 @@ each unit's maximum, which would make that budget conservative.
 
 | EL360 wire | Function | Board channel |
 |---|---|---|
-| Black | Negative | Shared rear return, J4 pin 4 |
+| Black | Negative | Shared rear return: the rear trunk's 2.0 mm² core, J13 (J4 pin 4 until 2026-12-26) |
 | Grey | Running light | `RL_DRL` / `RR_DRL` |
 | Red | Brake | `RL_BRK` / `RR_BRK` |
 | Yellow | Indicator | `RL_IND` / `RR_IND` |
@@ -276,14 +276,15 @@ loom from 14 wires to 12.
 
 | Connector | Pins | Contents |
 |---|---|---|
-| Front | 5 | 2× DRL, 2× IND, 1 shared return (333 mA worst case with EL359). **Left unwired until EL359 is fitted**; J3 stays on the board |
-| Rear | 7 | 2× DRL, 2× IND, 2× BRK, 1 shared return (333 mA worst case). **One 7-core cable through one gland, landed on the board as two tails**: J4 (4 pins: `RL_DRL`, `RL_IND`, `RL_BRK`, return) and J5 (3 pins: `RR_DRL`, `RR_IND`, `RR_BRK`), because KiCad's wire-relief footprints stop at 1×06. The return stays single |
+| Front | 5 (of 7) | 2× DRL, 2× IND, 1 shared return (333 mA worst case with EL359). **Front trunk (2026-12-26): one 7-core trailer cable** (6 × 1.0 + 1 × 2.0 mm², 8.3 mm sheath) through one gland, landed as J3 (4 × 1.0 mm²: `FL_DRL`, `FL_IND`, `FR_DRL`, `FR_IND`) and J12 (the 2.0 mm² return). Two cores spare, cut back and sealed |
+| Rear | 7 | 2× DRL, 2× IND, 2× BRK, 1 shared return (333 mA worst case). **Rear trunk (2026-12-26): one 7-core trailer cable** (as above) through one gland, landed as J4 (`RL_DRL`, `RL_IND`, `RL_BRK`), J5 (`RR_DRL`, `RR_IND`, `RR_BRK`), both 1.0 mm², and J13 (the 2.0 mm² return). The return stays single |
 | Pods | 4 per pod | per pod: +12 V (red, with yellow spliced to it), return (black), PWM (blue). Corrected 2026-12-02. Pod returns do **not** share with signal returns or the logic ground |
 | CAN | 2 | CAN H / CAN L |
 | Feed | 2 | aux circuit +, − — **single feed since 2026-12-11:** everything (both pods, logic, signal lamps) on the 15 A aux 3 behind a 10 A slow-blow, 7.5 A worst case (§4.1.1). Until then two feeds: feed A (logic and signals, aux 1 or 2) and feed B (the pods, aux 3) |
 
-(Board references, 2026-12-11: Feed J1, Front J3 (5 pins), Rear J4 + J5, CAN J8, pods J10 / J11.
-J9, feed B's tail, went with the single feed; J1 took its place on the board.)
+(Board references, 2026-12-26: Feed J1, Front J3 + J12, Rear J4 + J5 + J13, CAN J8, pods J10 / J11.
+J9, feed B's tail, went with the single feed; J1 took its place on the board. Each trunk splits at a
+breakout near its lamps into Sumitomo MT 090 joints and the lamps' own 1.0 mm² drops; `hardware/docs/harness.md` §2.)
 
 (Shared-return currents are two units at the listed 2 W each: 2 × 0.167 A = 333 mA. That is each
 unit's headline figure, so it assumes 2 W is the unit's total. Re-check it against the §9.2
@@ -312,7 +313,7 @@ defect.
              VBAT_PROT
         +--------+-------------------------------+
         |                                        v
-   [F1 4 A slow-blow]                    +------------------+
+   [F1 3 A slow-blow]                    +------------------+
         |                                | U14 BTS7008-2EPA |  AUX_L, AUX_R: 3.2 A each,
    L2 common-mode, L1 pi                 | per-channel limit|  pod returns on GND_IN,
         |                                +------------------+  connector side of L2
@@ -406,14 +407,14 @@ continuous load, and the fuse is 133% of the load, inside the 120% rule above.
 - **On the board** (`power_input` sheet): J1 is the only feed. Q13 ∥ Q14 (SQJ461EP, about 3.75 A
   and 0.36 W each, hot) do reverse polarity, with D24 clamping their gate and R108 pulling it down.
   One SMBJ18A (D25) is the only clamp on `VBAT_PROT`. The pods take `VBAT_PROT` straight to U14.
-  The logic takes it through **F1, a 4 A slow-blow** (Littelfuse Nano2 0452004.MRL), then L2
+  The logic takes it through **F1, a 3 A slow-blow** (Littelfuse Nano2 0452003.MRL; 4 A until 2026-12-25), then L2
   (common-mode) and L1 (pi) to `VBAT`.
 - **Fault containment now.** A pod short is held by U14's per-channel overload protection (its
   77–99 A trip and thermal shutdown). There is no firmware latch on the pods: PR #21's latch-off
   covers the TPS4HC120 signal outputs only, and U14's IS line has no GPIO. A pod overload below
   U14's trip but above 10 A can blow the harness fuse (bring-up bench test). A hard fault on the
-  logic branch blows F1. F1 does not fully protect L2 (5 A): a 4 A slow-blow can carry 4–6 A for
-  minutes to an hour, so a 4–6 A fault can persist. A fault on the feed's own copper ahead of F1 and U14
+  logic branch blows F1. At 3 A, a 4–6 A fault is 133–200 % of F1's rating and
+  opens it (1–60 s at 200 %); the 4 A part held at least 4 h at 100 %, so it was changed (owner, 2026-12-25). A fault on the feed's own copper ahead of F1 and U14
   blows the 10 A harness fuse and takes the whole board down; with the bike's brake light
   retained, that residue is accepted. F1 guards the main branch only: the traces beyond VBAT
   rely on their own limits (the quads' ILIM, the bucks' switch limits).
@@ -547,7 +548,7 @@ deep-sleep path stops being load-bearing.
 ### 4.2 Carried forward from plan3
 
 Proven, and reused without redesign (**except the input protection: since 2026-12-11 it is two
-P-FETs, one SMBJ18A and a 4 A fuse on the logic branch, not the LTC4380, §4.1.1**): **LTC4380 +
+P-FETs, one SMBJ18A and a 3 A fuse on the logic branch, not the LTC4380, §4.1.1**): **LTC4380 +
 2 FETs** input protection (reverse polarity, overcurrent), **24 V TVS**, **π + common-mode filter**, **3V3 buck** producing `+3V3_ALW`,
 **gated `+5V`**, **TJA1042T/3** with hardware-enforced listen-only, and **deep sleep with EXT1
 wake on bus activity**.
@@ -849,7 +850,7 @@ These are verification items, not assumptions. Each names who or what can settle
    capacitive-load rating (§4.4). **Needs a shunt and the scope (kit in hand).** The switch must
    also carry the pod's 150 Hz pulsed draw: about 3.2 A peaks at any duty (§2.2.1).
 
-2a. **WITHDRAWN 2026-12-11: there is no eFuse on the single feed** (§4.1.1). F1 (4 A slow-blow)
+2a. **WITHDRAWN 2026-12-11: there is no eFuse on the single feed** (§4.1.1). F1 (3 A slow-blow)
    protects the logic branch instead. Kept for the record:
    **Re-size the feed-A current limit.** The LTC4380's sense resistor `R100` (5.6 mΩ) sets
    50 mV / 5.6 mΩ ≈ 9 A (LTC4380 VSNS 45–55 mV), behind feed A's 4 A fuse, so the limit can

@@ -183,12 +183,16 @@ MCU_PADS = {  # D2: bare net -> U5 pad
 
 HARNESS = {  # D5: ref -> (footprint, [net per pin 1..n])
     "J1": ("SolderWire-1.5sqmm_1x02_P6mm_D1.7mm_OD3mm_Relief", ["FEED_P", "GND_IN"]),
-    "J3": ("SolderWire-0.5sqmm_1x05_P4.6mm_D0.9mm_OD2.1mm_Relief",
-           ["FL_DRL", "FL_IND", "FR_DRL", "FR_IND", "GND"]),
-    "J4": ("SolderWire-0.5sqmm_1x04_P4.6mm_D0.9mm_OD2.1mm_Relief",
-           ["RL_DRL", "RL_IND", "RL_BRK", "GND"]),
-    "J5": ("SolderWire-0.5sqmm_1x03_P4.6mm_D0.9mm_OD2.1mm_Relief",
+    # Lamp trunks (2026-12-26): two 7-core trailer cables, 6 x 1.0 + 1 x 2.0 mm2; the 2.0 mm2
+    # core is each trunk's return, on its own tail.
+    "J3": ("MCCAN_SolderWire-1sqmm_1x04_P5.4mm_D1.4mm_OD2.7mm_Relief12.6mm",
+           ["FL_DRL", "FL_IND", "FR_DRL", "FR_IND"]),
+    "J12": ("MCCAN_SolderWire-2sqmm_1x01_D2mm_OD3.9mm_Relief12mm", ["GND"]),
+    "J4": ("MCCAN_SolderWire-1sqmm_1x03_P5.4mm_D1.4mm_OD2.7mm_Relief12.6mm",
+           ["RL_DRL", "RL_IND", "RL_BRK"]),
+    "J5": ("MCCAN_SolderWire-1sqmm_1x03_P5.4mm_D1.4mm_OD2.7mm_Relief12.6mm",
            ["RR_DRL", "RR_IND", "RR_BRK"]),
+    "J13": ("MCCAN_SolderWire-2sqmm_1x01_D2mm_OD3.9mm_Relief12mm", ["GND"]),
     # Aux stage (2026-11-13): one 4-core tail per pod.  Pin 4 is blue, unconnected until its
     # role is measured (spec 9.1 item 1).
     "J10": ("SolderWire-1sqmm_1x04_P5.4mm_D1.4mm_OD2.7mm_Relief",
@@ -361,12 +365,12 @@ def chk_c66(nl):
 
 
 def chk_f1(nl):
-    """F1, 4 A slow-blow, is the logic branch's only overcurrent element (2026-12-11)."""
+    """F1, 3 A slow-blow (4 A until 2026-12-25), is the logic branch's only overcurrent element (2026-12-11)."""
     if not has_part(nl, "F1"):
-        return ["F1 (4 A slow-blow, VBAT_PROT -> VBAT_FUSED) is not in the netlist"]
+        return ["F1 (3 A slow-blow, VBAT_PROT -> VBAT_FUSED) is not in the netlist"]
     f = []
-    if not value_is(nl, "F1", "0452004.MRL"):
-        f.append("F1 value is %r, want 0452004.MRL" % nl.parts["F1"].value)
+    if not value_is(nl, "F1", "0452003.MRL"):
+        f.append("F1 value is %r, want 0452003.MRL" % nl.parts["F1"].value)
     if set(nl.part_pins["F1"].values()) != {"VBAT_PROT", "VBAT_FUSED"}:
         f.append("F1 should sit between VBAT_PROT and VBAT_FUSED, found %s"
                  % sorted(nl.part_pins["F1"].items()))

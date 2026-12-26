@@ -95,7 +95,7 @@ for lid in ("Device:C", "Device:C_Polarized", "Device:D_Schottky", "Device:D_Zen
             "power:GND"):
     LIBS.append(from_schematic("power_input.kicad_sch", lid))
 CONN = {}
-for n in (2, 3, 4, 5):
+for n in (1, 2, 3, 4, 5):
     blk = from_library(os.path.join(STOCK, "Connector.kicad_sym"), "Conn_01x%02d_Pin" % n,
                        "Connector:Conn_01x%02d_Pin" % n)
     LIBS.append(blk)
@@ -349,13 +349,22 @@ for k, (ref, sx, fns) in enumerate(CHIPS):
     _, b = vpart("R%d" % (62 + k), "Device:R", quadpins.R_ILIM, xcl, round(yt + 5.08, 4)); gnd(*b)
 
 # ================================================================ BLOCK D: harness tails (D5)
-# Soldered wire tails, not connectors: the Superseal joints are out on the harness.
-TAILS = [("J3", ["FL_DRL", "FL_IND", "FR_DRL", "FR_IND", "GND"], "FRONT tail",
-          "Soldered wire tail, front run: FL/FR DRL and indicator, shared return"),
-         ("J4", ["RL_DRL", "RL_IND", "RL_BRK", "GND"], "REAR tail 1 (7-core)",
-          "Soldered wire tail, rear 7-core run part 1: RL DRL/indicator/brake, shared return"),
-         ("J5", ["RR_DRL", "RR_IND", "RR_BRK"], "REAR tail 2 (7-core)",
-          "Soldered wire tail, rear 7-core run part 2: RR DRL/indicator/brake"),
+# Soldered wire tails, not connectors: the MT 090 joints are out on the harness, near the lamps.
+# Lamp trunks (owner, 2026-12-26): one 7-core trailer cable to the front pair and one to the rear
+# pair, 6 x 1.0 mm2 + 1 x 2.0 mm2, 8.3 mm sheath.  The 2.0 mm2 core is each trunk's return, on its
+# own 1-pin tail (J12 front, J13 rear) because no relief footprint mixes hole sizes.  The front
+# trunk uses 5 cores; its two spare 1.0 mm2 cores are cut back and sealed at both ends.
+# (name, nets, value, description)
+TAILS = [("J3", ["FL_DRL", "FL_IND", "FR_DRL", "FR_IND"], "FRONT trunk (7-core)",
+          "Soldered wire tail, front 7-core trunk: FL/FR DRL and indicator, 1.0 mm2"),
+         ("J12", ["GND"], "FRONT return (2.0 mm2)",
+          "Soldered wire tail, front 7-core trunk: the 2.0 mm2 return core"),
+         ("J4", ["RL_DRL", "RL_IND", "RL_BRK"], "REAR trunk 1 (7-core)",
+          "Soldered wire tail, rear 7-core trunk part 1: RL DRL/indicator/brake, 1.0 mm2"),
+         ("J5", ["RR_DRL", "RR_IND", "RR_BRK"], "REAR trunk 2 (7-core)",
+          "Soldered wire tail, rear 7-core trunk part 2: RR DRL/indicator/brake, 1.0 mm2"),
+         ("J13", ["GND"], "REAR return (2.0 mm2)",
+          "Soldered wire tail, rear 7-core trunk: the 2.0 mm2 return core"),
          ("J8", ["CANH", "CANL"], "CAN pigtail -> SS1.0 2w",
           "Soldered wire tail, 22 AWG twisted pair -- keep the twist to the pads")]
 TX, ty = 279.4, 63.5
@@ -374,7 +383,7 @@ for jref, nets, val, desc in TAILS:
             w(p, (round(TX + 20.32, 4), p[1])); hlab(net, "bidirectional", round(TX + 20.32, 4), p[1], 0)
         else:
             w(p, (round(TX + 20.32, 4), p[1])); lab(net, round(TX + 20.32, 4), p[1])
-    ty = round(ty + 38.1, 4)
+    ty = round(ty + (20.32 if n == 1 else 30.48), 4)
 
 # ================================================================ BLOCK E: aux stage
 # 2026-11-13, docs/superpowers/specs/2026-11-13-aux-stage-design.md.
@@ -605,12 +614,14 @@ holds the buffer's output clamp current inside IOK = 20 mA even with +5V off (6 
 connectors: yellow likely carries the main-beam current).  Pad 2 -> black.  Pad 3 -> blue.  Pad 4 (J10.4, J11.4) not connected.""")
 
 note("""|HARNESS TAILS (D5) -- SOLDERED WIRE, NOT CONNECTORS
-J3 front: FL_DRL, FL_IND, FR_DRL, FR_IND, GND.  J4 rear part 1: RL_DRL, RL_IND, RL_BRK, GND.
-J5 rear part 2: RR_DRL, RR_IND, RR_BRK.  J8: CAN twisted pair.""",
-"""J4 and J5 are one 7-core cable through one gland, split across two tails only because KiCad's
-Connector_Wire relief footprints stop at 1x06; the 7-core run has one return (spec 3.1), on J4.
-The Superseal joints sit out on the harness.  The _Relief footprints' second, unplated hole per
-conductor is the strain relief: nothing else mechanically restrains these wires.""")
+Front trunk: J3 (1.0 mm2) FL_DRL, FL_IND, FR_DRL, FR_IND + J12 (2.0 mm2) GND.  Two cores spare.
+Rear trunk: J4 (1.0 mm2) RL_DRL, RL_IND, RL_BRK + J5 (1.0 mm2) RR_DRL, RR_IND, RR_BRK + J13 (2.0 mm2) GND.
+J8: CAN twisted pair.""",
+"""Each trunk is one 7-core trailer cable (6 x 1.0 + 1 x 2.0 mm2, 8.3 mm sheath) through one gland; it
+splits across tails only because KiCad's relief footprints have one hole size each.  The 2.0 mm2 core
+is the trunk's return.  Spare front cores: cut back and sealed at both ends.  The MT 090 joints sit
+out on the harness, near the lamps.  The _Relief footprints' second, unplated hole per conductor is
+the strain relief: nothing else mechanically restrains these wires.""")
 
 # ================================================================ emit
 def fs(x):

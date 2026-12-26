@@ -1971,6 +1971,12 @@ def frozen_routes(netidx):
     doc = json.load(io.open(FROZEN, encoding="utf-8"))
     nets = doc.get("nets", {})
     drop = set(getattr(L, "FROZEN_DROP", ()))
+    # route_external.py --only: the nets being re-routed are left out of its input board.
+    extra = set(n for n in os.environ.get("FROZEN_DROP_EXTRA", "").split(",") if n)
+    if extra:
+        print("  WARNING: FROZEN_DROP_EXTRA is set; leaving out the frozen copper of: %s"
+              % ", ".join(sorted(extra)))
+    drop |= extra
     out, nseg, nvia, missing, dropped = [], 0, 0, [], []
     for name in sorted(nets):
         if name in drop:

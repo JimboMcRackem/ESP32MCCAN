@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "D:\\Projects\\ESP32MCCAN\\hardware\\mccan.kicad_sch")
-		(date "2026-12-20T22:51:18")
+		(date "2026-12-26T00:33:55")
 		(tool "Eeschema 10.0.2")
 		(sheet
 			(number "1")
@@ -734,7 +734,7 @@
 		)
 		(comp
 			(ref "F1")
-			(value "0452004.MRL")
+			(value "0452003.MRL")
 			(footprint "Fuse:Fuse_Littelfuse-NANO2-451_453")
 			(fields
 				(field
@@ -5302,22 +5302,22 @@
 		)
 		(comp
 			(ref "J3")
-			(value "FRONT tail")
-			(footprint "Connector_Wire:SolderWire-0.5sqmm_1x05_P4.6mm_D0.9mm_OD2.1mm_Relief")
-			(description "Soldered wire tail, front run: FL/FR DRL and indicator, shared return")
+			(value "FRONT trunk (7-core)")
+			(footprint "mccan:MCCAN_SolderWire-1sqmm_1x04_P5.4mm_D1.4mm_OD2.7mm_Relief12.6mm")
+			(description "Soldered wire tail, front 7-core trunk: FL/FR DRL and indicator, 1.0 mm2")
 			(fields
 				(field
-					(name "Footprint") "Connector_Wire:SolderWire-0.5sqmm_1x05_P4.6mm_D0.9mm_OD2.1mm_Relief")
+					(name "Footprint") "mccan:MCCAN_SolderWire-1sqmm_1x04_P5.4mm_D1.4mm_OD2.7mm_Relief12.6mm")
 				(field
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Soldered wire tail, front run: FL/FR DRL and indicator, shared return")
+					(name "Description") "Soldered wire tail, front 7-core trunk: FL/FR DRL and indicator, 1.0 mm2")
 			)
 			(libsource
 				(lib "Connector")
-				(part "Conn_01x05_Pin")
-				(description "Generic connector, single row, 01x05, script generated")
+				(part "Conn_01x04_Pin")
+				(description "Generic connector, single row, 01x04, script generated")
 			)
 			(property
 				(name "Sheetname")
@@ -5359,31 +5359,28 @@
 						(pin
 							(num "4")
 						)
-						(pin
-							(num "5")
-						)
 					)
 				)
 			)
 		)
 		(comp
 			(ref "J4")
-			(value "REAR tail 1 (7-core)")
-			(footprint "Connector_Wire:SolderWire-0.5sqmm_1x04_P4.6mm_D0.9mm_OD2.1mm_Relief")
-			(description "Soldered wire tail, rear 7-core run part 1: RL DRL/indicator/brake, shared return")
+			(value "REAR trunk 1 (7-core)")
+			(footprint "mccan:MCCAN_SolderWire-1sqmm_1x03_P5.4mm_D1.4mm_OD2.7mm_Relief12.6mm")
+			(description "Soldered wire tail, rear 7-core trunk part 1: RL DRL/indicator/brake, 1.0 mm2")
 			(fields
 				(field
-					(name "Footprint") "Connector_Wire:SolderWire-0.5sqmm_1x04_P4.6mm_D0.9mm_OD2.1mm_Relief")
+					(name "Footprint") "mccan:MCCAN_SolderWire-1sqmm_1x03_P5.4mm_D1.4mm_OD2.7mm_Relief12.6mm")
 				(field
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Soldered wire tail, rear 7-core run part 1: RL DRL/indicator/brake, shared return")
+					(name "Description") "Soldered wire tail, rear 7-core trunk part 1: RL DRL/indicator/brake, 1.0 mm2")
 			)
 			(libsource
 				(lib "Connector")
-				(part "Conn_01x04_Pin")
-				(description "Generic connector, single row, 01x04, script generated")
+				(part "Conn_01x03_Pin")
+				(description "Generic connector, single row, 01x03, script generated")
 			)
 			(property
 				(name "Sheetname")
@@ -5422,26 +5419,23 @@
 						(pin
 							(num "3")
 						)
-						(pin
-							(num "4")
-						)
 					)
 				)
 			)
 		)
 		(comp
 			(ref "J5")
-			(value "REAR tail 2 (7-core)")
-			(footprint "Connector_Wire:SolderWire-0.5sqmm_1x03_P4.6mm_D0.9mm_OD2.1mm_Relief")
-			(description "Soldered wire tail, rear 7-core run part 2: RR DRL/indicator/brake")
+			(value "REAR trunk 2 (7-core)")
+			(footprint "mccan:MCCAN_SolderWire-1sqmm_1x03_P5.4mm_D1.4mm_OD2.7mm_Relief12.6mm")
+			(description "Soldered wire tail, rear 7-core trunk part 2: RR DRL/indicator/brake, 1.0 mm2")
 			(fields
 				(field
-					(name "Footprint") "Connector_Wire:SolderWire-0.5sqmm_1x03_P4.6mm_D0.9mm_OD2.1mm_Relief")
+					(name "Footprint") "mccan:MCCAN_SolderWire-1sqmm_1x03_P5.4mm_D1.4mm_OD2.7mm_Relief12.6mm")
 				(field
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Soldered wire tail, rear 7-core run part 2: RR DRL/indicator/brake")
+					(name "Description") "Soldered wire tail, rear 7-core trunk part 2: RR DRL/indicator/brake, 1.0 mm2")
 			)
 			(libsource
 				(lib "Connector")
@@ -5667,6 +5661,114 @@
 						)
 						(pin
 							(num "4")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J12")
+			(value "FRONT return (2.0 mm2)")
+			(footprint "mccan:MCCAN_SolderWire-2sqmm_1x01_D2mm_OD3.9mm_Relief12mm")
+			(description "Soldered wire tail, front 7-core trunk: the 2.0 mm2 return core")
+			(fields
+				(field
+					(name "Footprint") "mccan:MCCAN_SolderWire-2sqmm_1x01_D2mm_OD3.9mm_Relief12mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Soldered wire tail, front 7-core trunk: the 2.0 mm2 return core")
+			)
+			(libsource
+				(lib "Connector")
+				(part "Conn_01x01_Pin")
+				(description "Generic connector, single row, 01x01, script generated")
+			)
+			(property
+				(name "Sheetname")
+				(value "outputs")
+			)
+			(property
+				(name "Sheetfile")
+				(value "sheets/outputs.kicad_sch")
+			)
+			(property
+				(name "exclude_from_bom")
+			)
+			(property
+				(name "ki_keywords")
+				(value "connector")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Connector*:*_1x??_*")
+			)
+			(sheetpath
+				(names "/outputs/")
+				(tstamps "/4008c412-efce-41fb-837c-ba7220a4d335/")
+			)
+			(tstamps "908daf3a-0da1-5d7c-a322-5824d6dd4d9d")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J13")
+			(value "REAR return (2.0 mm2)")
+			(footprint "mccan:MCCAN_SolderWire-2sqmm_1x01_D2mm_OD3.9mm_Relief12mm")
+			(description "Soldered wire tail, rear 7-core trunk: the 2.0 mm2 return core")
+			(fields
+				(field
+					(name "Footprint") "mccan:MCCAN_SolderWire-2sqmm_1x01_D2mm_OD3.9mm_Relief12mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Soldered wire tail, rear 7-core trunk: the 2.0 mm2 return core")
+			)
+			(libsource
+				(lib "Connector")
+				(part "Conn_01x01_Pin")
+				(description "Generic connector, single row, 01x01, script generated")
+			)
+			(property
+				(name "Sheetname")
+				(value "outputs")
+			)
+			(property
+				(name "Sheetfile")
+				(value "sheets/outputs.kicad_sch")
+			)
+			(property
+				(name "exclude_from_bom")
+			)
+			(property
+				(name "ki_keywords")
+				(value "connector")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Connector*:*_1x??_*")
+			)
+			(sheetpath
+				(names "/outputs/")
+				(tstamps "/4008c412-efce-41fb-837c-ba7220a4d335/")
+			)
+			(tstamps "a4d83116-ef82-59f3-950d-5569f9b1dc0a")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
 						)
 					)
 				)
@@ -10088,6 +10190,35 @@
 	(libparts
 		(libpart
 			(lib "Connector")
+			(part "Conn_01x01_Pin")
+			(description "Generic connector, single row, 01x01, script generated")
+			(footprints
+				(fp "Connector*:*_1x??_*")
+			)
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "Conn_01x01_Pin")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Generic connector, single row, 01x01, script generated")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "Pin_1")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Connector")
 			(part "Conn_01x02_Pin")
 			(description "Generic connector, single row, 01x02, script generated")
 			(footprints
@@ -10199,55 +10330,6 @@
 				(pin
 					(num "4")
 					(name "Pin_4")
-					(type "passive")
-				)
-			)
-		)
-		(libpart
-			(lib "Connector")
-			(part "Conn_01x05_Pin")
-			(description "Generic connector, single row, 01x05, script generated")
-			(footprints
-				(fp "Connector*:*_1x??_*")
-			)
-			(fields
-				(field
-					(name "Reference") "J")
-				(field
-					(name "Value") "Conn_01x05_Pin")
-				(field
-					(name "Footprint")
-				)
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description") "Generic connector, single row, 01x05, script generated")
-			)
-			(pins
-				(pin
-					(num "1")
-					(name "Pin_1")
-					(type "passive")
-				)
-				(pin
-					(num "2")
-					(name "Pin_2")
-					(type "passive")
-				)
-				(pin
-					(num "3")
-					(name "Pin_3")
-					(type "passive")
-				)
-				(pin
-					(num "4")
-					(name "Pin_4")
-					(type "passive")
-				)
-				(pin
-					(num "5")
-					(name "Pin_5")
 					(type "passive")
 				)
 			)
@@ -13931,21 +14013,21 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "J12")
+				(pin "1")
+				(pinfunction "Pin_1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J13")
+				(pin "1")
+				(pinfunction "Pin_1_1")
+				(pintype "passive")
+			)
+			(node
 				(ref "J2")
 				(pin "2")
 				(pinfunction "Pin_2_2")
-				(pintype "passive")
-			)
-			(node
-				(ref "J3")
-				(pin "5")
-				(pinfunction "Pin_5_5")
-				(pintype "passive")
-			)
-			(node
-				(ref "J4")
-				(pin "4")
-				(pinfunction "Pin_4_4")
 				(pintype "passive")
 			)
 			(node

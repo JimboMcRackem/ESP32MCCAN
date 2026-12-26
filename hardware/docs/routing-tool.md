@@ -522,3 +522,36 @@ Sections 1–6 describe the plan3 200 × 140 mm board. For plan4:
   (VBAT_PROT's test-pad feed on In3), or (2026-12-11) where no other net's pour lies under it:
   the single feed's logic feed and return on bare In3. A plane-layer track that reaches into a
   foreign pour is still a slot and fails.
+
+## 8. Re-routing a few nets: `--only` (2026-12-26, lamp trunks)
+
+A placement change that moves a handful of nets' pads does not need a full four-pass run, which
+would re-lay all ~90 router nets. The lamp trunks moved J3–J5 (and added J12/J13), so the ten
+lamp nets' frozen copper ran to pads that no longer existed. They were re-routed alone:
+
+```
+MSYS_NO_PATHCONV=1 python scripts/route_external.py --only /outputs/FL_DRL,/outputs/FL_IND,...
+MSYS_NO_PATHCONV=1 python scripts/freeze_routes.py output/router/only_ko.kicad_pcb \
+    output/router/only_routed.kicad_pcb --merge /outputs/FL_DRL,/outputs/FL_IND,...
+python scripts/gen_pcb.py
+```
+
+- `--only` builds the input with `gen_pcb.py` as usual, except that `FROZEN_DROP_EXTRA` (an
+  environment variable `gen_pcb.frozen_routes()` reads) leaves those nets' frozen copper out.
+  Every other net is in the route.py protection map, named exactly. One pass on the 0.1 mm grid,
+  then a fine-grid pass for anything left open that may rip only the named nets. The usual eight
+  gates follow; `check_vias` grades against `only_base.kicad_pcb` (built with `AR_SKIP=1`, no
+  router copper), as the full chain grades against `unrouted.kicad_pcb`.
+- `freeze_routes.py --merge` replaces just those nets' entries in `routes_signal.json` and keeps
+  every other net's, refusing a diff that carries copper on any net not named.
+- `freeze_routes.py --merge` also fails if a named net has no new copper, which would otherwise
+  drop its old copper unseen; `gen_pcb.py` warns whenever `FROZEN_DROP_EXTRA` is set, so a
+  variable left exported in a shell cannot quietly strip copper from a normal build.
+- Git Bash rewrites a leading `/outputs/...` argument into a Windows path; `MSYS_NO_PATHCONV=1`
+  stops it.
+- The lamp-net run: all ten connected on the 0.1 mm grid, no fine pass needed. `check_drc` listed
+  nine pad-to-segment items, all hand copper laid after Task 7 (the VBAT bars beside the quads'
+  NC pins 19/24, the pod copper at U14's NC pad 11), none on a lamp net; KiCad's DRC on the
+  regenerated board, the final word, is clean.
+- `route_external.py`'s U10 and NT1 keep-outs are now built only while those parts exist (both
+  went with the single feed, and the module no longer imported).
