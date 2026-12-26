@@ -28,7 +28,7 @@ On Windows, set `PYTHONIOENCODING=utf-8`, because several scripts print non-ASCI
 - Every BOM line is in stock (2026-12-11), with no global sourcing: U10, the last GLOBAL line,
   went with the single feed. The thinnest line is L2 (18 in stock against 10).
 - **Single feed (2026-12-11, owner):** J1 on the bike's 15 A aux 3 behind a 10 A slow-blow. Feed A,
-  the LTC4380 eFuse, J9 and NT1 are gone; F1 (4 A slow-blow) protects the logic branch
+  the LTC4380 eFuse, J9 and NT1 are gone; F1 (3 A slow-blow, 4 A until 2026-12-25) protects the logic branch
   (spec `2026-10-17-emarked-module-redesign-design.md` §4.1.1).
 
 See "Last full run" below for the evidence.
@@ -133,7 +133,7 @@ along rows and columns, which can pass a diagonally necked pour; keep it as the 
 | DRC, all severities, parity | **0 violations, 0 unconnected, 0 parity issues** |
 | `check_frame`, `placement`, `antenna`, `courtyards`, `grounds`, `zone_islands`, `power_paths`, `plane_width`, `plane_mincut`, `vias`, `geometry`, `test_check_plane_mincut` | PASS |
 | `gen_fab.py --check` | PASS: 30 orientation-checked parts (10 recalled, 20 unverified; none confirmed) |
-| `check_stock.py --boards 5` | exit 0, every line OK. F1 (0452004.MRL, C99551) 4886 for 7; L2 18 for 10 |
+| `check_stock.py --boards 5` | exit 0. F1 (0452003.MRL, C99550) 19,422 in stock (2026-12-25). One GLOBAL line: D25 SMBJ18A-Q C1979859, 3 for 10 |
 | Housing: `extract_board`, `test_extract_board`, `test_layout`, `layout.py` | pass; six glands, interior 146 × 125 × 39.6 mm. The Fusion build was not re-run |
 
 ### Previous full run (2026-11-15, robustness changes: U10 ON tie, D25 SMBJ18A, ILIM 56.2 k, J2 silk)
@@ -169,10 +169,10 @@ scoped rule in `mccan.kicad_dru` (`scripts/gen_netclasses.py`, `PLANE_NECK_RULE`
 
 | Sheet | Contents |
 |---|---|
-| power_input | **Single feed since 2026-12-11.** J1 (`FEED_P`, `GND_IN`) -> paralleled SQJ461EP P-FETs Q13/Q14 for reverse polarity (15 V gate zener D24, pull-down R108) -> `VBAT_PROT`, clamped by SMBJ18A D25 (29.2 V) and fed straight to U14 for the pods. The logic branch: F1 (4 A slow-blow, Littelfuse 0452004.MRL) -> `VBAT_FUSED` -> common-mode choke L2 -> pi filter L1 -> `VBAT` -> D3 -> `VLOGIC_IN`. `GND_IN` (the feed's and the pods' return) meets `GND` only through L2's second winding (R3, DNP, bypasses it). Feed A's LTC4380 U10, Q10/Q11, J9 and NT1 are gone |
+| power_input | **Single feed since 2026-12-11.** J1 (`FEED_P`, `GND_IN`) -> paralleled SQJ461EP P-FETs Q13/Q14 for reverse polarity (15 V gate zener D24, pull-down R108) -> `VBAT_PROT`, clamped by SMBJ18A D25 (29.2 V) and fed straight to U14 for the pods. The logic branch: F1 (3 A slow-blow, Littelfuse 0452003.MRL) -> `VBAT_FUSED` -> common-mode choke L2 -> pi filter L1 -> `VBAT` -> D3 -> `VLOGIC_IN`. `GND_IN` (the feed's and the pods' return) meets `GND` only through L2's second winding (R3, DNP, bypasses it). Feed A's LTC4380 U10, Q10/Q11, J9 and NT1 are gone |
 | rails | Low-Iq buck -> `+3V3_ALW`, gated `+5V` (`EN_5V`). No boost and no `+3V3_SW` |
 | mcu_can | ESP32-WROOM-32E, TJA1042T/3 (listen-only, TXD pulled up, no MCU link), programming header, 4.7 k series resistors on the diagnostic lines. GPIO 13 is `AUX_PWM` (left pod PWM, `POD_L_PWM`; the status LED is gone, 2026-11-13) and GPIO 12 is `AUX_PWM_R` (right pod yellow, 2026-11-21) |
-| outputs | Three TPS4HC120A-Q1 quads U11-U13 (TPS4H160B until 2026-11-13, no stock) (D1: 12 channels, 10 used, 2 spare), harness tails J3 (front, 5), J4 + J5 (rear, 4 + 3), CAN tail J8. Aux stage (2026-11-13): BTS7008-2EPA U14 switches both pods from `VBAT_PROT` (`VBAT_B` until 2026-12-11), 74AHCT1G126GV U15 (left) buffers `AUX_PWM` and U16 (right) buffers `AUX_PWM_R` to its pod's PWM input (enabled only while that pod is powered), pod tails J10/J11. See `docs/superpowers/specs/2026-11-13-aux-stage-design.md` |
+| outputs | Three TPS4HC120A-Q1 quads U11-U13 (TPS4H160B until 2026-11-13, no stock) (D1: 12 channels, 10 used, 2 spare), lamp-trunk tails J3 + J12 (front: 4 × 1.0 mm² + 2.0 mm² return), J4 + J5 + J13 (rear: 3 + 3 × 1.0 mm² + 2.0 mm² return), CAN tail J8. Aux stage (2026-11-13): BTS7008-2EPA U14 switches both pods from `VBAT_PROT` (`VBAT_B` until 2026-12-11), 74AHCT1G126GV U15 (left) buffers `AUX_PWM` and U16 (right) buffers `AUX_PWM_R` to its pod's PWM input (enabled only while that pod is powered), pod tails J10/J11. See `docs/superpowers/specs/2026-11-13-aux-stage-design.md` |
 
 The pin map and net names are the generators' (`scripts/gen_*.py`, `scripts/quadpins.py`) and the
 netlist `output/netlist.net`. The plan3 pin tables that used to be here (PCA9685, mux, ignition
@@ -216,7 +216,7 @@ sense, PWM nets) described a board that no longer exists and have been removed.
 - **GPIO12 / flash voltage.** The TWAI driver needs a TX pin and drives it high; on this board that is GPIO12, the MTDI strap. Since 2026-11-15 `CanBus::begin` returns GPIO12 to input + pull-down right after `twai_start()` (listen-only never transmits), and R36 holds it low at every reset. Since 2026-11-21 GPIO12 is also `AUX_PWM_R`, the right pod's PWM, attached only after `CanBus::begin`. Check on the bench: GPIO12 reads ~0 V while running with the right pod off, carries the pod PWM when it is on, and CAN frames still arrive. The optional permanent remedy is `espefuse.py set_flash_voltage 3.3V`, which is **IRREVERSIBLE** and is the owner's decision; it has not been run.
 - **Diagnostics settling.** After any `DIAG_SEL` or `DIAG_EN` change wait >= 400 us before reading `SNS_x`.
 - **Three single-feed bench tests** (`docs/bring-up.md`): reverse polarity on J1 (Stage 2); pod inrush with the logic running, which confirms the firmware's staged pod start (PR #20) holds the logic up; and a pod short plus a 15–30 A partial overload (Stage 5).
-- **Shorted lamp.** The quads' ILIM is 0.5 A (R62-R64 43.2 k; it was 56.2 k / 0.25 A from 2026-11-15 to 2026-12-08, reverted because the EL360 indicator peaks at 0.19 A at 14.4 V). Since the single feed (2026-12-11) a short is held by its channel and is far below F1's 4 A, so the board stays up; the old U10 corner case (hazards on, an indicator shorted, ~1.39 A against U10's 1.36 A) is gone. Check on a current-limited bench supply: short one output to GND; the board must stay up and only that channel go dark.
+- **Shorted lamp.** The quads' ILIM is 0.5 A (R62-R64 43.2 k; it was 56.2 k / 0.25 A from 2026-11-15 to 2026-12-08, reverted because the EL360 indicator peaks at 0.19 A at 14.4 V). Since the single feed (2026-12-11) a short is held by its channel and is far below F1's 3 A, so the board stays up; the old U10 corner case (hazards on, an indicator shorted, ~1.39 A against U10's 1.36 A) is gone. Check on a current-limited bench supply: short one output to GND; the board must stay up and only that channel go dark.
 - **J2 is not an FTDI header.** Pin order 3V3 GND TX RX DTR RTS (labelled on the silk). A generic FTDI cable (GND CTS VCC TX RX RTS) puts GND on +3V3_ALW and 5 V on TXD0. Use the MCCAN programmer.
 
 Plan3 history (the 200 × 140 mm PCBWay board, the RGB output stage, Task 1 status) is in git history and `archive/`.

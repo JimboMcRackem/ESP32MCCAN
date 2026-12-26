@@ -53,7 +53,7 @@ PATHS = [
     ("feed return", "GND_IN", ["J10.2", "J11.2", "L2.2"], ["J1.2"], 7.5),
     ("pod L", "POD_L_P", ["U14.12", "U14.13", "U14.14"], ["J10.1"], 3.2),
     ("pod R", "POD_R_P", ["U14.8", "U14.9", "U14.10"], ["J11.1"], 3.2),
-    # The logic branch carries F1's 4 A from the fuse to L1: a fault under 4 A holds F1
+    # The logic branch is graded at 4 A from the fuse to L1 (F1 is 3 A since 2026-12-25): a fault under 4 A holds F1
     # indefinitely (part-selection.md, 2026-12-11).  Beyond L1 the VBAT plane spreads it.
     ("logic tap", "VBAT_PROT", ["Q13.1", "Q13.2", "Q13.3", "Q14.1", "Q14.2", "Q14.3"], ["F1.1"], 4.0),
     ("logic feed", "VBAT_FUSED", ["F1.2"], ["L2.1"], 4.0),

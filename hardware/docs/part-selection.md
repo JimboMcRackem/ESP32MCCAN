@@ -4,7 +4,7 @@ Every criterion below comes from the spec. A part may be chosen ONLY if every
 row for it reads PASS. Candidate families are suggestions, not decisions.
 
 > **2026-12-11: single feed.** The LTC4380 eFuse (U10), its FETs Q10/Q11, R100, the SMBJ24A (D2),
-> J9 and NT1 are gone, and F1 is back as a 4 A slow-blow on the logic branch. The sections on them
+> J9 and NT1 are gone, and F1 is back as a slow-blow fuse on the logic branch (4 A, then 3 A from 2026-12-25). The sections on them
 > below are history. The current front end is the last section, "Single feed, 2026-12-11".
 
 ## 1. RGB output stage (REVISED 2026-09-11) — discrete MOSFET + sense chain
@@ -1098,7 +1098,7 @@ ChannelIndex order re-checked and unchanged: LED0 → `PWM_FL_R` → Q4 unit A �
 
 ## F1 — eFuse requirements, 2026-09-19
 
-> **Superseded 2026-12-11.** There is no eFuse on the single feed; F1 is a 4 A slow-blow fuse on the
+> **Superseded 2026-12-11.** There is no eFuse on the single feed; F1 is a 3 A slow-blow fuse on the
 > logic branch ("Single feed, 2026-12-11", at the end).
 
 **Decision: F1 becomes a board-mounted electronic fuse**, replacing the panel-mount ATO/ATC
@@ -2358,7 +2358,7 @@ The owner approved the swap on 2026-12-11 ("Yes, swap L2"). L2 goes from the **7
   does not print a grade; the old part said Grade 1.
 - **Why 5 A is enough now:** the 10 A rating dates from the old single 7 A feed. L2 carries feed A
   only, which U10 limits at 1.36–1.67 A. (**Since the single feed, 2026-12-11:** L2 carries the logic
-  branch, ≈ 1.2 A worst, behind F1's 4 A slow-blow, which is what keeps a fault off it.) Normal is about 1 A, worst normal 0.94 A (hazards). Loss at
+  branch, ≈ 1.2 A worst, behind F1's 3 A slow-blow, which is what keeps a fault off it.) Normal is about 1 A, worst normal 0.94 A (hazards). Loss at
   1 A is 1² × 64 mΩ ≈ 64 mW for both windings, against about 13 mW before. That is negligible. The
   higher inductance gives more common-mode attenuation.
 - **Mechanical:** **26.0 mm max** tall (was 25.0); body 23.0 × 13.5 mm max (was 24.0 × 17.0). It is
@@ -2386,7 +2386,7 @@ logic. The return is `GND_IN`; the pods return on it on the connector side of L2
 |---|---|---|
 | Q13, Q14 | Kept, now the only feed's reverse-polarity pair | 7.5 A worst case: 3.75 A each, 0.36 W hot, Tj ≈ 108 °C at 85 °C ambient (`enclosure.md` §9). One alone would be ≈ 1.4 W |
 | D25 SMBJ18A | Kept, now the only clamp | See "Clamp" below |
-| **F1** | **New: Littelfuse 0452004.MRL**, Nano2 452 (slow-blow) 4 A, SMD, LCSC **C99551**, footprint `Fuse:Fuse_Littelfuse-NANO2-451_453` | Below |
+| **F1** | **New: Littelfuse 0452003.MRL**, Nano2 452 (slow-blow) **3 A** (4 A 0452004.MRL C99551 until 2026-12-25), SMD, LCSC **C99550**, footprint `Fuse:Fuse_Littelfuse-NANO2-451_453` | Below |
 | U10 LTC4380HMS-2, Q10/Q11 IPT007N06N, R100–R107, C62–C65, D2 SMBJ24A, D21–D23, Q12 | Removed | Feed A's eFuse and its clamp. Nothing on the single feed needs a current limit the switches do not already provide |
 | J9, NT1, TP30 | Removed | J1 is the feed and takes J9's place on the board; with one return there is no star tie; TP3 is the `GND_IN` test pad |
 
@@ -2395,21 +2395,34 @@ logic. The return is `GND_IN`; the pods return on it on the connector side of L2
 - **Why a fuse at all.** L2 is rated 5 A, and the logic branch carries about 1.2 A. A 6–10 A fault on
   the branch (a failed buck, a shorted capacitor on `VBAT`) would otherwise sit under the 10 A
   harness fuse indefinitely and cook L2 and the branch copper. F1 clears a hard fault.
-- **Why 4 A.** 333 % of the 1.2 A worst case, so the buck start-up surge and C3's charge do not age it;
-  below L2's 5 A. **It does not fully protect the choke:** a 4 A slow-blow is not guaranteed to open
-  below about 135 % (up to an hour) and takes seconds to minutes at 200 %, so a 4–6 A fault can
-  persist, and L2's 5 A is at 70 °C against the board's 85 °C ambient. A 2.5–3 A part would keep
-  about 2× over the 1.2 A load; its I²t against the start-up surge would need checking. Open. The branch copper is graded at 4 A
-  (`check_power_paths.py`: logic tap, feed, filter and return all ≥ 2.43 mm).
+- **Why 3 A (owner, 2026-12-25; 4 A from 2026-12-11).** The 4 A part did not protect the choke: the
+  452 holds **at least 4 hours at 100 %** of rating, so a 4–5 A fault could sit on L2 (5 A at 70 °C,
+  against the board's 85 °C ambient). At 3 A the same 4–6 A fault is 133–200 %, and **200 % opens
+  in 1–60 s**. The branch copper is still graded at 4 A (`check_power_paths.py`: logic tap, feed,
+  filter and return all ≥ 2.43 mm), now above the fuse. 2.5 A (045202.5MRL, C178986) protects L2
+  a little better but leaves less room for the unmeasured inrush; revisit after the bench capture.
+- **Datasheet findings** (`datasheets/Littelfuse-Fuse-452-454-Datasheet.pdf`, rev. 10/16/25):
+  - Opening times: 100 % ≥ 4 h; 200 % 1–60 s; 300 % 0.2–3 s; 800 % 2–100 ms.
+  - Interrupting (0.375–5 A): 50 A at 125 V AC/DC, **300 A at 32 V DC**. Ample against the Experia
+    DC-DC's fault current at 14.4 V.
+  - 3 A: cold resistance 34.0 mΩ (at 10 % of rating, 25 °C), melting I²t 20.16 A²s (at 8 ms).
+    At 1.2 A that is about 41 mV and 49 mW cold.
+  - **Re-rating at 85 °C ≈ 95 %** (read from the curve), on top of the standard 25 % continuous
+    derating: 3 A × 0.75 × 0.95 = **2.14 A** usable, so 1.2 A worst case is 56 %.
+  - Start-up surge: about 226 µF charged to 14.4 V through 0.05–0.1 Ω is 0.23–0.47 A²s, against
+    about 4.4 A²s (22 % of melting I²t, Littelfuse's general guidance for 100 000 pulses; the 452
+    sheet has no pulse curve), so about 9× margin. The bench inrush capture is still the check.
+  - Body 6.10 × 2.69 × 2.69 mm (±0.25), so at most 2.94 mm high.
+  - **Not AEC-Q200.** The sheet carries no automotive qualification and its disclaimer excludes
+    automotive use not set out in Littelfuse's documentation. No AEC-Q200 fuse in this footprint
+    is stocked at JLCPCB; an automotive F1 is a **revision 2** item (new part and footprint).
 - **Why slow-blow.** The bucks' input capacitors charge through it at every power-up.
-- **Stock:** 4886 at JLCPCB against 7 needed (2026-12-11).
+- **Stock:** C99550, 19 422 at JLCPCB against 7 needed (2026-12-25).
 - **What it does not protect.** F1 guards the main branch only. The traces beyond `VBAT` rely on
   their own limits: the quads' 0.5 A ILIM and the bucks' switch current limits.
-- **[TO CONFIRM] from the Littelfuse 452 datasheet before ordering:** the breaking capacity at
-  14.4 V DC against the prospective fault current (the battery through the 10 A harness fuse and the
-  feed copper), the I²t against the buck start-up surge, the cold resistance (for the thermal
-  tally), and the body height (gen_pcb uses an SMB model as a stand-in; `extract_board.py` floors
-  F1 at 2.69 mm).
+- **Confirmed from the 452 datasheet (2026-12-25):** breaking capacity, I²t, cold resistance and
+  body height, as above. (gen_pcb still uses an SMB model as a stand-in; `extract_board.py` floors
+  F1 at 2.69 mm, the nominal height.)
 
 ### Clamp
 

@@ -6,7 +6,7 @@ Reads the GENERATED board (mccan.kicad_pcb) and the netlist, and asserts:
   * every netlist footprint is on the board, and on F.Cu (single-sided assembly, spec goal 4);
   * every pad is inside the outline, and every courtyard too unless the ref is in
     layout_pcb.OFFBOARD_OK (U5: its antenna clearance overhangs the edge on purpose);
-  * the cable tails J1 J3 J4 J5 J8 J10 J11 exit within 15 mm of layout_pcb.CABLE_EDGE.  A
+  * the cable tails J1 J3 J4 J5 J8 J10 J11 J12 J13 exit within 15 mm of layout_pcb.CABLE_EDGE.  A
     tail's exit is its strain-relief hole (the unnumbered NPTH the wire passes through); a
     tail without one is measured at its nearest pad;
   * every TP* is on F.Cu and no other part's courtyard comes within 1 mm of its pad;
@@ -28,7 +28,7 @@ import gen_pcb as G  # noqa: E402
 import layout_pcb as L  # noqa: E402
 
 BOARD = os.path.join(HW, "mccan.kicad_pcb")
-TAILS = ("J1", "J3", "J4", "J5", "J8", "J10", "J11")
+TAILS = ("J1", "J3", "J4", "J5", "J8", "J10", "J11", "J12", "J13")
 TAIL_REACH = 15.0
 TP_HALO = 1.0
 GND_TP_REACH = 25.0

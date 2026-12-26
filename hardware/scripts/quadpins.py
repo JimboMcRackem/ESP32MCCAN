@@ -57,7 +57,7 @@ R_IN_PULLDOWN = "47k"
 # (part-selection.md, 2026-12-08): ~1.1 A outside hazards; up to ~1.25 A typ / ~1.4 A worst with
 # hazards on and an indicator output shorted -- at U10's 1.36 A minimum only in that corner, and
 # the channel's own thermal latch-off ends it.  Firmware fault latch-off (spec 6.3) closes it.
-# Single feed (2026-12-11): U10 is gone; the logic branch is fused by F1 (4 A slow-blow), so a
+# Single feed (2026-12-11): U10 is gone; the logic branch is fused by F1 (3 A slow-blow), so a
 # shorted channel at 0.5 A no longer sits near any upstream limit.
 R_ILIM = "43.2k"
 

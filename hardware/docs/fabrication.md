@@ -76,9 +76,10 @@ against `JLC_FLOOR`.
 | Copper to edge | ≥ 0.5 mm | 0.2 |
 | Silk text | ≥ 1.0 mm high, 0.15 mm stroke | 1.0 / 0.15 |
 
-Plated drills run from 0.20 to 2.15 mm. Non-plated drills are 2.6, 3.2 and 3.5 mm: the four M3
-mounting holes (H1–H4) are 3.2 mm, and the rest are the wire tails' strain-relief holes (J1
-3.5 mm, J10/J11 3.2 mm, J3–J5/J8 2.6 mm). Drill files are Excellon in mm, with PTH and NPTH in separate
+Plated drills run from 0.20 to 2.50 mm (2.50: the lamp trunks' 2.0 mm² return tails J12/J13).
+Non-plated drills are 2.6, 3.2, 3.5 and 4.4 mm: the four M3 mounting holes (H1–H4) are 3.2 mm, and
+the rest are the wire tails' strain-relief holes (J1 3.5 mm, J3–J5 and J10/J11 3.2 mm, J12/J13
+4.4 mm, J8 2.6 mm). Drill files are Excellon in mm, with PTH and NPTH in separate
 files.
 
 ---
@@ -139,7 +140,7 @@ neck.
 Some parts are deliberately left out of the BOM and CPL because they are copper only:
 
 - the 29 test pads, TP1–TP29;
-- the solder-wire tails J1, J3–J5, J8, J10 and J11;
+- the solder-wire tails J1, J3–J5, J8, J10–J13;
 - the four mounting holes.
 
 The DNP parts (R2, R3, R26) are also excluded. Each test pad's net name is printed beside it on
@@ -170,7 +171,7 @@ is C69/C70's Murata GCM21BR72A103KA37L (C161265): 293 in stock against 15 needed
 lines are extended parts** (about $3 each per order at JLCPCB); 14 are basic.
 
 U10 (LTC4380HMS-2), the earlier GLOBAL line, went with the single feed. F1, the **Littelfuse
-0452004.MRL (C99551)**, has 9762 in stock against 7. L2, the Würth **7448030509 (C5525308)**, is
+0452003.MRL (C99550, 3 A since 2026-12-25)**, has 19 422 in stock against 7. L2, the Würth **7448030509 (C5525308)**, is
 the thinnest stocked line: **18 in stock against 10 needed**.
 
 Stock moves, so re-run `check_stock.py` on the day of the order.
@@ -188,7 +189,7 @@ Stock moves, so re-run `check_stock.py` on the day of the order.
   about 10.5 mm. Size the enclosure to L2.
 - U5's antenna overhangs the top edge at the centre. Its keep-out (no copper on any layer, no
   parts) is in the Gerbers. Keep metal 15 mm clear of it in the enclosure.
-- The cable edge is the bottom, where the wire tails (J1, J3–J5, J8, J10, J11) sit in one row. The bottom face carries
+- The cable edge is the bottom, where the wire tails (J1, J3–J5, J8, J10–J13) sit in one row. The bottom face carries
   no parts.
 
 ---

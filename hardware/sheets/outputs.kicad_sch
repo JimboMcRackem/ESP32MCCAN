@@ -8,6 +8,146 @@
 		(title "outputs")
 	)
 	(lib_symbols
+		(symbol "Connector:Conn_01x01_Pin"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Conn_01x01_Pin"
+				(at 0 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Generic connector, single row, 01x01, script generated"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_locked" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "connector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Connector*:*_1x??_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Conn_01x01_Pin_1_1"
+				(rectangle
+					(start 0.8636 0.127)
+					(end 0 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 0) (xy 0.8636 0)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at 5.08 0 180)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Connector:Conn_01x02_Pin"
 			(pin_names
 				(offset 1.016)
@@ -3220,10 +3360,10 @@
 		)
 		(uuid "8af0977f-9011-5cf2-b316-73541fab9d1f")
 	)
-	(text_box "HARNESS TAILS (D5) -- SOLDERED WIRE, NOT CONNECTORS\nJ3 front: FL_DRL, FL_IND, FR_DRL, FR_IND, GND.  J4 rear part 1: RL_DRL, RL_IND, RL_BRK, GND.\nJ5 rear part 2: RR_DRL, RR_IND, RR_BRK.  J8: CAN twisted pair.\nJ4 and J5 are one 7-core cable through one gland, split across two tails only because KiCad's Connector_Wire relief footprints stop at\n1x06; the 7-core run has one return (spec 3.1), on J4. The Superseal joints sit out on the harness.  The _Relief footprints' second,\nunplated hole per conductor is the strain relief: nothing else mechanically restrains these wires."
+	(text_box "HARNESS TAILS (D5) -- SOLDERED WIRE, NOT CONNECTORS\nFront trunk: J3 (1.0 mm2) FL_DRL, FL_IND, FR_DRL, FR_IND + J12 (2.0 mm2) GND.  Two cores spare.\nRear trunk: J4 (1.0 mm2) RL_DRL, RL_IND, RL_BRK + J5 (1.0 mm2) RR_DRL, RR_IND, RR_BRK + J13 (2.0 mm2) GND.\nJ8: CAN twisted pair.\nEach trunk is one 7-core trailer cable (6 x 1.0 + 1 x 2.0 mm2, 8.3 mm sheath) through one gland; it splits across tails only because\nKiCad's relief footprints have one hole size each.  The 2.0 mm2 core is the trunk's return.  Spare front cores: cut back and sealed at\nboth ends.  The MT 090 joints sit out on the harness, near the lamps.  The _Relief footprints' second, unplated hole per conductor is\nthe strain relief: nothing else mechanically restrains these wires."
 		(exclude_from_sim no)
 		(at 460.0 118.36 0)
-		(size 103.19 10.88)
+		(size 103.19 13.84)
 		(margins 0.9525 0.9525 0.9525 0.9525)
 		(stroke
 			(width 0)
@@ -3728,6 +3868,16 @@
 	)
 	(wire
 		(pts
+			(xy 284.48 68.58) (xy 299.72 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "092505ec-c493-5a99-b4e9-7e4f2e5efd67")
+	)
+	(wire
+		(pts
 			(xy 373.38 365.76) (xy 388.62 365.76)
 		)
 		(stroke
@@ -4228,6 +4378,16 @@
 	)
 	(wire
 		(pts
+			(xy 284.48 147.32) (xy 299.72 147.32)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4d7fb67f-6502-5b75-a3ea-622e8090d29a")
+	)
+	(wire
+		(pts
 			(xy 25.4 91.44) (xy 33.02 91.44)
 		)
 		(stroke
@@ -4468,6 +4628,16 @@
 	)
 	(wire
 		(pts
+			(xy 284.48 114.3) (xy 299.72 114.3)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "69218cd8-7e07-5ec1-9822-b5ac7bd989d2")
+	)
+	(wire
+		(pts
 			(xy 55.88 279.4) (xy 63.5 279.4)
 		)
 		(stroke
@@ -4498,6 +4668,16 @@
 	)
 	(wire
 		(pts
+			(xy 284.48 195.58) (xy 299.72 195.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6a257016-8573-5b5e-ac94-c4479cce30e8")
+	)
+	(wire
+		(pts
 			(xy 144.78 33.02) (xy 149.86 33.02)
 		)
 		(stroke
@@ -4508,13 +4688,13 @@
 	)
 	(wire
 		(pts
-			(xy 284.48 139.7) (xy 299.72 139.7)
+			(xy 284.48 198.12) (xy 299.72 198.12)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "6c56ef45-aba6-567d-9598-6293b13c6c71")
+		(uuid "6f4e88df-2b91-57d6-91a4-edb869d8bff5")
 	)
 	(wire
 		(pts
@@ -4605,26 +4785,6 @@
 			(type default)
 		)
 		(uuid "7725eff1-7711-553e-b2dc-6065384bf758")
-	)
-	(wire
-		(pts
-			(xy 284.48 177.8) (xy 299.72 177.8)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "786bd317-5e1d-500a-b0ea-c688edea099f")
-	)
-	(wire
-		(pts
-			(xy 284.48 58.42) (xy 299.72 58.42)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "78e897f6-779f-51b2-9869-2defa0a98365")
 	)
 	(wire
 		(pts
@@ -4878,16 +5038,6 @@
 	)
 	(wire
 		(pts
-			(xy 284.48 99.06) (xy 299.72 99.06)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "94fcac98-954d-5e21-803e-1331abd0954b")
-	)
-	(wire
-		(pts
 			(xy 139.7 254) (xy 132.08 254)
 		)
 		(stroke
@@ -5028,6 +5178,16 @@
 	)
 	(wire
 		(pts
+			(xy 284.48 111.76) (xy 299.72 111.76)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a517d30b-57e7-5fc1-9881-f388a9f193b0")
+	)
+	(wire
+		(pts
 			(xy 139.7 53.34) (xy 132.08 53.34)
 		)
 		(stroke
@@ -5125,6 +5285,16 @@
 			(type default)
 		)
 		(uuid "ac88c2c6-2efd-51fe-b2a7-7ed6093573b9")
+	)
+	(wire
+		(pts
+			(xy 284.48 144.78) (xy 299.72 144.78)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "adb92042-a9c6-58dd-ac3d-22378124bca1")
 	)
 	(wire
 		(pts
@@ -5258,16 +5428,6 @@
 	)
 	(wire
 		(pts
-			(xy 284.48 180.34) (xy 299.72 180.34)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "b9aeafc2-2270-5dfd-94db-9e79b2b3b206")
-	)
-	(wire
-		(pts
 			(xy 149.86 43.18) (xy 149.86 33.02)
 		)
 		(stroke
@@ -5285,16 +5445,6 @@
 			(type default)
 		)
 		(uuid "bab0431e-9398-522a-a3fa-49527c77d2c4")
-	)
-	(wire
-		(pts
-			(xy 284.48 137.16) (xy 299.72 137.16)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "bc03c6df-e253-5f22-826a-fe8c712871de")
 	)
 	(wire
 		(pts
@@ -5538,16 +5688,6 @@
 	)
 	(wire
 		(pts
-			(xy 284.48 101.6) (xy 299.72 101.6)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "dc2d9862-e5c4-5bbb-b845-f1541f38d712")
-	)
-	(wire
-		(pts
 			(xy 25.4 287.02) (xy 33.02 287.02)
 		)
 		(stroke
@@ -5638,6 +5778,16 @@
 	)
 	(wire
 		(pts
+			(xy 284.48 116.84) (xy 299.72 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e4c39a33-cbfb-5197-8693-c6e71cc69c52")
+	)
+	(wire
+		(pts
 			(xy 180.34 274.32) (xy 185.42 274.32)
 		)
 		(stroke
@@ -5705,16 +5855,6 @@
 			(type default)
 		)
 		(uuid "ec8051c5-7dcc-5044-98f0-c6bb3060ecca")
-	)
-	(wire
-		(pts
-			(xy 284.48 104.14) (xy 299.72 104.14)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ee8b38ff-6ed8-5117-88d7-4200f5febc47")
 	)
 	(wire
 		(pts
@@ -5856,16 +5996,6 @@
 		)
 		(uuid "064c2bdf-93bf-5825-a8b2-5a9ad724f251")
 	)
-	(label "FR_DRL"
-		(at 299.72 63.5 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "072b3381-a33e-5b37-b3fc-31720c4e5550")
-	)
 	(label "RR_BRK"
 		(at 172.72 259.08 0)
 		(effects
@@ -5886,15 +6016,15 @@
 		)
 		(uuid "0b552c28-efbd-55d1-a2f9-2fd51b215c48")
 	)
-	(label "FL_IND"
-		(at 299.72 60.96 0)
+	(label "FR_IND"
+		(at 299.72 68.58 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "12099403-de27-5d7d-9b39-eddbeca2f6d8")
+		(uuid "0d40780a-47e8-5990-9ef7-9d2b0011d699")
 	)
 	(label "GND_IN"
 		(at 185.42 340.36 0)
@@ -5926,16 +6056,6 @@
 		)
 		(uuid "1a17aeb9-5e9d-5347-abe4-8e329cfb043a")
 	)
-	(label "FR_IND"
-		(at 299.72 66.04 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "1c636b78-76ad-56b4-9076-0f648c909a75")
-	)
 	(label "RR_DRL"
 		(at 172.72 162.56 0)
 		(effects
@@ -5955,16 +6075,6 @@
 			(justify right bottom)
 		)
 		(uuid "2053e49a-5789-5307-b22a-d1cee14242e6")
-	)
-	(label "FL_DRL"
-		(at 299.72 58.42 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "207d36ba-83d2-561f-b30f-b8096b9fec48")
 	)
 	(label "RL_BRK"
 		(at 172.72 256.54 0)
@@ -6076,6 +6186,16 @@
 		)
 		(uuid "3a61f340-fdb8-5ed6-a7d6-bf3848d52bff")
 	)
+	(label "RL_IND"
+		(at 299.72 114.3 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "3b7ac066-f9a8-5dc9-b391-cb02459b1951")
+	)
 	(label "CS_C"
 		(at 172.72 274.32 0)
 		(effects
@@ -6155,6 +6275,16 @@
 			(justify left bottom)
 		)
 		(uuid "4706f6b4-6e1f-5ebe-91ff-850531e45152")
+	)
+	(label "FL_DRL"
+		(at 299.72 60.96 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "48dfcc70-0ef0-5946-a6d9-78e65f99f438")
 	)
 	(label "CS_B"
 		(at 172.72 172.72 0)
@@ -6256,15 +6386,15 @@
 		)
 		(uuid "5b7f99d0-3665-599d-920b-3d4ec935eb44")
 	)
-	(label "RR_BRK"
-		(at 299.72 142.24 0)
+	(label "RR_IND"
+		(at 299.72 144.78 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "5f335fbc-929d-59ae-9e34-087c0e3274f9")
+		(uuid "5ed0ec2d-d448-5120-b8bd-d7a2fdb9378c")
 	)
 	(label "IN_AUX_L"
 		(at 132.08 332.74 180)
@@ -6326,6 +6456,16 @@
 		)
 		(uuid "774e42c2-e7de-56bd-b12c-d4f0d66b0a6d")
 	)
+	(label "RL_BRK"
+		(at 299.72 116.84 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "7ea59abf-058a-5979-9d83-6d8d6dd91908")
+	)
 	(label "SNS_A"
 		(at 63.5 271.78 0)
 		(effects
@@ -6355,16 +6495,6 @@
 			(justify left bottom)
 		)
 		(uuid "858b73e9-a058-562e-9feb-b7976153ec53")
-	)
-	(label "RL_IND"
-		(at 299.72 101.6 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "863bf000-6121-5f6a-9014-568c36fb076c")
 	)
 	(label "GND_IN"
 		(at 185.42 350.52 0)
@@ -6445,16 +6575,6 @@
 			(justify left bottom)
 		)
 		(uuid "952a2160-c9b8-5be8-878b-cbae03ca7aa0")
-	)
-	(label "RL_BRK"
-		(at 299.72 104.14 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "962a4717-1362-5f9c-843d-a26e0123bde1")
 	)
 	(label "IN_U13_CH3_SPARE"
 		(at 132.08 259.08 180)
@@ -6666,6 +6786,26 @@
 		)
 		(uuid "c3c7d659-613e-5791-a717-6e959a258f9d")
 	)
+	(label "FR_DRL"
+		(at 299.72 66.04 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "c3f1165a-2bdb-5ea6-a255-2ec820cd0202")
+	)
+	(label "RR_BRK"
+		(at 299.72 147.32 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "c50b28dd-7e23-5af3-b0e4-3e439afabafc")
+	)
 	(label "RR_IND"
 		(at 93.98 302.26 0)
 		(effects
@@ -6706,15 +6846,15 @@
 		)
 		(uuid "c7028c03-2d09-5b6b-af8a-f0153ee802af")
 	)
-	(label "RR_IND"
-		(at 299.72 139.7 0)
+	(label "RR_DRL"
+		(at 299.72 142.24 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "caf3cfe3-f678-5672-bdcf-ccb11a89e2bf")
+		(uuid "c78618de-99fc-50aa-b358-1f267c4d0e51")
 	)
 	(label "ILIM_A"
 		(at 132.08 73.66 180)
@@ -6725,6 +6865,16 @@
 			(justify right bottom)
 		)
 		(uuid "d1321b18-be73-5960-bb5c-359ca3708f38")
+	)
+	(label "FL_IND"
+		(at 299.72 63.5 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d16521fd-27f7-5c0f-b8e6-381cdbae605d")
 	)
 	(label "RR_IND"
 		(at 172.72 170.18 0)
@@ -6785,16 +6935,6 @@
 			(justify left bottom)
 		)
 		(uuid "dafbe4b1-8aa9-5456-a0c8-276053eaa13c")
-	)
-	(label "RR_DRL"
-		(at 299.72 137.16 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "db8b147e-8beb-5730-8c34-d13dcd1849ba")
 	)
 	(label "+5V"
 		(at 266.7 347.98 90)
@@ -6906,16 +7046,6 @@
 		)
 		(uuid "e98d060e-cddd-55ab-9df5-a143171d55df")
 	)
-	(label "RL_DRL"
-		(at 299.72 99.06 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "ea68b686-abf6-55a7-ba20-58cc99d228cc")
-	)
 	(label "SNS_C"
 		(at 63.5 287.02 0)
 		(effects
@@ -6975,6 +7105,16 @@
 			(justify left bottom)
 		)
 		(uuid "f72b0300-b323-5727-8444-bb407e5261fc")
+	)
+	(label "RL_DRL"
+		(at 299.72 111.76 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "fb7197e4-10c9-59b0-9312-16a2bcb092eb")
 	)
 	(label "RR_DRL"
 		(at 93.98 294.64 0)
@@ -7083,17 +7223,6 @@
 		)
 		(uuid "45e5852c-b4f5-55de-b1fa-6646bf6c985f")
 	)
-	(hierarchical_label "CANL"
-		(shape bidirectional)
-		(at 299.72 180.34 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "484b8e85-eb05-5fc7-b266-697ee5352830")
-	)
 	(hierarchical_label "OUT_RL_IND"
 		(shape input)
 		(at 25.4 76.2 180)
@@ -7171,16 +7300,16 @@
 		)
 		(uuid "960fa3bd-bcf3-5516-bebf-5bd74a59c8ae")
 	)
-	(hierarchical_label "CANH"
+	(hierarchical_label "CANL"
 		(shape bidirectional)
-		(at 299.72 177.8 0)
+		(at 299.72 198.12 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left)
 		)
-		(uuid "9a46b3aa-e485-531d-8fab-2c601399d106")
+		(uuid "a24bf952-9619-5495-a1dd-5aba8c2690fd")
 	)
 	(hierarchical_label "DIAG_SEL0_Q"
 		(shape input)
@@ -7192,6 +7321,17 @@
 			(justify right)
 		)
 		(uuid "aa967e09-42d1-5fbb-ba1e-b28066cc9094")
+	)
+	(hierarchical_label "CANH"
+		(shape bidirectional)
+		(at 299.72 195.58 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "ae2c2fec-ca7a-5755-aafd-3959acc04cca")
 	)
 	(hierarchical_label "OUT_FL_DRL"
 		(shape input)
@@ -7304,7 +7444,7 @@
 		(uuid "f13eb6f5-cceb-51ca-a3df-77f25c65d6d8")
 	)
 	(symbol
-		(lib_id "Connector:Conn_01x05_Pin")
+		(lib_id "Connector:Conn_01x04_Pin")
 		(at 279.4 63.5 0)
 		(unit 1)
 		(body_style 1)
@@ -7315,17 +7455,6 @@
 		(dnp no)
 		(uuid "00d131b6-83b7-511c-b6d4-bdec60d15f31")
 		(property "Reference" "J3"
-			(at 274.32 52.07 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "FRONT tail"
 			(at 274.32 54.61 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7336,7 +7465,18 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_Wire:SolderWire-0.5sqmm_1x05_P4.6mm_D0.9mm_OD2.1mm_Relief"
+		(property "Value" "FRONT trunk (7-core)"
+			(at 274.32 57.15 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "mccan:MCCAN_SolderWire-1sqmm_1x04_P5.4mm_D1.4mm_OD2.7mm_Relief12.6mm"
 			(at 279.4 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -7358,7 +7498,7 @@
 				)
 			)
 		)
-		(property "Description" "Soldered wire tail, front run: FL/FR DRL and indicator, shared return"
+		(property "Description" "Soldered wire tail, front 7-core trunk: FL/FR DRL and indicator, 1.0 mm2"
 			(at 279.4 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -7381,9 +7521,6 @@
 		(pin "4"
 			(uuid "84022c4d-74e7-5e19-835b-b306e355d6ce")
 		)
-		(pin "5"
-			(uuid "5ee1c505-46f3-5824-a80a-fd8e82345d9e")
-		)
 		(instances
 			(project "mccan"
 				(path "/7410bb74-5653-4f1b-8c7c-ce17eb633f20/4008c412-efce-41fb-837c-ba7220a4d335"
@@ -7395,7 +7532,7 @@
 	)
 	(symbol
 		(lib_id "Connector:Conn_01x02_Pin")
-		(at 279.4 177.8 0)
+		(at 279.4 195.58 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7405,7 +7542,7 @@
 		(dnp no)
 		(uuid "0446c18a-c5b7-579c-b6c0-83fd7d7402e2")
 		(property "Reference" "J8"
-			(at 274.32 171.45 0)
+			(at 274.32 189.23 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7416,7 +7553,7 @@
 			)
 		)
 		(property "Value" "CAN pigtail -> SS1.0 2w"
-			(at 274.32 173.99 0)
+			(at 274.32 191.77 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7427,7 +7564,7 @@
 			)
 		)
 		(property "Footprint" "Connector_Wire:SolderWire-0.5sqmm_1x02_P4.6mm_D0.9mm_OD2.1mm_Relief"
-			(at 279.4 177.8 0)
+			(at 279.4 195.58 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7438,7 +7575,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 279.4 177.8 0)
+			(at 279.4 195.58 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7449,7 +7586,7 @@
 			)
 		)
 		(property "Description" "Soldered wire tail, 22 AWG twisted pair -- keep the twist to the pads"
-			(at 279.4 177.8 0)
+			(at 279.4 195.58 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9336,7 +9473,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 284.48 68.58 0)
+		(at 284.48 93.98 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -9346,7 +9483,7 @@
 		(dnp no)
 		(uuid "29ca83ef-41af-5b7e-8549-12cfaf890300")
 		(property "Reference" "#PWR333"
-			(at 284.48 74.93 0)
+			(at 284.48 100.33 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9358,7 +9495,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 284.48 72.39 0)
+			(at 284.48 97.79 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9370,7 +9507,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 284.48 68.58 0)
+			(at 284.48 93.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9381,7 +9518,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 284.48 68.58 0)
+			(at 284.48 93.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9392,7 +9529,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 284.48 68.58 0)
+			(at 284.48 93.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11508,7 +11645,7 @@
 	)
 	(symbol
 		(lib_id "Connector:Conn_01x03_Pin")
-		(at 279.4 139.7 0)
+		(at 279.4 144.78 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -11518,7 +11655,7 @@
 		(dnp no)
 		(uuid "5c91f4e5-856c-568c-9039-f99ddb9dd740")
 		(property "Reference" "J5"
-			(at 274.32 130.81 0)
+			(at 274.32 135.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11528,8 +11665,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "REAR tail 2 (7-core)"
-			(at 274.32 133.35 0)
+		(property "Value" "REAR trunk 2 (7-core)"
+			(at 274.32 138.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11539,8 +11676,8 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_Wire:SolderWire-0.5sqmm_1x03_P4.6mm_D0.9mm_OD2.1mm_Relief"
-			(at 279.4 139.7 0)
+		(property "Footprint" "mccan:MCCAN_SolderWire-1sqmm_1x03_P5.4mm_D1.4mm_OD2.7mm_Relief12.6mm"
+			(at 279.4 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11551,7 +11688,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 279.4 139.7 0)
+			(at 279.4 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11561,8 +11698,8 @@
 				)
 			)
 		)
-		(property "Description" "Soldered wire tail, rear 7-core run part 2: RR DRL/indicator/brake"
-			(at 279.4 139.7 0)
+		(property "Description" "Soldered wire tail, rear 7-core trunk part 2: RR DRL/indicator/brake, 1.0 mm2"
+			(at 279.4 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13567,8 +13704,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Connector:Conn_01x04_Pin")
-		(at 279.4 101.6 0)
+		(lib_id "Connector:Conn_01x03_Pin")
+		(at 279.4 114.3 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -13578,7 +13715,7 @@
 		(dnp no)
 		(uuid "864c1959-d96d-5b39-8670-04b6f93e43c3")
 		(property "Reference" "J4"
-			(at 274.32 92.71 0)
+			(at 274.32 105.41 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13588,8 +13725,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "REAR tail 1 (7-core)"
-			(at 274.32 95.25 0)
+		(property "Value" "REAR trunk 1 (7-core)"
+			(at 274.32 107.95 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13599,8 +13736,8 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_Wire:SolderWire-0.5sqmm_1x04_P4.6mm_D0.9mm_OD2.1mm_Relief"
-			(at 279.4 101.6 0)
+		(property "Footprint" "mccan:MCCAN_SolderWire-1sqmm_1x03_P5.4mm_D1.4mm_OD2.7mm_Relief12.6mm"
+			(at 279.4 114.3 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13611,7 +13748,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 279.4 101.6 0)
+			(at 279.4 114.3 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13621,8 +13758,8 @@
 				)
 			)
 		)
-		(property "Description" "Soldered wire tail, rear 7-core run part 1: RL DRL/indicator/brake, shared return"
-			(at 279.4 101.6 0)
+		(property "Description" "Soldered wire tail, rear 7-core trunk part 1: RL DRL/indicator/brake, 1.0 mm2"
+			(at 279.4 114.3 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13641,9 +13778,6 @@
 		(pin "3"
 			(uuid "b318b0d6-5a2f-5c39-aba5-702d4bb9190a")
 		)
-		(pin "4"
-			(uuid "5c20050e-036d-57b8-a5a8-0727fa1007cf")
-		)
 		(instances
 			(project "mccan"
 				(path "/7410bb74-5653-4f1b-8c7c-ce17eb633f20/4008c412-efce-41fb-837c-ba7220a4d335"
@@ -13655,7 +13789,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 284.48 106.68 0)
+		(at 284.48 175.26 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -13665,7 +13799,7 @@
 		(dnp no)
 		(uuid "8965cf5e-1c76-57e3-9700-835e855e9a1f")
 		(property "Reference" "#PWR334"
-			(at 284.48 113.03 0)
+			(at 284.48 181.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13677,7 +13811,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 284.48 110.49 0)
+			(at 284.48 179.07 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13689,7 +13823,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 284.48 106.68 0)
+			(at 284.48 175.26 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13700,7 +13834,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 284.48 106.68 0)
+			(at 284.48 175.26 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13711,7 +13845,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 284.48 106.68 0)
+			(at 284.48 175.26 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14209,6 +14343,84 @@
 			(project "mccan"
 				(path "/7410bb74-5653-4f1b-8c7c-ce17eb633f20/4008c412-efce-41fb-837c-ba7220a4d335"
 					(reference "#PWR343")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector:Conn_01x01_Pin")
+		(at 279.4 93.98 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "908daf3a-0da1-5d7c-a322-5824d6dd4d9d")
+		(property "Reference" "J12"
+			(at 274.32 87.63 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "FRONT return (2.0 mm2)"
+			(at 274.32 90.17 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "mccan:MCCAN_SolderWire-2sqmm_1x01_D2mm_OD3.9mm_Relief12mm"
+			(at 279.4 93.98 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 279.4 93.98 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Soldered wire tail, front 7-core trunk: the 2.0 mm2 return core"
+			(at 279.4 93.98 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "00bd12ef-f3fb-511a-afac-a1ab4118dafe")
+		)
+		(instances
+			(project "mccan"
+				(path "/7410bb74-5653-4f1b-8c7c-ce17eb633f20/4008c412-efce-41fb-837c-ba7220a4d335"
+					(reference "J12")
 					(unit 1)
 				)
 			)
@@ -15093,6 +15305,84 @@
 			(project "mccan"
 				(path "/7410bb74-5653-4f1b-8c7c-ce17eb633f20/4008c412-efce-41fb-837c-ba7220a4d335"
 					(reference "#PWR347")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector:Conn_01x01_Pin")
+		(at 279.4 175.26 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "a4d83116-ef82-59f3-950d-5569f9b1dc0a")
+		(property "Reference" "J13"
+			(at 274.32 168.91 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "REAR return (2.0 mm2)"
+			(at 274.32 171.45 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "mccan:MCCAN_SolderWire-2sqmm_1x01_D2mm_OD3.9mm_Relief12mm"
+			(at 279.4 175.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 279.4 175.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Soldered wire tail, rear 7-core trunk: the 2.0 mm2 return core"
+			(at 279.4 175.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "ab43ee84-d37f-549d-8751-d9fc8b476ef0")
+		)
+		(instances
+			(project "mccan"
+				(path "/7410bb74-5653-4f1b-8c7c-ce17eb633f20/4008c412-efce-41fb-837c-ba7220a4d335"
+					(reference "J13")
 					(unit 1)
 				)
 			)

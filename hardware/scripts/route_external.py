@@ -57,6 +57,9 @@ Usage
     python scripts/route_external.py --preview       # route it, report, write no board
     python scripts/route_external.py -- --max-ripup 6 --heuristic-weight 1.9
                                                      # anything after -- goes to route.py
+    python scripts/route_external.py --only NET[,NET...]
+                                                     # re-route just these nets over the
+                                                     # board as generated (see only_main)
 
 Environment:
     KRT_HOME    where KiCadRoutingTools lives   (default ~/KiCadRoutingTools)
@@ -124,22 +127,25 @@ SNS_KEEPOUTS = {
 #    F.Cu more than 0.5 mm from that pad; route9 ran FL_DRL down x 61.8, 0.50 mm off its end.
 #    The pad ends at x 61.35; the area runs to 61.7 and the router adds its clearance (0.2)
 #    beyond it, so foreign copper stops at x >= 61.9.  Pins 8 and 10 escape west, inward.
-_U10_ON = (L.PLACE["U10"][0] + 2.1 + 0.75, L.PLACE["U10"][1] - 0.5)    # pad 9's east end
+# Single feed (2026-12-11): U10 and NT1 are gone, so their two keep-outs are only built while the
+# parts exist.
+_U10_ON = ((L.PLACE["U10"][0] + 2.1 + 0.75, L.PLACE["U10"][1] - 0.5)    # pad 9's east end
+           if "U10" in L.PLACE else None)
 # NT1, the GND_B/GND_IN star tie: its 4 x 2 mm copper bar is a graphic polygon with no net,
 # so a via in it -- route12 put a GND_IN weld via in pad 2's edge -- is a KiCad hole_clearance
 # error.  Vias only (a 4th field "vias"): tracks still have to reach both pads.
-_NT1 = L.PLACE["NT1"]
-RULE_KEEPOUTS = [
+_NT1 = L.PLACE.get("NT1")
+RULE_KEEPOUTS = ([] if _NT1 is None else [
     ("ko_nt1", ["F.Cu"], [(_NT1[0] - 3.0, _NT1[1] - 1.0), (_NT1[0] + 3.0, _NT1[1] - 1.0),
-                          (_NT1[0] + 3.0, _NT1[1] + 1.0), (_NT1[0] - 3.0, _NT1[1] + 1.0)], "vias"),
+                          (_NT1[0] + 3.0, _NT1[1] + 1.0), (_NT1[0] - 3.0, _NT1[1] + 1.0)], "vias")]) + [
     # F.Cu and In5 both take the notched outline: the notch is where U14's control lines
     # drop to In2, and their vias pierce In5 there (the In5 pour clears round each one).
     ("ko_feedb", ["F.Cu", "In5.Cu"], L.FEEDB_F_POLY),
     ("ko_feedb_bot", ["B.Cu"], L.FEEDB_BOT),
     ("ko_vbatb_src", ["F.Cu"], L.VBATB_SRC),
+] + ([] if _U10_ON is None else [
     ("ko_u10_on", ["F.Cu"], [(_U10_ON[0] + 0.05, _U10_ON[1] - 0.5), (_U10_ON[0] + 0.35, _U10_ON[1] - 0.5),
-                             (_U10_ON[0] + 0.35, _U10_ON[1] + 0.5), (_U10_ON[0] + 0.05, _U10_ON[1] + 0.5)]),
-]
+                             (_U10_ON[0] + 0.35, _U10_ON[1] + 0.5), (_U10_ON[0] + 0.05, _U10_ON[1] + 0.5)])])
 
 
 def krt_home():
@@ -476,7 +482,171 @@ def archive():
     print("    kept as output/router/runs/%s-%s.*" % (stamp, tag))
 
 
+ONLY_IN = os.path.join(WORK, "only_in.kicad_pcb")       # the board as generated, less the nets
+ONLY_KO = os.path.join(WORK, "only_ko.kicad_pcb")       # + the rule-area keep-outs
+ONLY_BASE = os.path.join(WORK, "only_base.kicad_pcb")   # no router copper at all: check_vias' baseline
+ONLY_OUT = os.path.join(WORK, "only_routed.kicad_pcb")
+ONLY_SUMMARY = os.path.join(WORK, "only-summary.json")
+ONLY_FINE = os.path.join(WORK, "only_fine.kicad_pcb")
+ONLY_FINE_SUMMARY = os.path.join(WORK, "only-fine-summary.json")
+
+
+def only_main(nets, extra, py, route):
+    """Re-route `nets` alone over the board as generated -- every other net's copper, frozen or
+    hand-laid, stays exactly where it is and is protected from ripping.
+
+    For a placement change that moves a few nets' pads (2026-12-26: the lamp trunks' tails moved,
+    so the ten lamp nets' frozen copper ran to pads that no longer exist).  A full four-pass run
+    would re-route all ~90 router nets and every one would need re-grading; this re-routes the
+    nets that moved.  gen_pcb.py builds the input with FROZEN_DROP_EXTRA naming them, so their old
+    copper is left out; route.py gets the usual geometry, floors and keep-outs, one pass on the
+    0.1 mm grid and, for whatever that leaves open, one on the fine grid that may rip only these
+    nets.  The result is graded by the same gates as a full run.  Fold it in with
+        python scripts/freeze_routes.py output/router/only_ko.kicad_pcb \
+            output/router/only_routed.kicad_pcb --merge NET[,NET...]
+    """
+    env = dict(os.environ)
+    env["PCB_OUT"] = ONLY_IN
+    env["FROZEN_DROP_EXTRA"] = ",".join(nets)
+    env["PYTHONIOENCODING"] = "utf-8"
+    if not os.path.isdir(WORK):
+        os.makedirs(WORK)
+    print("=== generating the input board, less: %s" % ", ".join(nets))
+    rc = subprocess.call([sys.executable, "-u", os.path.join(HERE, "gen_pcb.py")], env=env)
+    if rc:
+        return rc
+    # check_vias grades every via that is NOT the router's, against a baseline; the baseline must
+    # carry no router copper at all (as regenerate()'s UNROUTED does), or the earlier runs' frozen
+    # ground welds are graded as if gen_pcb had placed them.
+    env_b = dict(env)
+    env_b["AR_SKIP"] = "1"
+    env_b["PCB_OUT"] = ONLY_BASE
+    rc = subprocess.call([sys.executable, "-u", os.path.join(HERE, "gen_pcb.py")], env=env_b,
+                         stdout=subprocess.DEVNULL)
+    if rc:
+        return rc
+    text = io.open(ONLY_IN, encoding="utf-8").read()
+    names = [m.group(1) for m in re.finditer(r'\(net \d+ "([^"]+)"\)', text)]
+    missing = [n for n in nets if n not in names]
+    if missing:
+        print("FAIL: not nets on this board: %s" % ", ".join(missing))
+        return 2
+    # Keep-outs, exactly as write_sns_input() adds them, without the pass-1 User.2 polygons.
+    polys = []
+    for ko in RULE_KEEPOUTS:
+        name, layers, pts = ko[:3]
+        tracks = "allowed" if ko[3:] == ("vias",) else "not_allowed"
+        polys.append('\t(zone (net 0) (net_name "") (layers %s) (uuid "%s") (name "%s") '
+                     '(hatch edge 0.5) (connect_pads (clearance 0)) (min_thickness 0.25) '
+                     '(keepout (tracks %s) (vias not_allowed) (pads allowed) '
+                     '(copperpour allowed) (footprints allowed)) '
+                     '(fill (thermal_gap 0.5) (thermal_bridge_width 0.5)) '
+                     '(polygon (pts %s)))'
+                     % (" ".join('"%s"' % l for l in layers),
+                        "00000000-0000-4000-8000-%012d" % (len(polys) + 1), name, tracks,
+                        " ".join("(xy %g %g)" % p for p in pts)))
+    t = text.rstrip()
+    io.open(ONLY_KO, "w", encoding="utf-8", newline="\n").write(t[:-1] + "\n".join(polys) + "\n)\n")
+    # Project copies: the board's own rules, the router's clearance floor, and every net but the
+    # targets in the protection map (named exactly, so nothing this passes can lift it).
+    for stem in ("only_ko", "only_routed", "only_fine"):
+        for ext in (".kicad_pro", ".kicad_dru"):
+            src = os.path.join(HW, "mccan" + ext)
+            if os.path.exists(src):
+                shutil.copyfile(src, os.path.join(WORK, stem + ext))
+    for stem in ("only_ko",):
+        pro = os.path.join(WORK, stem + ".kicad_pro")
+        floor_clearance(pro)
+        proj = json.load(io.open(pro, encoding="utf-8"))
+        proj.setdefault("kicad_routing_tools", {})["protected_nets"] = dict(
+            (n, "not re-routed by --only") for n in sorted(set(names)) if n not in nets)
+        io.open(pro, "w", encoding="utf-8").write(json.dumps(proj, indent=2))
+    lib = os.path.join(HW, "fp-lib-table")
+    if os.path.exists(lib):
+        shutil.copyfile(lib, os.path.join(WORK, "fp-lib-table"))
+
+    cmd = []
+    cmd += ["--track-width", str(G.AR_W), "--clearance", str(G.AR_CLEAR)]
+    cmd += ["--via-size", str(G.AR_VIA), "--via-drill", str(G.AR_VIA_DRILL)]
+    cmd += ["--board-edge-clearance", str(G.AR_EDGE)]
+    cmd += ["--via-cost", os.environ.get("VIA_COST", "10")]
+    cmd += ["--fab-tier", "standard", "--escalation", "board", "--no-bga-zones",
+            "--keep-input-copper"]
+    cmd += extra
+    p = [py, "-u", route, ONLY_KO, ONLY_OUT, "--nets"] + list(nets)
+    p += ["--layers"] + list(G.SIGNAL_LAYERS) + ["--grid-step", str(G.AR_GRID)] + cmd
+    p += ["--json-out", ONLY_SUMMARY]
+    print("")
+    print("=== --only: %d net(s) on the 0.1 mm grid" % len(nets))
+    print("    " + " ".join(p))
+    rc = subprocess.call(p, env=env)
+    print("    exit %d" % rc)
+    if rc:
+        return rc
+    for ext in (".kicad_pro", ".kicad_dru"):
+        src = os.path.join(WORK, "only_ko" + ext)
+        if os.path.exists(src):
+            shutil.copyfile(src, os.path.join(WORK, "only_routed" + ext))
+    left = open_nets(ONLY_SUMMARY)
+    if left:
+        p3 = [py, "-u", route, ONLY_OUT, ONLY_FINE, "--nets"] + left
+        p3 += ["--layers"] + list(G.SIGNAL_LAYERS) + cmd
+        p3 += ["--grid-step", str(FINE_GRID), "--track-width", str(FINE_W),
+               "--json-out", ONLY_FINE_SUMMARY, "--rip-existing-nets"] + list(nets)
+        print("")
+        print("=== --only: %d net(s) left open, on the fine grid" % len(left))
+        print("    " + " ".join(p3))
+        rc = subprocess.call(p3, env=env)
+        print("    exit %d" % rc)
+        if rc:
+            return rc
+        shutil.copyfile(ONLY_FINE, ONLY_OUT)
+        for ext in (".kicad_pro", ".kicad_dru"):
+            src = os.path.join(WORK, "only_ko" + ext)
+            if os.path.exists(src):
+                shutil.copyfile(src, os.path.join(WORK, "only_routed" + ext))
+        print("    still open: %s" % (", ".join(open_nets(ONLY_FINE_SUMMARY)) or "none"))
+
+    failed = []
+
+    def gate(argv, title):
+        if run(argv, title):
+            failed.append(os.path.basename(argv[2]))
+
+    gate([sys.executable, "-u", os.path.join(HERE, "check_geometry.py"), ONLY_OUT, "--freeze-drops"],
+         "track and via geometry against the board's own floors (this repo)")
+    home = krt_home()
+    gate([py, "-u", os.path.join(home, "py_router", "check_connected.py"), ONLY_OUT, "--nets", "?*"],
+         "connectivity (KiCadRoutingTools)")
+    if drc_gate([py, "-u", os.path.join(home, "py_router", "check_drc.py"), ONLY_OUT],
+                "clearances (KiCadRoutingTools)", os.path.join(WORK, "only_routed.kicad_dru")):
+        failed.append("check_drc.py")
+    if weird_gate([py, "-u", os.path.join(home, "py_router", "check_weird.py"), ONLY_OUT],
+                  "copper hygiene, dangling stubs included (KiCadRoutingTools)"):
+        failed.append("check_weird.py")
+    gate([sys.executable, "-u", os.path.join(HERE, "check_vias.py"), ONLY_OUT, ONLY_BASE],
+         "via placement, gen_pcb's own vias only (this repo)")
+    gate([sys.executable, "-u", os.path.join(HERE, "check_grounds.py"), ONLY_OUT],
+         "GND / GND_IN separation (this repo)")
+    gate([sys.executable, "-u", os.path.join(HERE, "check_plane_width.py"), ONLY_OUT],
+         "power pour cross-sections against IPC-2152 (this repo)")
+    gate([sys.executable, "-u", os.path.join(HERE, "check_power_paths.py"), ONLY_OUT],
+         "power paths, Kelvin sense, CAN pair (this repo)")
+    print("")
+    if failed:
+        print("FAIL: %d post-route gate(s) failed: %s" % (len(failed), ", ".join(failed)))
+        return 1
+    print("The routed board is %s; fold it in with freeze_routes.py --merge (see only_main)."
+          % ONLY_OUT)
+    return 0
+
+
 def main(argv):
+    if "--only" in argv:
+        home = krt_home()
+        nets = argv[argv.index("--only") + 1].split(",")
+        extra = argv[argv.index("--") + 1:] if "--" in argv else []
+        return only_main(nets, extra, krt_python(home), os.path.join(home, "py_router", "route.py"))
     regen = "--no-regen" not in argv
     preview = "--preview" in argv
     extra = argv[argv.index("--") + 1:] if "--" in argv else []

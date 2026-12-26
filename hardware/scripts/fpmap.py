@@ -116,12 +116,16 @@ EXPLICIT = {
     # Hole sizes are chosen by the LARGEST conductor in each cable, so mixed-gauge tails
     # still seat.
     # Phase A (plan4, D5): J1 is the feed (single since 2026-12-11; J9, the second feed, is gone);
-    # J3 is the front tail (4 lamps + GND); J4/J5 are the two parts of the rear 7-core run
-    # (KiCad's Connector_Wire relief footprints stop at 1x06, so one cable is two tails).
+    # the lamp tails J3/J12 (front trunk) and J4/J5/J13 (rear trunk) are below.
     "J1":  "Connector_Wire:SolderWire-1.5sqmm_1x02_P6mm_D1.7mm_OD3mm_Relief",     # the feed: FEED_P, GND_IN
-    "J3":  "Connector_Wire:SolderWire-0.5sqmm_1x05_P4.6mm_D0.9mm_OD2.1mm_Relief", # front: FL/FR DRL+IND, GND
-    "J4":  "Connector_Wire:SolderWire-0.5sqmm_1x04_P4.6mm_D0.9mm_OD2.1mm_Relief", # rear 1: RL DRL/IND/BRK, GND
-    "J5":  "Connector_Wire:SolderWire-0.5sqmm_1x03_P4.6mm_D0.9mm_OD2.1mm_Relief", # rear 2: RR DRL/IND/BRK
+    # Lamp trunks (2026-12-26): 7-core trailer cable, 6 x 1.0 + 1 x 2.0 mm2.  1.0 mm2 cores on
+    # KiCad's 1 mm2 holes, each trunk's 2.0 mm2 return core on its own 2 mm2 tail -- both with the
+    # relief loop shortened (gen_fp_tails.py) so the pads stay off the In3 logic feed at y 101.
+    "J3":  "mccan:MCCAN_SolderWire-1sqmm_1x04_P5.4mm_D1.4mm_OD2.7mm_Relief12.6mm",   # front: FL/FR DRL+IND
+    "J12": "mccan:MCCAN_SolderWire-2sqmm_1x01_D2mm_OD3.9mm_Relief12mm",            # front return, 2.0 mm2
+    "J4":  "mccan:MCCAN_SolderWire-1sqmm_1x03_P5.4mm_D1.4mm_OD2.7mm_Relief12.6mm",   # rear 1: RL DRL/IND/BRK
+    "J5":  "mccan:MCCAN_SolderWire-1sqmm_1x03_P5.4mm_D1.4mm_OD2.7mm_Relief12.6mm",   # rear 2: RR DRL/IND/BRK
+    "J13": "mccan:MCCAN_SolderWire-2sqmm_1x01_D2mm_OD3.9mm_Relief12mm",            # rear return, 2.0 mm2
     "J8":  "Connector_Wire:SolderWire-0.5sqmm_1x02_P4.6mm_D0.9mm_OD2.1mm_Relief", # CAN twisted pair
 
     # L6: drawn 2026-09-19 from the RECOMMENDED LAND PATTERN figure of
@@ -147,7 +151,7 @@ EXPLICIT = {
     "Q14": "Package_SO:PowerPAK_SO-8L_Single",     # SQJ461EP, parallel with Q13 (Task 6 tally)
     "D24": "Diode_SMD:D_SOD-123",              # MMSZ5245B 15 V zener, Q13 gate clamp
     "D25": "Diode_SMD:D_SMB",                  # SMBJ18A on VBAT_PROT -- DO-214AA (SMB) per smbj.pdf
-    # F1: logic-branch fuse (2026-12-11), Littelfuse 0452004.MRL, Nano2 452 Slo-Blo.  The 451/452/453
+    # F1: logic-branch fuse (2026-12-11), Littelfuse 0452003.MRL (3 A since 2026-12-25), Nano2 452 Slo-Blo.  The 451/452/453
     # series share one body (6.1 x 2.69 mm) and land pattern, which KiCad ships as below.
     "F1":  "Fuse:Fuse_Littelfuse-NANO2-451_453",
 }
@@ -232,7 +236,8 @@ def in_bom(ref):
     # Test pads and the NT1 net tie are copper only; their library footprints carry
     # exclude_from_bom too.
     f = fp(ref)
-    return not (f.startswith("Connector_Wire:SolderWire") or f == TP_FOOTPRINT
+    # mccan:MCCAN_SolderWire-* are those footprints with a shorter relief loop (gen_fp_tails.py).
+    return not (f.startswith(("Connector_Wire:SolderWire", "mccan:MCCAN_SolderWire")) or f == TP_FOOTPRINT
                 or f.startswith("NetTie:"))
 
 

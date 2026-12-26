@@ -26,7 +26,7 @@ thermal record is §9 (kept at §9 because the generator scripts cite it there).
 | Hole centres, from the top-left corner (antenna edge at the top) | (5, 5), (135, 5), (5, 95), (135, 95) mm |
 | Tallest part, top side | **L2, 26.0 mm max** above the board (Würth 7448030509 choke, THT, seated on its own moulded base; no separate standoff; it replaced the 25.0 mm 7448031002 on 2026-12-11). Its body is 23.0 × 13.5 mm max. The KiCad 3D model stands only 21.3 mm, so size the enclosure from the datasheet, not the STEP. Next are C3 and C68, about 10.5 mm |
 | Bottom side | No parts. The THT leads of J2 and L2 and the soldered wire tails protrude: use standoffs of **at least 5 mm** |
-| Cable edge | The **bottom** 140 mm edge. All seven wire tails in one row (J3, J4, J5, J8, J10, J1, J11; eight until J9 went with the single feed, 2026-12-11), spanning about 108 mm (pads x 21–129) |
+| Cable edge | The **bottom** 140 mm edge. All nine wire tails in one row (J12, J3, J13, J4, J5, J8, J10, J1, J11; lamp trunks since 2026-12-26), courtyards spanning about 123 mm (x 28.7–151.4 in board coordinates, board left edge x 20). Positions per cable: `harness.md` §2 |
 | Antenna edge | The **top** edge, opposite the cables (§2) |
 | Internal depth | Standoff + 1.6 mm + 26 mm + clearance: **at least ~37 mm**. The layout spec assumed about 50 mm, which fits |
 | Service loop | Enough slack on every tail to lift the board out with the glands slackened. Nothing unplugs |
@@ -48,7 +48,7 @@ flush with the board edge (Espressif's module-on-edge placement).
 ## 3. Glands and the cable wall
 
 **Six glands on the bottom wall** (seven until the single feed, 2026-12-11), one per sheathed
-cable: front, rear (J4 + J5 are one 7-core cable), CAN, pod L, feed, pod R. The pad row, cable sizes, sheathing rule and strain
+cable: front trunk (J12 + J3) and rear trunk (J13 + J4 + J5), each one 7-core trailer cable of 8.3 mm OD on an M16 (or M20) gland, then CAN, pod L, feed, pod R. The pad row, cable sizes, sheathing rule and strain
 relief are in `harness.md` §2. That is the authority; this section only adds the box's side.
 
 - The tails span about 108 mm of a 140 mm edge, about 18 mm per gland on average. Glands that do
@@ -101,7 +101,7 @@ better and is kinder over thermal cycles.
 
 | Must be masked | Why |
 |---|---|
-| The wire-tail pads J1, J3, J4, J5, J8, J10, J11 | Coating insulates; the wires are soldered after coating or need rework access |
+| The wire-tail pads J1, J3, J4, J5, J8, J10–J13 | Coating insulates; the wires are soldered after coating or need rework access |
 | J2, the programming header | Needed for flashing |
 | SW1 and SW2 | Coating inside a tactile switch stops it working |
 | Test pads TP1–TP29 | Needed for bring-up and fault-finding |
@@ -139,7 +139,7 @@ confirms the decision (2026-11-14; re-tallied 2026-12-11 for the single feed):
 | U11–U13 TPS4HC120A | 4 × 0.08² × 250 mΩ (150 °C) = 6 mW per chip, plus quiescent (bounded at 10 mA × 14.4 V = 0.14 W, not read from the datasheet) | 32.1 °C/W | ≤ 90 °C | PASS |
 | U1 LM5164 (3V3) | 1.65 W out at an assumed 80 % → 0.41 W (bound) | 43.4 °C/W | ≈ 103 °C | PASS |
 | U2 LM5164 (5 V) | 0.5 W out at an assumed 75 % → 0.17 W | 43.4 °C/W | ≈ 92 °C | PASS |
-| F1 Nano2 4 A (logic branch) | ≈ 1.2² × its cold resistance: tens of mW **[TO CONFIRM]** the resistance from the 452 datasheet | — | — | PASS |
+| F1 Nano2 3 A (logic branch) | 1.2² × 34.0 mΩ cold ≈ 49 mW (452 datasheet; somewhat more hot) | — | — | PASS |
 | D25 SMBJ18A, D24 Zener | 0 in steady state (standoff above 14.4 V) | — | — | PASS |
 | **Board total** | **≈ 1.6–1.8 W** | | | |
 

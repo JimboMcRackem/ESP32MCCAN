@@ -139,7 +139,7 @@ it cannot have:
 
 | Part | Datasheet | Needed for |
 |---|---|---|
-| **F1, Littelfuse 0452004.MRL** (Nano2 452, 4 A slow-blow) | Littelfuse 452/454 series | Breaking capacity at 14.4 V DC against the prospective fault current, I²t against the buck start-up surge, cold resistance, body height (`../docs/part-selection.md`, "Single feed, 2026-12-11") |
+| ~~F1, Littelfuse 0452004.MRL~~ | **Supplied 2026-12-25 as `Littelfuse-Fuse-452-454-Datasheet.pdf`** | Confirmed: 300 A at 32 V DC interrupting; 3 A part 34.0 mΩ, 20.16 A²s; ≈ 95 % re-rating at 85 °C; 200 % opens in 1–60 s; 2.94 mm max height; not AEC-Q200. F1 changed to **0452003.MRL (3 A, C99550)**, owner 2026-12-25 (`../docs/part-selection.md`, "Single feed, 2026-12-11", F1) |
 
 The LTC4380 and IPT008N06NM5LF rows above are history: both went with feed A.
 

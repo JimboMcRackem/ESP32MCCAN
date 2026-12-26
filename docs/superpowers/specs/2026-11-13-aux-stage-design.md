@@ -38,7 +38,7 @@ and dial with the pod connected:
   pulses at the PWM rate.
 - Both pods run from the board's single feed (feed B until 2026-12-11), which goes to the bike's
   15 A aux 3 through a 10 A slow-blow harness fuse. **Both confirmed by the owner on 2026-12-11.**
-  The logic and signal lamps now share that feed behind the board's own 4 A fuse F1 (redesign
+  The logic and signal lamps now share that feed behind the board's own 3 A fuse F1 (redesign
   spec §4.1.1).
 
 ## 2. Decisions
@@ -54,7 +54,7 @@ and dial with the pod connected:
 | A7 | Pod tails **J10/J11**: soldered 4-core tails (`SolderWire-1sqmm_1x04_P5.4mm`, relief). Pin 1 is red **and yellow, spliced at the plug** (`POD_x_P`), 2 is black (`GND_B`, `GND_IN` since 2026-12-11), 3 is **blue** (`POD_x_PWM`, renamed from `YEL_x` 2026-12-02), 4 is **not connected**. | This follows the D5 tail convention. 1.0 mm² copes with 3.2 A. Make the splice a crimp or solder + heatshrink, no tap connectors. |
 | A8 | `GND_B` leaves the power_input sheet as the pods' return. U14's own GND pin goes to `GND`. **Since 2026-12-11** the return is `GND_IN`, the single feed's return, joined to it on the connector side of L2. | Pod current stays on the feed's return, while the logic levels are referenced to the MCU's ground. |
 | A9 | GPIO 13 (module pad 16) changes from `LED_STAT` to `AUX_PWM`. D5 and R27 are deleted. | The user approved this on 2026-11-12. There is no status LED any more. |
-| A10 | ~~**R100 changes from 5.6 mΩ to 33 mΩ**, which sets feed A's limit at 1.36–1.67 A.~~ **Withdrawn 2026-12-11:** feed A, its LTC4380 eFuse and R100 are gone with the single feed. The logic branch is protected by F1, a 4 A slow-blow (Littelfuse 0452004.MRL), between `VBAT_PROT` and L2. | The single feed carries pods and logic together (redesign spec §4.1.1). F1 protects L2 (5 A) and the branch copper; a pod fault is held by U14. |
+| A10 | ~~**R100 changes from 5.6 mΩ to 33 mΩ**, which sets feed A's limit at 1.36–1.67 A.~~ **Withdrawn 2026-12-11:** feed A, its LTC4380 eFuse and R100 are gone with the single feed. The logic branch is protected by F1, a 3 A slow-blow (Littelfuse 0452003.MRL; 4 A 0452004.MRL until 2026-12-25), between `VBAT_PROT` and L2. | The single feed carries pods and logic together (redesign spec §4.1.1). F1 protects L2 (5 A) and the branch copper; a pod fault is held by U14. |
 | A11 | Q13 (SQJ461EP, 16 mΩ) stays as the reverse-polarity FET. **Since 2026-12-11 Q14, a second SQJ461EP, is in parallel with it**, with the shared gate network D24/R108. | The single feed carries 7.5 A worst case, about 3.75 A and 0.36 W per FET hot (0.23 W at 16 mΩ cold) (it was 0.66 W for Q13 alone at 6.4 A). The layout gives both copper. |
 | A12 | U13's CH3 is released from `AUX_MODE` and is now spare. | `AUX_MODE` was superseded on 2026-11-12. |
 

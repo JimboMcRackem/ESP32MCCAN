@@ -17,7 +17,7 @@ unexplained result. Every expected value is written down before the board exists
 - **One feed** (J1), on the bike's 15 A aux 3 behind a 10 A slow-blow harness fuse (both
   owner-confirmed 2026-12-11). The parallel P-FETs Q13/Q14 block reverse polarity and the SMBJ18A
   D25 clamps surge; that node is `VBAT_PROT`. The two Oxford pods run straight from it through U14.
-  The logic and the ten signal lamps take it through **F1 (4 A slow-blow)**, the common-mode
+  The logic and the ten signal lamps take it through **F1 (3 A slow-blow)**, the common-mode
   choke L2 and the pi filter L1 to `VBAT`. There is no eFuse. The feed's return and the pod
   returns are `GND_IN`; it meets the logic `GND` only through L2's second winding.
 - **Two rails.** `+3V3_ALW` (U1, always on, from `VLOGIC_IN` = `VBAT` through Schottky D3) and
@@ -53,7 +53,7 @@ Measure every rail against TP6 (`GND`) unless the row says otherwise.
 | **Before ordering:** current of each EL360 function (running light, indicator, brake) at 14.4 V on the bench, steady and peak | **DONE 2026-12-08:** at ~12.3 V all on 0.17 A, indicator 0.12 A, brake 0.03 A; **at 14.4 V the indicator peaks at 0.19 A** (it is sequential and climbs as it lights). That is the 56.2 k band's minimum, so R62–R64 went **back to 43.2 k (0.5 A)**. See `part-selection.md`, "ILIM back to 43.2 k" | 0.19 A peak at 14.4 V | Decided |
 | JLCPCB placement preview: every row of `output/jlcpcb/rotation-review.txt` (30 parts) | Pin 1 and polarity match the assembly drawing (`fabrication.md` §8) | | |
 | On arrival, under a loupe: D25 (SMB clamp), D3, D24, D26/D27 | Cathode bands as on `assembly.pdf` | | |
-| F1 fitted (Nano2 fuse, 0452004.MRL) | Continuity across it, < 0.1 Ω | | |
+| F1 fitted (Nano2 fuse, 0452003.MRL, 3 A) | Continuity across it, < 0.1 Ω | | |
 | J2 and L2 fitted (THT); R26 not fitted | As stated | | |
 | Resistance `VBAT` (TP1) to `GND`, unpowered | Not a short (> 1 kΩ once the capacitors charge from the meter) | | |
 | Resistance `VBAT_PROT` (TP2) to `GND_IN` (TP3), and `+3V3_ALW` / `+5V` to `GND` | Not a short | | |
@@ -125,14 +125,14 @@ Use the web app's **test mode** to walk the outputs one at a time.
 | Check | Expected | Measured | Pass |
 |---|---|---|---|
 | Each output, one at a time | Only that tail goes to `VBAT`; every other stays at 0 V | | |
-| Output-to-tail mapping | J3: 1 `FL_DRL`, 2 `FL_IND`, 3 `FR_DRL`, 4 `FR_IND`, 5 return. J4: 1 `RL_DRL`, 2 `RL_IND`, 3 `RL_BRK`, 4 return. J5: 1 `RR_DRL`, 2 `RR_IND`, 3 `RR_BRK` | | |
-| All ten on: feed current | Record. Under 1.0 A, well below F1's 4 A | | |
-| Feed current at switch-on (scope, all ten commanded on together) | Record the peak. Far below what F1 (4 A slow-blow) would notice | | |
+| Output-to-tail mapping | Front trunk: J3 1 `FL_DRL`, 2 `FL_IND`, 3 `FR_DRL`, 4 `FR_IND`; J12 return (2.0 mm²). Rear trunk: J4 1 `RL_DRL`, 2 `RL_IND`, 3 `RL_BRK`; J5 1 `RR_DRL`, 2 `RR_IND`, 3 `RR_BRK`; J13 return (2.0 mm²). Also check J12 and J13 to `GND` (< 1 Ω) | | |
+| All ten on: feed current | Record. Under 1.0 A, well below F1's 3 A | | |
+| Feed current at switch-on (scope, all ten commanded on together) | Record the peak. Far below what F1 (3 A slow-blow) would notice | | |
 | `SNS_x` with `DIAG_EN` low | ~0 V; diagnostics are off by design | | |
 | **Short one lamp output to its return, all others on** | The board keeps running (WiFi stays up, no reboot), only the shorted channel goes dark, F1 does not open | | |
 | Remove the short and toggle that output | It recovers: version A latches off until its input toggles | | |
 
-Each channel limits at 0.5 A, so up to six shorted outputs stay under F1's 4 A (eight would reach it). (Until
+Each channel limits at 0.5 A, so on top of the ≈ 1 A normal load, up to three shorted outputs stay under F1's 3 A (four would reach it, and a slow-blow at 100 % still holds for hours). (Until
 2026-12-11 two shorts at once could trip feed A's eFuse and reset the board.)
 
 ## Stage 5: Pods

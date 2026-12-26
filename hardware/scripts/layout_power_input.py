@@ -6,7 +6,7 @@
 #   J1.1 FEED_P -> Q13 || Q14 (SQJ461EP P-FETs, reverse polarity; D24 gate clamp, R108
 #   pull-down) -> VBAT_PROT (C66, D25 SMBJ18A) -> two branches:
 #     pods:  VBAT_PROT -> U14 VS on the outputs sheet (hierarchical label);
-#     logic: VBAT_PROT -> F1 4 A slow-blow -> VBAT_FUSED -> L2 common-mode choke -> C1 -> L1
+#     logic: VBAT_PROT -> F1 3 A slow-blow -> VBAT_FUSED -> L2 common-mode choke -> C1 -> L1
 #            -> VBAT (bulk C2-C4) -> D3 -> VLOGIC_IN.
 #   GND_IN is the connector-side return: J1.2, the pod returns (outputs sheet), L2 winding B
 #   in, R3, R108, C66 and D25 (its test pad is TP3, outputs sheet).  Board GND begins at L2 pin 3.
@@ -24,7 +24,7 @@
 # expected coordinates for every net.
 
 # L1 and L2 ARE A COUPLED PAIR -- do not change one without re-checking the other.  Since the
-# single feed they carry the logic branch only (bucks + signal lamps, <= 1.2 A, F1 4 A):
+# single feed they carry the logic branch only (bucks + signal lamps, <= 1.2 A, F1 3 A):
 #   L1 = Vishay IHLP-4040DZ-01, 1.5 uH   ->  5.80 mOhm max
 #   L2 = Wurth WE-CMBNC 7448030509       -> 32 mOhm max per winding, 5 A rated (2026-12-11)
 #   ~0.1 W at 1.2 A.  The pods (6.4 A) never pass through either.
@@ -43,7 +43,7 @@ COMPS = [
     ("D25", "Device:D_Zener",            210.82, 128.27, 270, "SMBJ18A", ""),
 
     # ---- the logic branch: fuse, then the input filter (shifted right by SH)
-    ("F1",  "Device:Fuse",               134.62,  76.20,  90, "0452004.MRL", ""),
+    ("F1",  "Device:Fuse",               134.62,  76.20,  90, "0452003.MRL", ""),
     ("L2", "mccan_parts:CM_CHOKE_4T",     81.28 + SH,  78.74,   0, "7448030509", ""),
     ("R2", "Device:R",                    81.28 + SH,  69.85,  90, "0R (link)", ""),
     ("R3", "Device:R",                    81.28 + SH,  87.63,  90, "0R (link)", ""),
