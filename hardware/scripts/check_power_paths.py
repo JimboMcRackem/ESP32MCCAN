@@ -50,7 +50,8 @@ PATHS = [
     ("feed in Q14", "FEED_P", ["J1.1"], ["Q14.5"], 3.75),
     ("pod rail", "VBAT_PROT", ["Q13.1", "Q13.2", "Q13.3", "Q14.1", "Q14.2", "Q14.3"], ["U14.15"], 6.4),
     ("pod rail Q14", "VBAT_PROT", ["Q14.1", "Q14.2", "Q14.3"], ["U14.15"], 3.2),
-    ("feed return", "GND_IN", ["J10.2", "J11.2", "L2.2"], ["J1.2"], 7.5),
+    ("feed return", "GND_IN", ["J10.2", "L2.2"], ["J1.2"], 7.5),
+    ("pod return", "GND_IN", ["J10.2"], ["J1.2"], 6.4),     # both pods on one core (2026-12-28)
     ("pod L", "POD_L_P", ["U14.12", "U14.13", "U14.14"], ["J10.1"], 3.2),
     ("pod R", "POD_R_P", ["U14.8", "U14.9", "U14.10"], ["J11.1"], 3.2),
     # The logic branch is graded at 4 A from the fuse to L1 (F1 is 3 A since 2026-12-25): a fault under 4 A holds F1

@@ -278,11 +278,12 @@ loom from 14 wires to 12.
 |---|---|---|
 | Front | 5 (of 7) | 2× DRL, 2× IND, 1 shared return (333 mA worst case with EL359). **Front trunk (2026-12-26): one 7-core trailer cable** (6 × 1.0 + 1 × 2.0 mm², 8.3 mm sheath) through one gland, landed as J3 (4 × 1.0 mm²: `FL_DRL`, `FL_IND`, `FR_DRL`, `FR_IND`) and J12 (the 2.0 mm² return). Two cores spare, cut back and sealed |
 | Rear | 7 | 2× DRL, 2× IND, 2× BRK, 1 shared return (333 mA worst case). **Rear trunk (2026-12-26): one 7-core trailer cable** (as above) through one gland, landed as J4 (`RL_DRL`, `RL_IND`, `RL_BRK`), J5 (`RR_DRL`, `RR_IND`, `RR_BRK`), both 1.0 mm², and J13 (the 2.0 mm² return). The return stays single |
-| Pods | 4 per pod | per pod: +12 V (red, with yellow spliced to it), return (black), PWM (blue). Corrected 2026-12-02. Pod returns do **not** share with signal returns or the logic ground |
+| Pods | 5 (one trunk) | per pod: +12 V (red, with yellow spliced to it), return (black), PWM (blue). Corrected 2026-12-02. **Pod trunk (2026-12-28): one 5-core 1.0 mm² cable for both pods**, one core per net: each pod's +12 V (J10.1, J11.1), each PWM (J10.3, J11.2) and the shared return (J10.2). Pod returns do **not** share with signal returns or the logic ground |
 | CAN | 2 | CAN H / CAN L |
 | Feed | 2 | aux circuit +, − — **single feed since 2026-12-11:** everything (both pods, logic, signal lamps) on the 15 A aux 3 behind a 10 A slow-blow, 7.5 A worst case (§4.1.1). Until then two feeds: feed A (logic and signals, aux 1 or 2) and feed B (the pods, aux 3) |
 
-(Board references, 2026-12-26: Feed J1, Front J3 + J12, Rear J4 + J5 + J13, CAN J8, pods J10 / J11.
+(Board references, 2026-12-28: Feed J1, Front J3 + J12, Rear J4 + J5 + J13, CAN J8, pod trunk J10 + J11 (one
+5-core 1.0 mm² cable for both pods, one core per net, the shared return on J10.2).
 J9, feed B's tail, went with the single feed; J1 took its place on the board. Each trunk splits at a
 breakout near its lamps into Sumitomo MT 090 joints and the lamps' own 1.0 mm² drops; `hardware/docs/harness.md` §2.)
 

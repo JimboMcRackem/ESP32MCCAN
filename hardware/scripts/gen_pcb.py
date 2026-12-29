@@ -1337,6 +1337,49 @@ def tp_labels(labels):
             for ref, text, x, y, _b in labels]
 
 
+WIRE_LABEL_SIZE = 1.0          # mm: the board's silk floor (layout_pcb RULES), never smaller
+_RELIEF_HOLE = {"0.5": 2.6, "1": 3.2, "1.5": 3.5, "2": 4.4}   # sqmm -> NPTH relief hole (mm)
+
+
+def wiring_silk():
+    """Top-silk wiring labels from wiring.py: colour + function at each tail pin, cable names.
+
+    Each pin's text runs vertically (90 deg, reads bottom to top) on the wire's own column,
+    centred between the solder pad's edge and the relief hole's edge, so the label sits under the
+    wire it names.  Pad positions come from the tail's footprint name (pitch, pad OD) and its
+    CABLE_ROW placement; check_wiring.py confirms each label lands on a pad of the row's net.
+    """
+    import fpmap
+    import wiring
+    out = []
+    for cab in wiring.CABLES:
+        for row in cab["rows"]:
+            ref, pin = row[0], int(row[1])
+            name = fpmap.fp(ref)
+            m_g = re.search(r"SolderWire-([\d.]+)sqmm", name)
+            m_p = re.search(r"_P([\d.]+)mm", name)
+            m_od = re.search(r"_OD([\d.]+)mm", name)
+            x0, y0, _r = L.PLACE[ref]
+            x = x0 + (pin - 1) * (float(m_p.group(1)) if m_p else 0.0)
+            top = y0 + float(m_od.group(1)) / 2.0
+            bot = L.TAIL_RELIEF_Y - _RELIEF_HOLE[m_g.group(1)] / 2.0
+            text = wiring.silk_text(row)
+            need = len(text) * WIRE_LABEL_SIZE * 0.9 + 0.6
+            if need > bot - top:
+                raise SystemExit("wiring label %r at %s.%s needs %.1f mm, has %.1f"
+                                 % (text, ref, pin, need, bot - top))
+            out.append('\t(gr_text %s (at %s %s 90) (layer "F.SilkS") (uuid %s)\n'
+                       '\t\t(effects (font (size %s %s) (thickness %s)))\n\t)'
+                       % (q(text), num(x), num((top + bot) / 2.0), U("wire_%s_%d" % (ref, pin)),
+                          num(WIRE_LABEL_SIZE), num(WIRE_LABEL_SIZE), num(WIRE_LABEL_SIZE * 0.15)))
+    for i, (text, x, y, ang) in enumerate(L.WIRING_NAMES):
+        out.append('\t(gr_text %s (at %s %s %s) (layer "F.SilkS") (uuid %s)\n'
+                   '\t\t(effects (font (size %s %s) (thickness %s)))\n\t)'
+                   % (q(text), num(x), num(y), num(ang), U("wirename_%d" % i),
+                      num(WIRE_LABEL_SIZE), num(WIRE_LABEL_SIZE), num(WIRE_LABEL_SIZE * 0.15)))
+    return out
+
+
 def notes():
     out = []
     for i, (txt, x, y, layer, size) in enumerate(L.NOTES):
@@ -2264,6 +2307,7 @@ def main():
     out += edge_cuts()
     out += notes()
     out += tp_labels(labels)
+    out += wiring_silk()
     if not frame_only:
         out += thermal_vias(comps, pos, padnet, netidx)
         out += stitch_vias(comps, pos, netidx)

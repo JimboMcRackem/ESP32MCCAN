@@ -166,10 +166,10 @@ EXPLICIT.update({
     "U16": "Package_TO_SOT_SMD:SOT-23-5",
     "D26": "Diode_SMD:D_SOD-123",                   # BZT52C5V6, yellow clamp, pod L
     "D27": "Diode_SMD:D_SOD-123",                   # BZT52C5V6, yellow clamp, pod R
-    # Pod tails: 4-core, 1.0 mm2 for red/black at 3.2 A (harness.md); the holes are sized for
-    # the largest conductor, so the yellow/blue cores seat too.
-    "J10": "Connector_Wire:SolderWire-1sqmm_1x04_P5.4mm_D1.4mm_OD2.7mm_Relief",
-    "J11": "Connector_Wire:SolderWire-1sqmm_1x04_P5.4mm_D1.4mm_OD2.7mm_Relief",
+    # Pod trunk (2026-12-28, 5-core 1.0 mm2): J10 1x03 (left +12 V, shared return, left PWM) and
+    # J11 1x02 (right +12 V, right PWM), stock relief: pads on the y 100.8 row as before.
+    "J10": "Connector_Wire:SolderWire-1sqmm_1x03_P5.4mm_D1.4mm_OD2.7mm_Relief",
+    "J11": "Connector_Wire:SolderWire-1sqmm_1x02_P5.4mm_D1.4mm_OD2.7mm_Relief",
 })
 # R84/R85: the wire-side yellow series resistors.  A yellow wire shorted to 12 V puts
 # (12 - 5.6)^2 / 220 = 0.19 W into each: 1206 (0.25 W), not 0603.

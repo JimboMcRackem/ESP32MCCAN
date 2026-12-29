@@ -99,7 +99,7 @@ NETCLASSES = [
 #   y 50  |                           | TP bank 1   |  MCU support                   |---------|
 #         |                           | outputs     |                                | TP bk 2 |
 #         |                           | U11-U13     |  CAN (U6 L6 D6)  |  feed + aux (U14 ...)   |
-#   y 97  |J12|   J3    |J13|  J4  |  J5  | J8 |   J10   | J1 |   J11   |  <- cable edge
+#   y 97  |J12|   J3    |J13|  J4  |  J5  | J8 |  J10  | J1 |   J11  |   <- cable edge
 #
 # CABLE ROW.  One row fits: nine tail courtyards inside the 123.1 mm between the bottom mounting
 # holes' courtyards (28.45 .. 151.55), so no stagger is needed.  Lamp trunks (2026-12-26): two
@@ -109,12 +109,29 @@ NETCLASSES = [
 # loop cut to 12.6 / 12.0 mm, so their pads sit at y 104.4 / 105.0, off the In3 logic feed along
 # y 101 (stock spacing put them at 100.8 / 93.6, on top of it).  The lamp group spans 28.70 ..
 # 91.10 against J8's courtyard at 91.6: 0.5 mm spare.  J8, J10, J1 and J11 did not move.
+# POD TRUNK (owner, 2026-12-28): both pods on one 5-core 1.0 mm2 cable, one core per net.  J10
+# drops its n.c. pad 4 (1x03 at the same pad 1: POD_L_P, the shared GND_IN return, POD_L_PWM);
+# J11 becomes a 1x02 whose pad 1 sits on the old pad 2 (POD_R_P, bridged from U14's track at
+# x 132) and pad 2 on the old pad 3 (POD_R_PWM, route unchanged).  The trunk's tails straddle J1:
+# moving J1 to make them contiguous would re-lay the hand-drawn FEED_P pours and Q13/Q14's copper,
+# and neither side of J1 has room for a 1x05, so the cores fan round J1 instead.
 # Every tail is at rot 0, which puts its strain-relief holes (local +y) at the cable edge:
 # all relief holes sit on y = TAIL_RELIEF_Y, 3 mm in from the edge.  Order, left to right:
 # front trunk | rear trunk (each one 7-core cable, adjacent: one gland each) | CAN | pod L, the feed J1,
 # pod R (the feed between its two big loads keeps both 3.2 A paths short).  J1 sits where feed
 # B's J9 was, so the pods' copper is unchanged.
 TAIL_RELIEF_Y = Y1 - 3.0
+# Wiring labels (owner, 2026-12-28; text from wiring.py, emitted by gen_pcb.wiring_silk()).  Each
+# pin's colour + function is printed vertically between its solder pad and its relief hole.  The
+# cable names: the lamp groups' above their pads and reference fields, the others upright in the free gaps of the row
+# (J10 | J1 at x 115.0 .. 120.4, J1 | J11 at 130.9 .. 136.4, J11 | H4 at 146.0 .. 151.55) and
+# between J8's two wire columns.  (text, x, y, angle)
+WIRING_NAMES = [("FRONT LAMPS", 41.75, 100.2, 0), ("REAR LAMPS", 73.10, 100.2, 0),
+                ("CAN", 95.70, 110.0, 90), ("PODS", 116.00, 110.0, 90), ("FEED", 125.65, 110.0, 90),
+                ("PODS", 147.60, 110.0, 90)]
+# (x set beside, not on, the GND_IN stitching-via columns at x 117.8, 133.8 and 149.8.  FEED sits
+# between J1's own two columns: check_wiring.py requires every cable name's nearest wire column to
+# be one of its own cable's.)
 _R15, _R10, _R05 = 18.0, 16.2, 12.6       # relief-hole offset from pad 1, by wire gauge
 _T10, _T20 = 12.6, 12.0                   # the lamp trunks' short-relief tails (gen_fp_tails.py)
 CABLE_ROW = [  # ref, x of pad 1 (origin), relief offset
@@ -126,7 +143,7 @@ CABLE_ROW = [  # ref, x of pad 1 (origin), relief offset
     ("J8", 93.40, _R05),
     ("J10", 102.00, _R10),
     ("J1", 122.65, _R15),
-    ("J11", 133.10, _R10),
+    ("J11", 138.50, _R10),  # 1x02: courtyard 136.40 .. 146.00
 ]
 
 # U5: rot 0 puts the antenna (footprint -y) toward the top edge; the body edge at local
@@ -267,7 +284,7 @@ KEEPOUTS = [
 # Two grounds in three regions (spec 5.2; check_grounds.py proves the split):
 #   R_IN  GND_IN at L2: L2's input row and R3.  Bounded above by SPLIT_Y, between L2's two pad
 #         rows.  Until 2026-12-11 this was feed A's island (J1, the eFuse); now nothing else.
-#   R_B   GND_IN at the feed: J10/J1/J11 pin 2s, C66-C70, D25, R108.  Its top edge clears U14.
+#   R_B   GND_IN at the feed: J1.2, J10.2 (the pods' return), C66-C70, D25, R108.  Its top edge clears U14.
 #         The two are one net, joined by the logic return (B.Cu and In3 tracks, ROUTES below).
 #   GND   everything else, on the three plane layers, cut back SPLIT_GAP from both regions.
 SPLIT_Y = 61.1
@@ -415,7 +432,7 @@ ZONES += [("GND_IN", ["B.Cu"], R_B, "GNDB_B", 0),
 # (Zone names keep their feed-B "GNDB" / "VBATB" spelling: renaming them buys nothing.)
 ZONES = [z + ("solid",) if z[0] in ("GND_IN", "VBAT_PROT") else z for z in ZONES]
 # THE FEED (Task 6, feed B until 2026-12-11).  FEED_P: J1.1 -> Q13's drain tab on F.Cu and In5
-# (two layers in parallel, 6.5 mm wide at J1 where the pour squeezes between J10.4 and J1.2),
+# (two layers in parallel, 6.5 mm wide at J1 where the pour squeezes between J1.2 and the old J10.4 position),
 # plus B.Cu under Q13 for its thermal-via array (gen_pcb.thermal_vias: FEED_P is a planed net).
 # VBAT_PROT: Q13's source pins (1-3), D24's cathode and F1 pad 1 on an F.Cu pour west of Q13,
 # dropped by 12 vias to In3 for the pods.
@@ -701,7 +718,10 @@ _drop("GND_IN", (155.65, 92.0), (155.65, 93.4), "d25g")
 _t("POD_R_P", "F.Cu", 1.74, [(130.85, 91.3), (132.0, 91.3)], "podr_bar")
 _t("POD_R_P", "F.Cu", 2.0, [(132.0, 91.3), (132.0, 100.8)], "podr")
 _t("POD_R_P", "F.Cu", 1.0, [(132.0, 96.2), (135.05, 96.2)], "podr_c70")
-_t("GND_IN", "F.Cu", 1.0, [(136.95, 96.2), (138.5, 100.0)], "c70_gnd")
+# Pod trunk (2026-12-28): J11 pad 1 moved east onto the old pad 2 (which was GND_IN, where C70's
+# return used to land); U14's track is bridged to it on F.Cu, and C70 drops to R_B's planes.
+_t("POD_R_P", "F.Cu", 2.0, [(132.0, 100.8), (138.5, 100.8)], "podr_pair")
+_drop("GND_IN", (136.95, 96.2), (136.95, 97.9), "c70_gnd", w=1.0)
 _v("POD_R_P", 132.0, 94.0, "podr_tp", 0.6, 0.3)
 _t("POD_R_P", "In5.Cu", 0.3, [(132.0, 94.0), (146.0, 80.0), (151.2, 74.8), (151.2, 62.6)], "podr_tp")
 _drop("POD_R_P", (149.5, 61.0), (151.2, 62.6), "podr_tp11", w=0.3, size=0.6, drill=0.3)
@@ -711,7 +731,7 @@ for _i, _y in enumerate((85.4, 84.2, 83.0)):
     _v("POD_L_P", 131.7, _y, "podl_%d" % _i)
 _t("POD_L_P", "In2.Cu", 2.0, [(131.7, 85.4), (131.7, 82.4), (102.0, 82.4), (102.0, 100.8)], "podl_in2")
 _t("POD_L_P", "F.Cu", 1.0, [(102.0, 100.8), (102.0, 97.0), (103.5, 95.5), (105.05, 95.5)], "podl_c69")
-_t("GND_IN", "F.Cu", 1.0, [(106.95, 95.5), (107.4, 99.6)], "c69_gnd")
+_t("GND_IN", "F.Cu", 1.0, [(106.95, 95.5), (107.4, 99.6)], "c69_gnd")   # to J10.2, the pods' return
 _t("POD_L_P", "In2.Cu", 0.3, [(131.7, 83.0), (139.0, 75.7), (139.0, 68.6)], "podl_tp")
 _drop("POD_L_P", (139.0, 67.0), (139.0, 68.6), "podl_tp10", w=0.3, size=0.6, drill=0.3)
 # Bank-2 test pads: GND_IN by F.Cu only (a GND_IN via here would pierce the GND planes),

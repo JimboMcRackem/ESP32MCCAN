@@ -60,7 +60,7 @@ See "Last full run" below for the evidence.
   beside it. Normal updates go over WiFi (signed OTA).
 - **Test pads:** 29 bare SMD pads (TP1–TP29), each labelled with its net name on the silkscreen.
   They are in two banks, and every bank is within clip reach of a GND pad. They are not in the BOM.
-- **Cables:** one row on the bottom edge, through six glands (`docs/harness.md` §2).
+- **Cables:** one row on the bottom edge, through five glands since the pod trunk, 2026-12-28 (`docs/harness.md` §2).
 
 ### Before ordering
 
@@ -77,8 +77,8 @@ These change values only; the footprints stay.
 
 - **R82–R85**, the pod PWM series resistors: checked 2026-12-02 against the pod's 2.4 kΩ input
   (≈ 4.07 V high). No change.
-- **J10.4 / J11.4** stay not connected. The pod's blue wire is its PWM input (pad 3); its yellow
-  is a second +12 V input spliced to red at the plug (pad 1).
+- **Pod trunk (2026-12-28):** one 5-core 1.0 mm² cable (6.3 mm OD) for both pods, one core per net: J10.1 red `POD_L_P`, J10.2 white `GND_IN` (the shared return), J10.3 green `POD_L_PWM`, J11.1 yellow `POD_R_P`, J11.2 brown `POD_R_PWM`. One broken return loses both pods. Wiring, with colours,
+  in `docs/wiring-guide.md`; every tail pin is labelled on the top silkscreen.
 - The fuse ratings and aux circuit ratings must be confirmed on the bike (`docs/harness.md`).
 
 ## Verification gates, in run order
@@ -126,7 +126,7 @@ along rows and columns, which can pass a diagonally necked pour; keep it as the 
 | Step | Result |
 |---|---|
 | Schematic generators | `power_input` rewritten (single feed, F1); `outputs` and `rails` net renames and notes; `mcu_can` byte-identical |
-| Netlist | `/power_input/FEED_P`: J1.1, Q13.5, Q14.5. `/VBAT_PROT`: Q13/Q14 S, D24 K, D25 K, C66–C68, F1.1, TP2, U14.15. `VBAT_FUSED`: F1.2, L2.1, R2.1. `/GND_IN`: J1.2, J10.2, J11.2, D25, R108, C66–C70, L2.2, R3.1, TP3. Read by hand |
+| Netlist | `/power_input/FEED_P`: J1.1, Q13.5, Q14.5. `/VBAT_PROT`: Q13/Q14 S, D24 K, D25 K, C66–C68, F1.1, TP2, U14.15. `VBAT_FUSED`: F1.2, L2.1, R2.1. `/GND_IN`: J1.2, J10.2, D25, R108, C66–C70, L2.2, R3.1, TP3. Read by hand |
 | ERC | 0 violations |
 | `check_netlist.py`, `verify_fpmap.py` | every group PASS (new `feed` group); 173 footprints, 0 failures |
 | `gen_pcb.py` | exit 0 (hand routes clear); 1951 frozen segments, 463 router vias. Only J1 moved; every other part is where it was. Re-run after the GND_IN corridors: no part moved, GND stitching 43 + 4 vias |
@@ -172,7 +172,7 @@ scoped rule in `mccan.kicad_dru` (`scripts/gen_netclasses.py`, `PLANE_NECK_RULE`
 | power_input | **Single feed since 2026-12-11.** J1 (`FEED_P`, `GND_IN`) -> paralleled SQJ461EP P-FETs Q13/Q14 for reverse polarity (15 V gate zener D24, pull-down R108) -> `VBAT_PROT`, clamped by SMBJ18A D25 (29.2 V) and fed straight to U14 for the pods. The logic branch: F1 (3 A slow-blow, Littelfuse 0452003.MRL) -> `VBAT_FUSED` -> common-mode choke L2 -> pi filter L1 -> `VBAT` -> D3 -> `VLOGIC_IN`. `GND_IN` (the feed's and the pods' return) meets `GND` only through L2's second winding (R3, DNP, bypasses it). Feed A's LTC4380 U10, Q10/Q11, J9 and NT1 are gone |
 | rails | Low-Iq buck -> `+3V3_ALW`, gated `+5V` (`EN_5V`). No boost and no `+3V3_SW` |
 | mcu_can | ESP32-WROOM-32E, TJA1042T/3 (listen-only, TXD pulled up, no MCU link), programming header, 4.7 k series resistors on the diagnostic lines. GPIO 13 is `AUX_PWM` (left pod PWM, `POD_L_PWM`; the status LED is gone, 2026-11-13) and GPIO 12 is `AUX_PWM_R` (right pod yellow, 2026-11-21) |
-| outputs | Three TPS4HC120A-Q1 quads U11-U13 (TPS4H160B until 2026-11-13, no stock) (D1: 12 channels, 10 used, 2 spare), lamp-trunk tails J3 + J12 (front: 4 × 1.0 mm² + 2.0 mm² return), J4 + J5 + J13 (rear: 3 + 3 × 1.0 mm² + 2.0 mm² return), CAN tail J8. Aux stage (2026-11-13): BTS7008-2EPA U14 switches both pods from `VBAT_PROT` (`VBAT_B` until 2026-12-11), 74AHCT1G126GV U15 (left) buffers `AUX_PWM` and U16 (right) buffers `AUX_PWM_R` to its pod's PWM input (enabled only while that pod is powered), pod tails J10/J11. See `docs/superpowers/specs/2026-11-13-aux-stage-design.md` |
+| outputs | Three TPS4HC120A-Q1 quads U11-U13 (TPS4H160B until 2026-11-13, no stock) (D1: 12 channels, 10 used, 2 spare), lamp-trunk tails J3 + J12 (front: 4 × 1.0 mm² + 2.0 mm² return), J4 + J5 + J13 (rear: 3 + 3 × 1.0 mm² + 2.0 mm² return), pod-trunk tails J10 + J11 (5-core 1.0 mm²: each pod's +12 V and PWM, shared return on J10.2), CAN tail J8. Aux stage (2026-11-13): BTS7008-2EPA U14 switches both pods from `VBAT_PROT` (`VBAT_B` until 2026-12-11), 74AHCT1G126GV U15 (left) buffers `AUX_PWM` and U16 (right) buffers `AUX_PWM_R` to its pod's PWM input (enabled only while that pod is powered), pod-trunk tails J10/J11. See `docs/superpowers/specs/2026-11-13-aux-stage-design.md` |
 
 The pin map and net names are the generators' (`scripts/gen_*.py`, `scripts/quadpins.py`) and the
 netlist `output/netlist.net`. The plan3 pin tables that used to be here (PCA9685, mux, ignition
