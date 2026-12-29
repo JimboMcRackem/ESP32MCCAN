@@ -21,7 +21,7 @@ INTENT instead, geometrically, against the authored zone outlines and copper:
   4. reach:  every GND_IN zone, track, via and pad is connected to J1.2 through GND_IN copper
              (and by 2-3, none of that copper sits in GND) -- L2 pad 2 included, so the logic
              return from R_IN to R_B is proved continuous;
-  5. pods:   J10.2, J11.2 and the GND_IN pads of C67-C70 lie over GND_IN zone copper, and over no
+  5. pods:   J10.2 (the pod trunk's shared return) and the GND_IN pads of C67-C70 lie over GND_IN zone copper, and over no
              GND zone on any layer.
 Exit 1 on any failure.
 """
@@ -41,7 +41,7 @@ GROUNDS = ("GND", "GND_IN")
 ALLOWED = {  # frozenset of nets -> the refs allowed to carry both
     frozenset(("GND", "GND_IN")): {"L2", "R3"},
 }
-POD_PADS = [("J10", "2"), ("J11", "2"), ("C67", "2"), ("C68", "2"), ("C69", "2"), ("C70", "2")]
+POD_PADS = [("J10", "2"), ("C67", "2"), ("C68", "2"), ("C69", "2"), ("C70", "2")]
 
 
 def short(n):

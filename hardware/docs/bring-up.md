@@ -150,7 +150,8 @@ overload.
 | Real pod inrush (`docs/bench/2026-11-13-pod-inrush-procedure.md`, with U14 switching) | U14 does not trip (overload trip 77–99 A); record the peak | | |
 | Pod PWM input (blue), loaded | High ≈ 4.07 V (5 V × 2.4 k / 2.95 k), ≈ 1.7 mA. Main LEDs follow the duty | | |
 | Both pods at full beam: feed current | ≈ 6.4 A for the pods (3.2 A per pod, measured 2026-11-12) plus the logic and any lamps; under 7.5 A | | |
-| Pod yellow | Spliced to red at the plug, so it reads `POD_x_P`. Pad 4 (J10.4/J11.4) not connected | | |
+| Pod yellow | Spliced to red at the plug, so it reads `POD_x_P` | | |
+| Pod trunk (2026-12-28) | J10.1 `POD_L_P`, J10.2 `GND_IN` (< 1 Ω to J1.2), J10.3 `POD_L_PWM`, J11.1 `POD_R_P`, J11.2 `POD_R_PWM`. Every tail's silk label matches `docs/wiring-guide.md`. (J10.2 to `GND` reads the L2 winding, a few mΩ: check J10.2 to J1.2 instead). On the harness: the white return continuous from J10.2 to both pods' black; the pod PWM bench check at the real trunk length (harness.md §2) | | |
 
 **Bench test 2 of 3: pod inrush with the logic running.** The pods' surge now lands on the same
 feed as the logic. The firmware already staggers the pods' start (PR #20: DRL first, then the main

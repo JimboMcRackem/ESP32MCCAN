@@ -193,12 +193,12 @@ HARNESS = {  # D5: ref -> (footprint, [net per pin 1..n])
     "J5": ("MCCAN_SolderWire-1sqmm_1x03_P5.4mm_D1.4mm_OD2.7mm_Relief12.6mm",
            ["RR_DRL", "RR_IND", "RR_BRK"]),
     "J13": ("MCCAN_SolderWire-2sqmm_1x01_D2mm_OD3.9mm_Relief12mm", ["GND"]),
-    # Aux stage (2026-11-13): one 4-core tail per pod.  Pin 4 is blue, unconnected until its
-    # role is measured (spec 9.1 item 1).
-    "J10": ("SolderWire-1sqmm_1x04_P5.4mm_D1.4mm_OD2.7mm_Relief",
-            ["POD_L_P", "GND_IN", "POD_L_PWM", None]),
-    "J11": ("SolderWire-1sqmm_1x04_P5.4mm_D1.4mm_OD2.7mm_Relief",
-            ["POD_R_P", "GND_IN", "POD_R_PWM", None]),
+    # Pod trunk (2026-12-28): one 5-core 1.0 mm2 cable for both pods, one core per net.  The
+    # shared return rides J10 pad 2 (inside R_B), as each pod's own return used to.
+    "J10": ("SolderWire-1sqmm_1x03_P5.4mm_D1.4mm_OD2.7mm_Relief",
+            ["POD_L_P", "GND_IN", "POD_L_PWM"]),
+    "J11": ("SolderWire-1sqmm_1x02_P5.4mm_D1.4mm_OD2.7mm_Relief",
+            ["POD_R_P", "POD_R_PWM"]),
 }
 
 
@@ -390,7 +390,7 @@ def chk_l2(nl):
 def chk_gnd_in_members(nl):
     # the connector, the feed's own parts, the pod returns and U14's supply capacitors, and
     # L2 winding B / R3 (the only way across to board GND)
-    want = {"J1", "R108", "D25", "C66", "J10", "J11", "C67", "C68", "C69", "C70", "L2", "R3"}
+    want = {"J1", "R108", "D25", "C66", "J10", "C67", "C68", "C69", "C70", "L2", "R3"}
     if "GND_IN" not in nl.nets:
         return ["net GND_IN does not exist"]
     # test pads (TPn) are bare copper, checked by the testpoints group; they carry no current

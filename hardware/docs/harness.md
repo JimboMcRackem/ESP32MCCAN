@@ -12,7 +12,7 @@ catalogue lookup or a measurement on the vehicle; no part numbers have been inve
 
 > **REVISED 2026-10-18 (phase-A board schematic).** The RGB strings, the Denali pair and the
 > ignition wire are gone with the plan3 board. The currents below are spec §3.1 and §4.1.1. Since
-> 2026-12-26 the lamp runs are 7-core trailer cable trunks and the pods 1.0 mm² multi-core (§2);
+> 2026-12-26 the lamp runs are 7-core trailer cable trunks and (2026-12-28) both pods one 5-core 1.0 mm² trunk (§2);
 > the 22 AWG figure is left only on CAN, where it is set by terminal range, not by current.
 
 Loose single wires (the feed, any splice tails) are **automotive-grade TXL or GXL** (thin-wall,
@@ -24,7 +24,8 @@ cross-linked, 125 deg C) -- not hookup wire. The sheathed cables are as bought (
 | Front trunk return (J12) | **333 mA** worst case (EL359 at 2 W each, spec §3.1) | **2.0 mm²**, the trunk's big core | Two modules. Lamp trunks since 2026-12-26 (§2) |
 | Rear trunk return (J13) | **333 mA** worst case (EL360, spec §2.1) | **2.0 mm²**, the trunk's big core | Two modules. One return for the whole rear trunk |
 | Signal wires, 4 front + 6 rear | 0.167 A per EL360 channel | **1.0 mm²** trunk cores | One per function. Sized by the trailer cable, not by current |
-| Pod runs, J10 (L) and J11 (R) | **3.2 A** per pod (measured 2026-11-12) | **1.0 mm² 4-core** (the J10/J11 pad size) | Pad 1 `POD_x_P`: pod **red and yellow spliced at the plug** (1.0 mm², crimp or solder + heatshrink, no tap connectors: yellow likely carries the main-beam current). Pad 2 `GND_IN`: black. Pad 3 `POD_x_PWM`: **blue**, the PWM input. Pad 4: not connected (measured 2026-12-02). Pod returns do **not** share with signal returns |
+| Pod trunk feeds, J10.1 (L) and J11.1 (R) | **3.2 A** per pod (measured 2026-11-12) | **1.0 mm²**, one core per pod | Since 2026-12-28 both pods share one 5-core 1.0 mm² trunk (§2). Each feed core joins that pod's red and yellow. `POD_x_PWM` on its own core: **blue** at the pod |
+| Pod trunk return, J10.2 | **6.4 A** (both pods) | **1.0 mm²**, the trunk's WHITE core, on `GND_IN` | Both pods' black. Pod returns do **not** share with the lamp trunks' `GND` or any signal return. One broken return core loses both pods (§2) |
 | CAN H / CAN L | signal | **22 AWG twisted pair** | Twist is required, not optional -- see §5 |
 
 **Fuse the feed at its own wire, not above it.** The 10 A slow-blow sits above the 7.5 A worst
@@ -53,8 +54,8 @@ but do not "save" a wire by sharing the pod returns with them.
 | Rear trunk, part 2 | **J5** | 3 | (same cable) | `RR_DRL`, `RR_IND`, `RR_BRK` on 1.0 mm² cores |
 | Rear trunk, return | **J13** | 1 | (same cable) | `GND` on the 2.0 mm² core |
 | CAN | **J8** | 2 | 22 AWG twisted pair | `CANH`, `CANL` |
-| Pod L | **J10** | 4 | 4-core 1.0 mm² | 1 `POD_L_P` (red + yellow spliced), 2 `GND_IN` (black), 3 `POD_L_PWM` (blue), 4 not connected |
-| Pod R | **J11** | 4 | 4-core 1.0 mm² | 1 `POD_R_P` (red + yellow spliced), 2 `GND_IN` (black), 3 `POD_R_PWM` (blue), 4 not connected |
+| Pod trunk, left pod + return | **J10** | 3 | **5-core 1.0 mm²** (6.3 mm OD), one gland | 1 `POD_L_P` (red core), 2 `GND_IN` (white core, both pods' return), 3 `POD_L_PWM` (green core) |
+| Pod trunk, right pod | **J11** | 2 | (same cable) | 1 `POD_R_P` (yellow core), 2 `POD_R_PWM` (brown core) |
 
 ### Pad row and glands (plan4 board, 140 × 100 mm)
 
@@ -62,9 +63,9 @@ Every tail is on the **bottom edge**, in one row, pin 1 on the left, strain-reli
 the edge (`scripts/layout_pcb.py` `CABLE_ROW`):
 
 ```
- J12 | J3 front  | J13 | J4 rear 1 | J5 rear 2 | J8 CAN | J10 pod L | J1 feed | J11 pod R
+ J12 | J3 front  | J13 | J4 rear 1 | J5 rear 2 | J8 CAN | J10 pods  | J1 feed | J11 pods
  2.0 | 1.0 mm²   | 2.0 | 1.0 mm²   | 1.0 mm²   | 0.5    | 1.0 mm²   | 1.5     | 1.0 mm²
- '--- front trunk --' '--------- rear trunk ---------'
+ '--- front trunk --' '--------- rear trunk ---------'          '-- pod trunk, both sides of J1 --'
 ```
 
 Tail positions for the enclosure (board coordinates; the board's left edge is x = 20, so subtract
@@ -76,22 +77,27 @@ Tail positions for the enclosure (board coordinates; the board's left edge is x 
 | Front trunk | J12 + J3 | 28.70 – 54.80 | 41.75 | 21.75 mm |
 | Rear trunk | J13 + J4 + J5 | 55.10 – 91.10 | 73.10 | 53.10 mm |
 | CAN | J8 | 91.60 – 99.80 | 95.70 | 75.70 mm |
-| Pod L | J10 | 99.90 – 120.30 | 110.10 | 90.10 mm |
+| Pod trunk, left pod + return | J10 | 99.90 – 115.00 | 107.45 | 87.45 mm |
 | Feed | J1 | 120.40 – 130.90 | 125.65 | 105.65 mm |
-| Pod R | J11 | 131.00 – 151.40 | 141.20 | 121.20 mm |
+| Pod trunk, right pod | J11 | 136.40 – 146.00 | 141.20 | 121.20 mm |
 
-Centre-to-centre: 31.4, 22.6, 14.4, 15.6, 15.6 mm. Only the two trunks moved (2026-12-26); the
-right-hand four are as before.
+The pod trunk (2026-12-28, 5-core 1.0 mm²) lands on both sides of the feed: J10 (left pod and
+the shared return) west of J1, J11 (right pod) east of it. J10 kept its pad 1, and J11's two pads
+sit on its old pads 2 and 3, so U14's pod copper and the PWM routes did not move. A single
+five-way tail fits on neither side of J1, and moving J1 would re-lay the feed's hand-drawn pours,
+so the trunk's cores fan round the feed cable inside the box: strip the trunk's sheath back far
+enough (about 60–80 mm) for the J10 cores to reach west past J1.
 
-**Six glands on that wall** (seven until the single feed, 2026-12-11), one per cable: front
-trunk, rear trunk (each one 7-core cable whose tails sit together, so it splits only on the
-board), CAN, pod L, feed, pod R. The feed (J1, in feed B's old place) sits between the pods to keep both 3.2 A paths
-short. No two runs can share a gland, because each is its
-own sheathed cable and a gland seals one jacket (below). The tails span about 123 mm of the
-140 mm edge. The **trunks' 8.3 mm sheath needs an M16 gland** (or M20) whose clamp range covers
-8.3 mm. The right-hand four tails are about 15 mm apart, closer than an M16 body, so the glands
-need not line up with the tails: the cables can fan out inside the box to glands spaced about
-20 mm apart. **[TO CONFIRM]** with the glands bought and the enclosure wall.
+Centre-to-centre of the tail groups: 31.4, 22.6, 11.75 (CAN to J10), 18.2, 15.55 mm.
+
+**Five glands on that wall** (six until the pod trunk, 2026-12-28; seven until the single feed,
+2026-12-11), one per cable: front trunk, rear trunk, CAN, feed, pod trunk. Each trunk is one
+cable split only on the board. No two runs can share a gland, because each is its own
+sheathed cable and a gland seals one jacket (below). The tails span about 123 mm of the 140 mm
+edge. The **lamp trunks' 8.3 mm sheath needs an M16 gland** (or M20) whose clamp range covers
+8.3 mm; the **pod trunk is 6.3 mm**. The glands need not line up with the tails: the cables can
+fan out inside the box to glands spaced about 20 mm apart (for example the feed near x 117 and
+the pod trunk near x 140). **[TO CONFIRM]** with the glands bought and the enclosure wall.
 
 **Each trunk is one cable and one return, on several tails** (owner, 2026-12-26: "go with trailer
 cable, option E but 7 core both ways. This is 1mm2 for 6 cables and 2mm2 on the seventh. Outer
@@ -142,9 +148,14 @@ Sumitomo Sealed motorcycle connector."
 
 - **Connector system: Sumitomo MT 090 sealed** (0.90 mm tab, single-wire seals). It replaces the
   TE Superseal named in the correction above as the wire-to-wire joint at each lamp and pod.
-- **Cable:** the owner's 1.0 mm² sheathed 3-core and 4-core for the lamp drops and the pods, and
-  (2026-12-26) **7-core trailer cable** for the two lamp trunks: 6 × 1.0 mm² + 1 × 2.0 mm²,
-  8.3 mm sheath.
+- **Cable:** the owner's 1.0 mm² sheathed 3-core and 4-core for the lamp drops and the pod
+  drops; **7-core trailer cable** for the two lamp trunks (2026-12-26): 6 × 1.0 mm² rated 16.5 A
+  per core + 1 × 2.0 mm² **WHITE** rated 21 A, 8.3 mm OD, cores red, black, green, yellow, brown,
+  white, blue; and a **5-core 1.0 mm²** cable for the pod trunk (2026-12-28): 16.5 A per core,
+  6.3 mm OD, cores red, yellow, white, green, brown (owner's figures; the basis of the ratings,
+  single core in free air or per core in the cable, is **[TO CONFIRM]**).
+- **The full pin-by-pin wiring, with colours, is in [`wiring-guide.md`](wiring-guide.md)**,
+  generated from the same table as the board's tail labels.
 - **Housing, terminal, wire-seal and cavity-plug part numbers: TBD**, to be copied from the parts
   the owner holds. None are invented here.
 
@@ -152,7 +163,7 @@ Sumitomo Sealed motorcycle connector."
 
 | Load | Conductors used | Cable | Notes |
 |---|---|---|---|
-| Aux pod L / R (J10, J11) | 3: pad 1 red + yellow spliced, pad 2 black, pad 3 blue (PWM) | **3-core**, board to pod | Pad 4 is not connected (2026-12-02), so a 4-core would leave a spare core. If 4-core is used, leave the spare core cut back and sealed, and blank its cavity with a plug |
+| Aux pod L / R (J10, J11) | 4 wires: red + yellow (+12 V), black (return), blue (PWM) | **Pod trunk**, then a **3-core** drop per pod | Trunk and drops meet at the pod breakout (below) |
 | Rear EL360 L / R | 4: black (negative), grey (running), red (brake), yellow (indicator) | **Rear trunk**, then a **4-core** drop per lamp | Trunk and drops meet at the rear breakout (below) |
 | Front EL359 L / R | 3: black (negative), red (running, assumed), yellow (indicator, assumed) | **Front trunk**, then a **3-core** drop per lamp | Colours confirmed by the owner 2026-12-25; the function mapping is **[TO CONFIRM]** on the bench (§2) |
 
@@ -162,35 +173,62 @@ own 1.0 mm² drop (3-core front, 4-core rear) carries the mating half. The trunk
 is spliced to two 1.0 mm² tails at the breakout (crimp splice, adhesive-lined heatshrink), so
 **every MT 090 terminal is the 1.0 mm² size**.
 
-| Trunk core | Board tail | Breakout | MT 090 plug | Lamp drop core |
+| Trunk core (colour) | Board tail | Breakout | MT 090 plug | Lamp drop core |
 |---|---|---|---|---|
 | **Front trunk** | | | | |
-| 1.0 mm² | J3.1 `FL_DRL` | — | FL | red (running, assumed) |
-| 1.0 mm² | J3.2 `FL_IND` | — | FL | yellow (indicator, assumed) |
-| 1.0 mm² | J3.3 `FR_DRL` | — | FR | red |
-| 1.0 mm² | J3.4 `FR_IND` | — | FR | yellow |
-| 2.0 mm² | J12.1 `GND` | spliced to 2 × 1.0 mm² | FL and FR | black |
-| 2 × 1.0 mm² | none (spare) | folded back, sealed | — | — |
+| 1.0 mm² **black** | J3.1 `FL_DRL` | — | FL | red (running, assumed) |
+| 1.0 mm² **yellow** | J3.2 `FL_IND` | — | FL | yellow (indicator, assumed) |
+| 1.0 mm² **brown** | J3.3 `FR_DRL` | — | FR | red |
+| 1.0 mm² **green** | J3.4 `FR_IND` | — | FR | yellow |
+| 2.0 mm² **white** | J12.1 `GND` | spliced to 2 × 1.0 mm² | FL and FR | **black** |
+| 1.0 mm² **red**, **blue** | none (spare) | folded back, sealed | — | — |
 | **Rear trunk** | | | | |
-| 1.0 mm² | J4.1 `RL_DRL` | — | RL | grey (running) |
-| 1.0 mm² | J4.2 `RL_IND` | — | RL | yellow (indicator) |
-| 1.0 mm² | J4.3 `RL_BRK` | — | RL | red (brake) |
-| 1.0 mm² | J5.1 `RR_DRL` | — | RR | grey |
-| 1.0 mm² | J5.2 `RR_IND` | — | RR | yellow |
-| 1.0 mm² | J5.3 `RR_BRK` | — | RR | red |
-| 2.0 mm² | J13.1 `GND` | spliced to 2 × 1.0 mm² | RL and RR | black |
+| 1.0 mm² **black** | J4.1 `RL_DRL` | — | RL | grey (running) |
+| 1.0 mm² **yellow** | J4.2 `RL_IND` | — | RL | yellow (indicator) |
+| 1.0 mm² **red** | J4.3 `RL_BRK` | — | RL | red (brake) |
+| 1.0 mm² **brown** | J5.1 `RR_DRL` | — | RR | grey |
+| 1.0 mm² **green** | J5.2 `RR_IND` | — | RR | yellow |
+| 1.0 mm² **blue** | J5.3 `RR_BRK` | — | RR | red |
+| 2.0 mm² **white** | J13.1 `GND` | spliced to 2 × 1.0 mm² | RL and RR | **black** |
 
-Note the trailer cable's own core colours against the board tails when the trunk is cut, and
-record them here; trailer cable colours follow no automotive lamp convention.
+Trunk core colours **confirmed by the owner, 2026-12-28** (the usual UK 7-pin trailer colours,
+with blue as the right brake). Warnings:
+- **WHITE is the return on every trunk, not a feed.** It is the 2.0 mm² core here.
+- **LAMP BLACK -> TRUNK WHITE.** Each lamp's own black is its return and joins the trunk's white,
+  **not** the trunk's black, which is the left running light.
+- The EL360's red is brake. The EL359's red is **assumed** to be the running light, still
+  **[TO CONFIRM]** on the bench (§2).
 
-**MT 090 pin table per pod** (housing cavity numbers TBD, from the housing's own marking):
+**Pod trunk, breakout and MT 090 joints (owner, 2026-12-28).** Both pods share one 5-core
+1.0 mm² cable (6.3 mm OD), from its gland to a breakout near the pods. There it splits into two
+1.0 mm² 3-core drops, one per pod, each with an MT 090 plug. The owner's aim: one hole in the case
+instead of two.
 
-| Board pad | Net | Pod wire(s) | Cable core |
-|---|---|---|---|
-| 1 | `POD_x_P` | red + yellow, spliced at the plug | core 1 |
-| 2 | `GND_IN` | black | core 2 |
-| 3 | `POD_x_PWM` | blue (PWM input, 2.4 kΩ to black inside the pod) | core 3 |
-| 4 | not connected | — | none; plug the cavity if the housing has four |
+| Trunk core (colour) | Board tail | Breakout (sealed crimp splices, adhesive-lined heatshrink) | Pod drop core | Pod wire |
+|---|---|---|---|---|
+| 1.0 mm² **red** | J10.1 `POD_L_P` | straight through | L core 1 | red + yellow, spliced at the plug |
+| 1.0 mm² **white** | J10.2 `GND_IN` | spliced to both drops' core 2 | L and R core 2 | **black** |
+| 1.0 mm² **green** | J10.3 `POD_L_PWM` | straight through | L core 3 | blue |
+| 1.0 mm² **yellow** | J11.1 `POD_R_P` | straight through | R core 1 | red + yellow, spliced at the plug |
+| 1.0 mm² **brown** | J11.2 `POD_R_PWM` | straight through | R core 3 | blue |
+
+Core colours **confirmed by the owner, 2026-12-28**. White is the return here too, as on the lamp
+trunks; trunk yellow is a +12 V feed, so a yellow-to-yellow slip cannot put 12 V on a PWM core.
+- **L POD YELLOW -> TRUNK RED.** The left pod's yellow is its second +12 V input and joins its red
+  on the trunk's **red**, never a PWM core. The right pod's red and yellow join the trunk's
+  **yellow**.
+- **One broken return loses both pods.** The white core is the only return for both. If it, its
+  splice or its solder joint opens, both pods go dark together (their return current then has
+  only the PWM inputs' 2.4 kΩ, a few mA that the PWM clamp takes). Before the trunk, each pod had
+  its own return. Inspect the breakout splice at each service (§6).
+
+**MT 090 pin table per pod drop** (housing cavity numbers TBD, from the housing's own marking):
+
+| Drop core | Net | Pod wire(s) |
+|---|---|---|
+| 1 | `POD_x_P` | red + yellow, spliced at the plug |
+| 2 | `GND_IN` | black |
+| 3 | `POD_x_PWM` | blue (PWM input, 2.4 kΩ to black inside the pod) |
 
 **EL360 runs** (per rear lamp): black → the rear trunk's 2.0 mm² return (J13, via the breakout
 splice), grey → `RL_DRL`/`RR_DRL`, red → `RL_BRK`/`RR_BRK`, yellow → `RL_IND`/`RR_IND`.
@@ -206,14 +244,38 @@ and count the conductor out and back. Terminal and crimp resistance are not incl
 
 | Run | Current | Drop over 1.5 m (3 m loop) | Drop over 2.0 m (4 m loop) | Verdict |
 |---|---|---|---|---|
-| Pod feed + return | 3.2 A | 0.17 V at 20 °C, 0.22 V at 80 °C | 0.23 V at 20 °C, 0.29 V at 80 °C | **OK.** About 1.3–2 % of 13.5 V, and well inside 1.0 mm²'s ampacity |
+| Pod trunk feed, 1.0 mm² (one way) | 3.2 A | 0.09 V at 20 °C, 0.11 V at 80 °C | 0.12 V, 0.14 V | **OK** |
+| Pod trunk return, 1.0 mm² white (one way) | 6.4 A (both pods) | 0.17 V at 20 °C, 0.22 V at 80 °C | 0.23 V, 0.29 V | **OK.** Twice each pod's own return before the trunk |
+| Pod drop, 1.0 mm² feed + return (0.5 m, 1 m loop) | 3.2 A | 0.06 V at 20 °C, 0.07 V at 80 °C | | **OK** |
+| **Pod total**, 2 m trunk + 0.5 m drop, hot | 3.2 A feed, 6.4 A return | | **0.50 V**, 3.7 % of 13.5 V | **OK** for a lamp at its full-beam load |
 | EL360 channel (indicator, running or brake) | 0.167 A (spec §2.1) | 0.01 V | 0.01 V | **OK, and oversized.** 1.0 mm² is chosen for robustness and the terminal range, not for current |
 | Rear trunk return (2.0 mm², about 9.1 mΩ/m) | 0.333 A | under 0.01 V | under 0.01 V | **OK** |
 
-- **Protection of the pod cable.** U14's channel current limit is not a cable fuse. Whatever it
-  lets through, the cable has to survive up to the 10 A harness fuse. Check that the bought
-  1.0 mm² multi-core is rated for 10 A continuous at the temperature it runs at **[TO CONFIRM]**
-  against the cable's datasheet.
+- **Pod PWM levels with the shared return.** The buffers drive the blue wire from the board's
+  ground; each pod reads it against its own black, which sits up to 0.29 V (2 m trunk, hot) plus
+  0.04 V (its drop) above the board's `GND_IN`, shared with the other pod. PWM high at the pod:
+  (5 V − 0.33 V) × 2.4 / 2.95, about **3.8 V**; low about **−0.27 V** across the 2.4 kΩ
+  (0.11 mA, harmless). One
+  pod's pulses move the other's reference by up to 0.14 V. The pod's threshold is not published;
+  3.8 V is well above a 5 V logic input's 2.0–2.5 V, but it is 0.4 V under the ~4.2 V Oxford's own
+  controller gives. **Check on the bench**: both pods on, full beam, PWM sweep, at the real trunk
+  length.
+- **Protection of the pod cable.** U14 trips only at 77–99 A (`IL(OVL0)`), so below that a fault
+  is held by nothing but the **10 A slow-blow harness fuse** (it carries the 7.5 A feed). Each
+  1.0 mm² core is quoted at **16.5 A**; what that rating assumes is not stated:
+  - **If 16.5 A is per core in this cable at 30 °C**, a hot bay (about 50 °C, PVC: × 0.71) leaves
+    about 11.7 A. The 10 A fuse protects it, including the slow region (1.45 × 11.7 = 17 A, above
+    the fuse's conventional fusing current, 1.35–1.45 × 10 A depending on the fuse standard; the harness fuse's part is not chosen yet). **Pass.**
+  - **If it is a single core in free air**, three loaded cores in one sheath (× 0.7) and the hot
+    bay (× 0.71, or × 0.87 for 105 °C insulation) leave about **8.2 A** (10 A). The return's
+    6.4 A is inside that, but a soft fault of 8–14 A could run without opening the fuse. **Not
+    protected** on the most cautious reading (and marginal on 105 °C insulation).
+  - Either way the return's **normal 6.4 A is inside the rating**; the question is only a
+    sustained overload between the core's rating and the fuse's fusing current.
+  - The pods' own 1.0 mm² 3-core drops, and each pod's single 1.0 mm² core before the trunk, sit
+    on the same 10 A fuse under the same question: the 5-core does not add a new exposure.
+  - Settle it from the cable's datasheet **[TO CONFIRM]**: the rating basis and the insulation
+    temperature.
 - **Real run lengths** replace the 1.5 m and 2 m above after the trial fit (§7).
 
 **Board side: decided 2026-12-26 -- the board changed for the trunks.** The old J3-J5 had
@@ -266,15 +328,18 @@ water along the space between cores if both ends are left open.
 
 ### Board side: soldered tails with strain relief
 
-J1, J3, J4, J5, J8, J10, J11, J12 and J13 are **not connectors**. They are `Connector_Wire:SolderWire` *_Relief*
+J1, J3, J4, J5, J8, J10–J13 are **not connectors**. They are `Connector_Wire:SolderWire` *_Relief*
 footprints: each conductor gets a plated hole plus a second, unplated hole to thread the wire
 back through. **That second hole is the strain relief and it is not optional** -- nothing else
 mechanically restrains these wires, and without it a pull on the cable lifts a pad off the board.
 
 Hole sizes follow the conductor: J1 uses the 1.5 mm2 footprint (2.15 mm plated holes), J3-J5
-and J10/J11 the 1.0 mm2 size (1.75 mm), J12/J13 the 2 mm2 size (2.5 mm) for the trunks' return
+and J10/J11 the 1.0 mm2 size (1.75 mm), J12/J13 the 2 mm2 size (2.5 mm) for the lamp trunks' return
 cores, and J8 the 0.5 mm2 footprint (1.15 mm) for 22 AWG. The strain-relief holes beside them are
-3.5, 3.2, 4.4 and 2.6 mm. J3-J5, J12 and J13 are the short-relief project footprints above.
+3.5, 3.2, 4.4 and 2.6 mm. J3-J5, J12 and J13 are the short-relief project footprints above;
+J10 and J11 are KiCad's stock 1 mm2 1x03 / 1x02 (16.2 mm relief loop, pads on y 100.8 as before).
+**Each tail pin is labelled on the top silkscreen** with its wire colour and function, and each
+cable's name beside its tails (2026-12-28; `scripts/wiring.py`, checked by `check_wiring.py`).
 
 **Leave a service loop inside the box.** The board can only be lifted clear if there is enough
 slack to pull it out with the glands slackened.
@@ -396,7 +461,7 @@ harness build must honour:
 | Experia peripheral connector part number | Vehicle inspection or Energica documentation |
 | Whether aux 3 is ignition-switched (its 15 A rating is owner-confirmed 2026-12-11) | Vehicle inspection (spec §9.3 item 4a) |
 | Harness fuse position and holder | Catalogue lookup, trial fit |
-| Gland sizes | Trunks 8.3 mm: an M16 (or M20) covering 8.3 mm. Pod, feed and CAN cable ODs still to measure. Gland spacing against the enclosure wall (tail positions in §2) |
+| Gland sizes | Five glands since 2026-12-28. Lamp trunks 8.3 mm (M16 or M20 covering 8.3 mm), pod trunk 6.3 mm. Feed and CAN cable ODs still to measure. Gland spacing against the enclosure wall (tail positions in §2) |
 | Trailer and drop cable core ODs and colours | Measure and record (§2): MT 090 seal size and the short relief loop's bend radius |
 | MT 090 housing, terminal, wire-seal and cavity-plug part numbers | Copy from the owner's parts (bought 2026-12-25); the terminal must cover 1.0 mm² and the seal the core OD |
 | EL359 wire functions (colours known: black, red, yellow) | Bench test: 12 V current-limited on each wire (§2) |

@@ -488,28 +488,32 @@ for (bref, cref, ypos, oe_net, ser1, pd, dz, ser2, net) in (
     xe = round(r2b[0] + 5.08, 4)
     w(r2b, (xe, yrow)); lab(net, xe, yrow)
 
-# --- pod tails J10 / J11: 1 red + yellow (spliced at the plug), 2 black, 3 blue (PWM), 4 n.c.
-# Measured 2026-12-02: BLUE is the pod's PWM input; yellow is a second +12 V input.
+# --- the pod trunk (owner, 2026-12-28): both pods on one 5-core 1.0 mm2 cable (6.3 mm OD), one core
+# per net: each pod's +12 V and PWM, and the two pods' shared return.  J10 (west of the feed J1)
+# takes the left pod and the return, J11 (east of it) the right pod.  Measured 2026-12-02: BLUE is
+# the pod's PWM input; yellow is a second +12 V input, joined to red at the pod's plug.
 TX2, ty2 = 368.3, 337.82
-for jref, side in (("J10", "L"), ("J11", "R")):
-    n = 4
+for jref, side, n, val, desc, nets in (
+        ("J10", "L", 3, "POD trunk L + return (5-core)",
+         "Soldered wire tail, pod trunk: left pod +12 V, both pods' return, left pod PWM (1.0 mm2)",
+         ("POD_L_P", "GND_IN", "POD_L_PWM")),
+        ("J11", "R", 2, "POD trunk R (5-core)",
+         "Soldered wire tail, pod trunk: right pod +12 V and PWM (1.0 mm2)",
+         ("POD_R_P", "POD_R_PWM"))):
     top = min(-py for _, py in CONN[n].values())
-    Jn = place(jref, "Connector:Conn_01x04_Pin", "POD %s tail (4-core)" % side, TX2, ty2, 0, CONN[n],
+    Jn = place(jref, "Connector:Conn_01x%02d_Pin" % n, val, TX2, ty2, 0, CONN[n],
                [("Reference", jref, TX2 - 5.08, round(ty2 + top - 6.35, 4), 0),
-                ("Value", "POD %s tail (4-core)" % side, TX2 - 5.08, round(ty2 + top - 3.81, 4), 0)],
-               desc="Soldered wire tail, pod %s: red + yellow +12 V (spliced), black return, blue PWM, pad 4 n.c." % side)
-    for i, net in enumerate(("POD_%s_P" % side, "GND_IN", "POD_%s_PWM" % side, None), 1):
+                ("Value", val, TX2 - 5.08, round(ty2 + top - 3.81, 4), 0)],
+               desc=desc)
+    for i, net in enumerate(nets, 1):
         p = Jn[str(i)]
-        if net is None:
-            nc(p)
-            continue
         e = (round(TX2 + 20.32, 4), p[1])
         w(p, e)
         if net == "GND_IN":
             xlab(net, e[0], e[1], 0)
         else:
             lab(net, e[0], e[1])
-    ty2 = round(ty2 + 25.4, 4)
+    ty2 = round(ty2 + 22.86, 4)
 
 # ================================================================ BLOCK F: test points
 # Phase B (spec goal 8): bare SMD pads, one per net.  TP1-TP26 live here; TP27-TP28 on rails,
@@ -591,7 +595,7 @@ node it would have no series resistor to limit its current.""",
 tau = (4.7 k + 5.11 k) x 10 nF = 98 us, so firmware waits >= 600 us after any DIAG_SEL or DIAG_EN change before reading.  A reading above
 ~2.8 V means fault, not current.""")
 
-note("""|AUX STAGE (2026-11-13) -- U14 POD SWITCH, U15/U16 PWM BUFFERS, J10/J11 POD TAILS
+note("""|AUX STAGE (2026-11-13) -- U14 POD SWITCH, U15/U16 PWM BUFFERS, J10/J11 POD TRUNK TAILS
 Spec: docs/superpowers/specs/2026-11-13-aux-stage-design.md.  Pods measured 2026-11-12: 3.2 A each
 worst case (12 V, full beam), drawn as pulses at the PWM rate.  Re-measured 2026-12-02: BLUE is the PWM input (2.4 k to black), 150 Hz;
 YELLOW is a second +12 V input, which Oxford's harness ties to red (2026-11-12's "yellow = PWM" was a labelling slip).""",
@@ -610,8 +614,9 @@ while its pod is powered -- never into an unpowered pod -- and idles low on R86/
 holds the buffer's output clamp current inside IOK = 20 mA even with +5V off (6 V - 0.6 V) / 330 =
 16 mA.  The pod's PWM input is 2.4 k to black (measured 2026-12-02): 550 R in series gives
 5 V x 2.4 k / 2.95 k = 4.07 V high at 1.7 mA, against Oxford's ~4.2 V.""",
-"""HARNESS: pad 1 -> pod red AND pod yellow, spliced at the plug (1.0 mm2, crimp or solder + heatshrink, no tap
-connectors: yellow likely carries the main-beam current).  Pad 2 -> black.  Pad 3 -> blue.  Pad 4 (J10.4, J11.4) not connected.""")
+"""HARNESS (pod trunk, 2026-12-28): one 5-core 1.0 mm2 cable for both pods.  J10.1 RED -> left pod red + yellow, J10.2 WHITE ->
+both pods' black (spliced at the breakout: one broken return loses both pods), J10.3 GREEN -> left blue, J11.1 YELLOW -> right
+pod red + yellow, J11.2 BROWN -> right blue.  hardware/docs/wiring-guide.md.""")
 
 note("""|HARNESS TAILS (D5) -- SOLDERED WIRE, NOT CONNECTORS
 Front trunk: J3 (1.0 mm2) FL_DRL, FL_IND, FR_DRL, FR_IND + J12 (2.0 mm2) GND.  Two cores spare.

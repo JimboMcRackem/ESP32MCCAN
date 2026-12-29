@@ -189,7 +189,7 @@ Stock moves, so re-run `check_stock.py` on the day of the order.
   about 10.5 mm. Size the enclosure to L2.
 - U5's antenna overhangs the top edge at the centre. Its keep-out (no copper on any layer, no
   parts) is in the Gerbers. Keep metal 15 mm clear of it in the enclosure.
-- The cable edge is the bottom, where the wire tails (J1, J3–J5, J8, J10–J13) sit in one row. The bottom face carries
+- The cable edge is the bottom, where the wire tails (J1, J3–J5, J8, J10–J13) sit in one row. Each tail pin carries a top-silk wiring label (wire colour + function, `scripts/wiring.py`). The bottom face carries
   no parts.
 
 ---
