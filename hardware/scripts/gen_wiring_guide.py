@@ -40,15 +40,15 @@ def guide_text():
     for code, name in wiring.COLOURS:
         o.append("| %s | %s |" % (code, name))
     o.append("")
-    o.append("Wire colours confirmed by the owner 2026-12-28 for the three trunks. The feed (J1) and CAN")
-    o.append("(J8) wire colours are **[TO CONFIRM]**, so the board prints their function only.")
+    o.append("Wire colours confirmed by the owner: the three trunks 2026-12-28, the feed (J1) 2026-12-29.")
+    o.append("The CAN (J8) wire colours are **[TO CONFIRM]**, so the board prints their function only.")
     o.append("")
     o.append("## Before you start")
     o.append("")
     o.append("- Thread each wire through its **relief hole first**, then solder it in its plated hole.")
     o.append("  Form the loop gently and do not kink it (`harness.md` section 2).")
     o.append("- Seal every cut sheath end (adhesive-lined heatshrink or a boot), at the box and at the far end.")
-    o.append("- Breakout splices are sealed crimp splices under adhesive-lined heatshrink. No tap connectors.")
+    o.append("- Splices at the split (the breakout) are sealed crimp splices under adhesive-lined heatshrink. No tap connectors.")
     o.append("")
     for cab in wiring.CABLES:
         o.append("## %s" % cab["title"])
@@ -67,6 +67,41 @@ def guide_text():
         if cab["warnings"]:
             for c, t in cab["warnings"]:
                 o.append("- ⚠ **%s:** %s" % (c, t))
+            o.append("")
+        if "legs" in cab:
+            cable, legs, leg_warns, when = cab["legs"]
+            marked = " ".join(c for c, _t in leg_warns)
+            o.append("**Legs, split to plug (one per side). Colours confirmed by the owner %s:** %s"
+                     % (when, cable))
+            o.append("")
+            o.append("The MT 090 plug is at the lamp or pod end of each leg (coordinator's choice, shown to the")
+            o.append("owner 2027-01-01). Sealed splices at the split: **%d**, one per trunk core used; the trunk"
+                     % len([r for r in cab["rows"] if r[2]]))
+            o.append("WHITE splice takes both legs' BLACK.")
+            o.append("")
+            o.append("| Leg colour | Purpose | Spliced at the split to | Joins at the plug (lamp or pod end) |")
+            o.append("|---|---|---|---|")
+            for c, purpose, trunk, load in legs:
+                o.append("| %s%s | %s | %s | %s |" % (colour(c), " ⚠" if c in marked else "", purpose,
+                                                      trunk, load))
+            o.append("")
+            for c, t in leg_warns:
+                o.append("- ⚠ **%s:** %s" % (c, t))
+            o.append("")
+        if "alt" in cab:
+            o.append("### Alternate build: no legs, split white (%s)" % cab["silk"].lower())
+            o.append("")
+            for t in wiring.ALT_TEXT:
+                o.append("- " + t)
+            o.append("")
+            o.append("| Plug | Trunk core | Lamp wire |")
+            o.append("|---|---|---|")
+            for plug, c, lamp in cab["alt"]:
+                note = {"WHT": " ⚠ (1.0 mm2 tail from the split)", "BLK": " ⚠"}.get(c, "")
+                o.append("| %s | %s%s | %s |" % (plug, colour(c), note, lamp))
+            o.append("")
+            o.append("- ⚠ **WHT:** " + wiring.ALT_TAIL)
+            o.append("- ⚠ **BLK:** " + wiring.ALT_BLACK)
             o.append("")
         o.append("**Spare cores:** %s" % cab["spares"])
         o.append("")
