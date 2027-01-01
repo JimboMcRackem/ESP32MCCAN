@@ -50,6 +50,18 @@ ALT_TAIL = ("Both return tails are WHITE: use the white core of 4-core offcuts. 
 ALT_BLACK = ("Trunk BLACK is the left running light (switched +12 V). It must never meet a lamp's BLACK "
              "at the plug.")
 
+# Pod plug (owner, 2027-01-01): 4-way, pod red and yellow in separate cavities.  The split-red
+# method is the coordinator's proposal, shown to the owner.
+POD_SPLIT = ("Just before the plug, split the leg's RED into two 1.0 mm2 wires with one sealed crimp "
+             "splice. Each wire gets its own terminal, seal and cavity: never two wires through one seal. "
+             "(Coordinator's proposal, shown to the owner 2027-01-01.)")
+POD_PLUG = ("Pod plug: **4-way, pod red and yellow in separate cavities** (owner, 2027-01-01). Leave the pod's "
+            "own plug as supplied. Cavity numbers **[TO CONFIRM]** from the housing.",
+            [("Pod RED", "Leg RED, first wire of the split"), ("Pod YELLOW (second +12 V)", "Leg RED, second wire of the split"),
+             ("Pod BLACK", "Leg BLACK"), ("Pod BLUE (PWM input)", "Leg GREEN")],
+            "Splices for the two pods: 5 at the split + 1 per leg at the plug = **7**. All four cavities are "
+            "used. Never put pod yellow on a PWM core: it is a +12 V input.")
+
 LEG_BLACK = ("LEG BLACK -> TRUNK WHITE at every breakout. Never join a leg's black to the lamp trunk's "
              "black, which is a switched +12 V running-light wire.")
 
@@ -61,29 +73,29 @@ CABLES = [
         "cable": CABLE_7CORE,
         "rows": [
             ("J3", "1", "BLK", "L DRL", "Front-left running light", "FL_DRL",
-             "Front-left EL359 red (running, assumed **[TO CONFIRM]**), FL MT 090 plug"),
+             "Front-left EL359 red (running), FL MT 090 plug"),
             ("J3", "2", "YEL", "L IND", "Front-left indicator", "FL_IND",
-             "Front-left EL359 yellow (indicator, assumed **[TO CONFIRM]**), FL MT 090 plug"),
+             "Front-left EL359 yellow (indicator), FL MT 090 plug"),
             ("J3", "3", "BRN", "R DRL", "Front-right running light", "FR_DRL",
-             "Front-right EL359 red (running, assumed **[TO CONFIRM]**), FR MT 090 plug"),
+             "Front-right EL359 red (running), FR MT 090 plug"),
             ("J3", "4", "GRN", "R IND", "Front-right indicator", "FR_IND",
-             "Front-right EL359 yellow (indicator, assumed **[TO CONFIRM]**), FR MT 090 plug"),
+             "Front-right EL359 yellow (indicator), FR MT 090 plug"),
             ("J12", "1", "WHT", "GND", "Shared return, both front lamps (2.0 mm2)", "GND",
              "Both EL359 BLACK wires, through the legs or tails spliced to the trunk WHITE at the split"),
         ],
         "legs": (CABLE_3CORE, [
             ("RED", "Running light (+12 V, switched)", "Trunk BLACK (left) or BROWN (right)",
-             "EL359 red (assumed **[TO CONFIRM]**)"),
+             "EL359 red"),
             ("BLK", "Return", "Trunk WHITE", "EL359 black"),
             ("GRN", "Indicator (+12 V, switched)", "Trunk YELLOW (left) or GREEN (right)",
-             "EL359 yellow (assumed **[TO CONFIRM]**)"),
+             "EL359 yellow"),
         ], [("BLK", LEG_BLACK)], "2026-12-29"),
         "alt": [
-            ("Front left", "BLK", "EL359 red (running light, assumed **[TO CONFIRM]**)"),
-            ("Front left", "YEL", "EL359 yellow (indicator, assumed **[TO CONFIRM]**)"),
+            ("Front left", "BLK", "EL359 red (running light)"),
+            ("Front left", "YEL", "EL359 yellow (indicator)"),
             ("Front left", "WHT", "EL359 black (return)"),
-            ("Front right", "BRN", "EL359 red (running light, assumed **[TO CONFIRM]**)"),
-            ("Front right", "GRN", "EL359 yellow (indicator, assumed **[TO CONFIRM]**)"),
+            ("Front right", "BRN", "EL359 red (running light)"),
+            ("Front right", "GRN", "EL359 yellow (indicator)"),
             ("Front right", "WHT", "EL359 black (return)"),
         ],
         "spares": "RED and BLUE are spare: cut back flush with the sheath in the box and fold "
@@ -143,27 +155,29 @@ CABLES = [
                   "105 C) and keep it off hot parts (harness.md section 2)."),
         "rows": [
             ("J10", "1", "RED", "L +12V", "Left pod +12 V (3.2 A)", "POD_L_P",
-             "Left pod RED and YELLOW, joined at the left pod's MT 090 plug"),
+             "Left pod RED and YELLOW, through the left leg's split RED (two cavities)"),
             ("J10", "2", "WHT", "GND", "Shared return, both pods (6.4 A)", "GND_IN",
              "Both pods' BLACK wires, through the legs spliced to the trunk WHITE at the split"),
             ("J10", "3", "GRN", "L PWM", "Left pod PWM", "POD_L_PWM",
              "Left pod BLUE (its PWM input)"),
             ("J11", "1", "YEL", "R +12V", "Right pod +12 V (3.2 A)", "POD_R_P",
-             "Right pod RED and YELLOW, joined at the right pod's MT 090 plug"),
+             "Right pod RED and YELLOW, through the right leg's split RED (two cavities)"),
             ("J11", "2", "BRN", "R PWM", "Right pod PWM", "POD_R_PWM",
              "Right pod BLUE (its PWM input)"),
         ],
         "legs": (CABLE_3CORE, [
             ("RED", "+12 V (3.2 A)", "Trunk RED (left) or YELLOW (right)",
-             "Pod red and yellow, joined at the plug"),
+             "Split into two wires: one to pod RED, one to pod YELLOW"),
             ("BLK", "Return (3.2 A)", "Trunk WHITE", "Pod black"),
             ("GRN", "PWM", "Trunk GREEN (left) or BROWN (right)", "Pod blue"),
-        ], [("BLK", LEG_BLACK)], "2026-12-29"),
+        ], [("RED", POD_SPLIT), ("BLK", LEG_BLACK)], "2026-12-29"),
+        "plug": POD_PLUG,
         "spares": "None: all five cores are used.",
         "warnings": [("RED", "L POD YELLOW -> TRUNK RED. The left pod's yellow is a second +12 V "
-                             "input: it joins its red on the trunk's RED, never a PWM core."),
-                     ("YEL", "R POD RED -> TRUNK YELLOW. The right pod's red and yellow both join "
-                             "the trunk's YELLOW."),
+                             "input, fed from the trunk's RED through the leg's split red, never a "
+                             "PWM core."),
+                     ("YEL", "R POD RED -> TRUNK YELLOW. The right pod's red and yellow are both fed "
+                             "from the trunk's YELLOW, through the leg's split red."),
                      ("WHT", "One broken WHITE return loses both pods: inspect its breakout "
                              "splice at every service.")],
     },

@@ -64,8 +64,8 @@ each unit's maximum, which would make that budget conservative.
 | Red | Brake | `RL_BRK` / `RR_BRK` |
 | Yellow | Indicator | `RL_IND` / `RR_IND` |
 
-The EL359's colours are not yet recorded. A buyer reports that the EL359's supplied diagram is
-wrong, so confirm its wires on the bench.
+**EL359 wire functions (confirmed by the owner, 2027-01-01):** red = running light (DRL), yellow =
+indicator, black = negative. (A buyer had reported that the EL359's supplied diagram is wrong.)
 
 - **Do not fit the two resistors supplied with the pair.** They are load resistors that correct
   a stock flasher's rate. This board switches the indicators itself, so they would only add a
@@ -894,8 +894,7 @@ These are verification items, not assumptions. Each names who or what can settle
    wired in the first harness.
 
    3d. **Bench-check each EL360 and EL359 before making the harness.** The EL360's wire functions
-   are known (§2.1); **the EL359's colours must be confirmed on the bench** (a buyer reports its
-   supplied diagram is wrong). The user confirms every function can be powered at once on both
+   are known (§2.1); the EL359's were **confirmed by the owner 2027-01-01** (§2.1). The user confirms every function can be powered at once on both
    (2026-11-08), and §5.3's amber-only rule is their choice. Still to do on both: measure each
    function's current, alone and with all functions on together. Feed A's limit (R100, 1.36 A
    minimum) assumes ≈0.87 A worst case with the EL359s, built on the 2 W listing figure, so the

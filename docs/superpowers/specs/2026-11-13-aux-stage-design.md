@@ -15,7 +15,7 @@ The bench measurements from 2026-11-12 are in redesign §2.2.1. The pod plug has
 |---|---|
 | Red | Supply. It also lights the DRL LEDs. |
 | Black | Return |
-| Yellow | **Corrected 2026-12-02:** a second +12 V input, separate from red inside the pod. Oxford's harness ties it to red; ours splices it to red at the plug (pad 1). It likely carries the main-beam current. |
+| Yellow | **Corrected 2026-12-02:** a second +12 V input, separate from red inside the pod. Oxford's harness ties it to red; ours feeds both from one core, split into two wires just before the 4-way pod plug (2027-01-01; `harness.md` §2). It likely carries the main-beam current. |
 | Blue | **Corrected 2026-12-02:** the PWM brightness input, 2.4 kΩ to black. About 150 Hz (measured 2026-11-15, then recorded as "yellow" by a labelling slip). Oxford drives it at ~4.2 V (DC average at full). |
 
 **Bench, 2026-12-02 (owner):** multimeter DC volts, black lead on black, under Oxford's harness

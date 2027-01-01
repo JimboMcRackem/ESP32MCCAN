@@ -265,8 +265,9 @@ On the bike:
    exact PWM frequency and duty; the PWM input's threshold **(all closed 2026-12-02: blue is the 2.4 kΩ PWM input, yellow is +12 V)**
    (whether 3.3 V logic is enough) and its current at 5 V.
 2. **Is day/night on CAN?** Decides which §4 path is used. The fallback covers either answer.
-3. **Bench check of both Oxford units before making the harness.** Confirm wire functions. A
-   buyer reports that the EL359's supplied diagram is wrong.
+3. ~~**Bench check of both Oxford units before making the harness.** Confirm wire functions. A
+   buyer reports that the EL359's supplied diagram is wrong.~~ **Wire functions closed: confirmed by
+   the owner, EL360 2026-11-07, EL359 2027-01-01** (redesign spec §2.1).
 4. ~~**Fuse margin.**~~ **Superseded 2026-11-12.** The measured pods draw 3.2 A each at worst,
    so both pods move to the 15 A aux 3 circuit and feed A carries no pod (earlier spec §4.1.1).
 5. **Compliance.** Whether the pods may be used as aux lights in this way, low at night alongside
