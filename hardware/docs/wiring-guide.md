@@ -22,15 +22,15 @@ strain-relief hole, with the same colour code and function as the tables below.
 | WHT | white |
 | YEL | yellow |
 
-Wire colours confirmed by the owner 2026-12-28 for the three trunks. The feed (J1) and CAN
-(J8) wire colours are **[TO CONFIRM]**, so the board prints their function only.
+Wire colours confirmed by the owner: the three trunks 2026-12-28, the feed (J1) 2026-12-29.
+The CAN (J8) wire colours are **[TO CONFIRM]**, so the board prints their function only.
 
 ## Before you start
 
 - Thread each wire through its **relief hole first**, then solder it in its plated hole.
   Form the loop gently and do not kink it (`harness.md` section 2).
 - Seal every cut sheath end (adhesive-lined heatshrink or a boot), at the box and at the far end.
-- Breakout splices are sealed crimp splices under adhesive-lined heatshrink. No tap connectors.
+- Splices at the split (the breakout) are sealed crimp splices under adhesive-lined heatshrink. No tap connectors.
 
 ## Front lamps -- front trunk (J12 + J3)
 
@@ -44,9 +44,41 @@ Board label: **FRONT LAMPS**.
 | J3 | 2 | **YEL** (yellow) | Front-left indicator | `FL_IND` | Front-left EL359 yellow (indicator, assumed **[TO CONFIRM]**), FL MT 090 plug |
 | J3 | 3 | **BRN** (brown) | Front-right running light | `FR_DRL` | Front-right EL359 red (running, assumed **[TO CONFIRM]**), FR MT 090 plug |
 | J3 | 4 | **GRN** (green) | Front-right indicator | `FR_IND` | Front-right EL359 yellow (indicator, assumed **[TO CONFIRM]**), FR MT 090 plug |
-| J12 | 1 | **WHT** (white) ⚠ | Shared return, both front lamps (2.0 mm2) | `GND` | Both EL359 BLACK wires, spliced to the trunk WHITE at the breakout |
+| J12 | 1 | **WHT** (white) ⚠ | Shared return, both front lamps (2.0 mm2) | `GND` | Both EL359 BLACK wires, through the legs or tails spliced to the trunk WHITE at the split |
 
 - ⚠ **WHT:** LAMP BLACK -> TRUNK WHITE. Each lamp's own black is its return and joins the trunk's WHITE, not the trunk's black (black is the left running light).
+
+**Legs, split to plug (one per side). Colours confirmed by the owner 2026-12-29:** 3-core, 3 x 1.0 mm2 (32/0.20), 5.6 mm maximum OD, 105 C cores, -15 to +70 C working. Cores: black, red, green.
+
+The MT 090 plug is at the lamp or pod end of each leg (coordinator's choice, shown to the
+owner 2027-01-01). Sealed splices at the split: **5**, one per trunk core used; the trunk
+WHITE splice takes both legs' BLACK.
+
+| Leg colour | Purpose | Spliced at the split to | Joins at the plug (lamp or pod end) |
+|---|---|---|---|
+| **RED** (red) | Running light (+12 V, switched) | Trunk BLACK (left) or BROWN (right) | EL359 red (assumed **[TO CONFIRM]**) |
+| **BLK** (black) ⚠ | Return | Trunk WHITE | EL359 black |
+| **GRN** (green) | Indicator (+12 V, switched) | Trunk YELLOW (left) or GREEN (right) | EL359 yellow (assumed **[TO CONFIRM]**) |
+
+- ⚠ **BLK:** LEG BLACK -> TRUNK WHITE at every breakout. Never join a leg's black to the lamp trunk's black, which is a switched +12 V running-light wire.
+
+### Alternate build: no legs, split white (front lamps)
+
+- For **short runs only, about 0.5 m or less from split to lamp**. Use this build or the legs above for a trunk, never a mix of both. The front and rear trunks may use different builds.
+- End the trunk's sheath at the split and seal its cut end. The trunk cores run **unbroken** to the two MT 090 plugs. Put each side's cores in sleeving for the whole run and support them so that no pull reaches the plug or the split.
+- The only joint is the **split white**: trunk WHITE (2.0 mm2) to two 1.0 mm2 tails, one per lamp, in a sealed crimp splice under adhesive-lined heatshrink.
+
+| Plug | Trunk core | Lamp wire |
+|---|---|---|
+| Front left | **BLK** (black) ⚠ | EL359 red (running light, assumed **[TO CONFIRM]**) |
+| Front left | **YEL** (yellow) | EL359 yellow (indicator, assumed **[TO CONFIRM]**) |
+| Front left | **WHT** (white) ⚠ (1.0 mm2 tail from the split) | EL359 black (return) |
+| Front right | **BRN** (brown) | EL359 red (running light, assumed **[TO CONFIRM]**) |
+| Front right | **GRN** (green) | EL359 yellow (indicator, assumed **[TO CONFIRM]**) |
+| Front right | **WHT** (white) ⚠ (1.0 mm2 tail from the split) | EL359 black (return) |
+
+- ⚠ **WHT:** Both return tails are WHITE: use the white core of 4-core offcuts. At the plug the white tail meets the lamp's BLACK. (Tail colour: coordinator's choice, shown to the owner 2027-01-01.)
+- ⚠ **BLK:** Trunk BLACK is the left running light (switched +12 V). It must never meet a lamp's BLACK at the plug.
 
 **Spare cores:** RED and BLUE are spare: cut back flush with the sheath in the box and fold back under the breakout's adhesive heatshrink at the far end. No pads.
 
@@ -64,9 +96,44 @@ Board label: **REAR LAMPS**.
 | J5 | 1 | **BRN** (brown) | Rear-right running light | `RR_DRL` | Rear-right EL360 grey (running), RR MT 090 plug |
 | J5 | 2 | **GRN** (green) | Rear-right indicator | `RR_IND` | Rear-right EL360 yellow (indicator), RR MT 090 plug |
 | J5 | 3 | **BLU** (blue) | Rear-right brake | `RR_BRK` | Rear-right EL360 red (brake), RR MT 090 plug |
-| J13 | 1 | **WHT** (white) ⚠ | Shared return, both rear lamps (2.0 mm2) | `GND` | Both EL360 BLACK wires, spliced to the trunk WHITE at the breakout |
+| J13 | 1 | **WHT** (white) ⚠ | Shared return, both rear lamps (2.0 mm2) | `GND` | Both EL360 BLACK wires, through the legs or tails spliced to the trunk WHITE at the split |
 
 - ⚠ **WHT:** LAMP BLACK -> TRUNK WHITE. Each lamp's own black is its return and joins the trunk's WHITE, not the trunk's black (black is the left running light).
+
+**Legs, split to plug (one per side). Colours confirmed by the owner 2027-01-01:** 4-core, 4 x 1.0 mm2. Cores: green, red, white, black. OD and temperature data **[TO CONFIRM]**.
+
+The MT 090 plug is at the lamp or pod end of each leg (coordinator's choice, shown to the
+owner 2027-01-01). Sealed splices at the split: **7**, one per trunk core used; the trunk
+WHITE splice takes both legs' BLACK.
+
+| Leg colour | Purpose | Spliced at the split to | Joins at the plug (lamp or pod end) |
+|---|---|---|---|
+| **RED** (red) | Brake (+12 V, switched) | Trunk RED (left) or BLUE (right) | EL360 red |
+| **GRN** (green) | Indicator (+12 V, switched) | Trunk YELLOW (left) or GREEN (right) | EL360 yellow |
+| **WHT** (white) ⚠ | Running light (+12 V, switched) | Trunk BLACK (left) or BROWN (right) | EL360 grey |
+| **BLK** (black) ⚠ | Return | Trunk WHITE (both sides) | EL360 black |
+
+- ⚠ **BLK / WHT:** BLACK AND WHITE SWAP AT THE SPLIT. Leg BLACK (return) joins trunk WHITE; leg WHITE (running light) joins trunk BLACK (left) or BROWN (right). Never join white to white: that shorts the running-light output to ground. Never join black to black: that puts the running light's +12 V on the lamp's return. Label every core and check it with a meter before sealing.
+
+### Alternate build: no legs, split white (rear lamps)
+
+- For **short runs only, about 0.5 m or less from split to lamp**. Use this build or the legs above for a trunk, never a mix of both. The front and rear trunks may use different builds.
+- End the trunk's sheath at the split and seal its cut end. The trunk cores run **unbroken** to the two MT 090 plugs. Put each side's cores in sleeving for the whole run and support them so that no pull reaches the plug or the split.
+- The only joint is the **split white**: trunk WHITE (2.0 mm2) to two 1.0 mm2 tails, one per lamp, in a sealed crimp splice under adhesive-lined heatshrink.
+
+| Plug | Trunk core | Lamp wire |
+|---|---|---|
+| Rear left | **BLK** (black) ⚠ | EL360 grey (running light) |
+| Rear left | **YEL** (yellow) | EL360 yellow (indicator) |
+| Rear left | **RED** (red) | EL360 red (brake) |
+| Rear left | **WHT** (white) ⚠ (1.0 mm2 tail from the split) | EL360 black (return) |
+| Rear right | **BRN** (brown) | EL360 grey (running light) |
+| Rear right | **GRN** (green) | EL360 yellow (indicator) |
+| Rear right | **BLU** (blue) | EL360 red (brake) |
+| Rear right | **WHT** (white) ⚠ (1.0 mm2 tail from the split) | EL360 black (return) |
+
+- ⚠ **WHT:** Both return tails are WHITE: use the white core of 4-core offcuts. At the plug the white tail meets the lamp's BLACK. (Tail colour: coordinator's choice, shown to the owner 2027-01-01.)
+- ⚠ **BLK:** Trunk BLACK is the left running light (switched +12 V). It must never meet a lamp's BLACK at the plug.
 
 **Spare cores:** None: all seven cores are used.
 
@@ -74,12 +141,12 @@ Board label: **REAR LAMPS**.
 
 Board label: **PODS**.
 
-**Cable:** 5-core cable: 5 x 1.0 mm2 (16.5 A per core), 6.3 mm OD. Cores: red, yellow, white, green, brown. The tails sit either side of the feed (J1): J10 west of it, J11 east, so the cores fan round the feed cable inside the box.
+**Cable:** 5-core cable: 5 x 1.0 mm2 (16.5 A per core), 6.3 mm OD. Cores: red, yellow, white, green, brown. The tails sit either side of the feed (J1): J10 west of it, J11 east, so the cores fan round the feed cable inside the box. The cable is rated -15 to +70 C working: keep the run in air below 60 C, strip the sheath just inside the gland (the cores are 105 C) and keep it off hot parts (harness.md section 2).
 
 | J ref | Pin | Wire colour | Purpose | Net | Joins at the far end |
 |---|---|---|---|---|---|
 | J10 | 1 | **RED** (red) ⚠ | Left pod +12 V (3.2 A) | `POD_L_P` | Left pod RED and YELLOW, joined at the left pod's MT 090 plug |
-| J10 | 2 | **WHT** (white) ⚠ | Shared return, both pods (6.4 A) | `GND_IN` | Both pods' BLACK wires, spliced to the trunk WHITE at the breakout |
+| J10 | 2 | **WHT** (white) ⚠ | Shared return, both pods (6.4 A) | `GND_IN` | Both pods' BLACK wires, through the legs spliced to the trunk WHITE at the split |
 | J10 | 3 | **GRN** (green) | Left pod PWM | `POD_L_PWM` | Left pod BLUE (its PWM input) |
 | J11 | 1 | **YEL** (yellow) ⚠ | Right pod +12 V (3.2 A) | `POD_R_P` | Right pod RED and YELLOW, joined at the right pod's MT 090 plug |
 | J11 | 2 | **BRN** (brown) | Right pod PWM | `POD_R_PWM` | Right pod BLUE (its PWM input) |
@@ -88,18 +155,34 @@ Board label: **PODS**.
 - ⚠ **YEL:** R POD RED -> TRUNK YELLOW. The right pod's red and yellow both join the trunk's YELLOW.
 - ⚠ **WHT:** One broken WHITE return loses both pods: inspect its breakout splice at every service.
 
+**Legs, split to plug (one per side). Colours confirmed by the owner 2026-12-29:** 3-core, 3 x 1.0 mm2 (32/0.20), 5.6 mm maximum OD, 105 C cores, -15 to +70 C working. Cores: black, red, green.
+
+The MT 090 plug is at the lamp or pod end of each leg (coordinator's choice, shown to the
+owner 2027-01-01). Sealed splices at the split: **5**, one per trunk core used; the trunk
+WHITE splice takes both legs' BLACK.
+
+| Leg colour | Purpose | Spliced at the split to | Joins at the plug (lamp or pod end) |
+|---|---|---|---|
+| **RED** (red) | +12 V (3.2 A) | Trunk RED (left) or YELLOW (right) | Pod red and yellow, joined at the plug |
+| **BLK** (black) ⚠ | Return (3.2 A) | Trunk WHITE | Pod black |
+| **GRN** (green) | PWM | Trunk GREEN (left) or BROWN (right) | Pod blue |
+
+- ⚠ **BLK:** LEG BLACK -> TRUNK WHITE at every breakout. Never join a leg's black to the lamp trunk's black, which is a switched +12 V running-light wire.
+
 **Spare cores:** None: all five cores are used.
 
 ## Feed (J1)
 
 Board label: **FEED**.
 
-**Cable:** 2-core 1.5 mm2 **[TO CONFIRM]**, from the bike's aux 3 (15 A) through a 10 A slow-blow harness fuse at the supply end. Wire colours **[TO CONFIRM]**.
+**Cable:** 2-core 1.5 mm2 **[TO CONFIRM]**, from the bike's aux 3 (15 A) through a 10 A slow-blow harness fuse at the supply end. Cores: red, black.
 
 | J ref | Pin | Wire colour | Purpose | Net | Joins at the far end |
 |---|---|---|---|---|---|
-| J1 | 1 | **[TO CONFIRM]** | Supply +12 V (7.5 A worst case) | `FEED_P` | Aux 3 positive, through the 10 A slow-blow fuse |
-| J1 | 2 | **[TO CONFIRM]** | Supply return | `GND_IN` | Aux 3's own negative (-) pin at the same Experia aux outlet as the +12 V; the pin is **[TO CONFIRM]** with the connector (harness.md section 7) |
+| J1 | 1 | **RED** (red) | Supply +12 V (7.5 A worst case) | `FEED_P` | Aux 3 positive, through the 10 A slow-blow fuse |
+| J1 | 2 | **BLK** (black) ⚠ | Supply return | `GND_IN` | Aux 3's own negative (-) pin at the same Experia aux outlet as the +12 V; the pin is **[TO CONFIRM]** with the connector (harness.md section 7) |
+
+- ⚠ **BLK:** FEED BLACK IS GROUND. On the lamp trunks black is a switched +12 V lamp wire (left running light) and WHITE is the return: do not join feed black to a trunk black.
 
 **Spare cores:** None.
 
