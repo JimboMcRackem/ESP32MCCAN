@@ -121,24 +121,20 @@ buy nothing. A spare is there if a lamp core is ever damaged, by re-terminating 
 | Yellow | Indicator | `RL_IND` / `RR_IND` |
 
 The front modules are Oxford EL359s, with three wires: **black, red and yellow** (owner,
-2026-12-25). The function of each is not stated. By analogy with the EL360 it is taken as:
+2026-12-25). Functions **confirmed by the owner, 2027-01-01**:
 
-| EL359 wire | Function (assumed) | Board pin |
+| EL359 wire | Function | Board pin |
 |---|---|---|
 | Black | Negative | the front trunk's 2.0 mm² return (J12), spliced at the breakout |
 | Red | Running light | `FL_DRL` / `FR_DRL` |
 | Yellow | Indicator | `FL_IND` / `FR_IND` |
-
-**[TO CONFIRM] on the bench** before the harness is crimped: put 12 V from a current-limited supply
-(about 0.3 A limit) on red, then on yellow, with black to the supply's negative. Note which wire
-gives the steady running light and which the amber indicator.
 
 The EL360 budget is 0.167 A per channel and 333 mA on the rear return (spec §2.1). The trunk
 cores carry that with a great deal of margin.
 
 **Gland sizes are [TO CONFIRM]** against the cables bought: the trunks are 8.3 mm (M16 or M20);
 the pod, feed and CAN cable ODs are still to be measured. Order for each run: **one cable gland** of the right clamp range, **sheathed
-multi-core cable**, both mating housings, terminals in the correct wire-gauge range, wire seals,
+multi-core cable**, the trunk-side mating housings (the lamps and pods already have theirs), terminals in the correct wire-gauge range, wire seals,
 and **cavity plugs for any unused cavity** -- an unplugged cavity is an IP67 leak.
 
 ### Lamp and pod connectors: Sumitomo MT 090 sealed, 1.0 mm² cable (owner, 2026-12-25)
@@ -165,7 +161,7 @@ Sumitomo Sealed motorcycle connector."
 |---|---|---|---|
 | Aux pod L / R (J10, J11) | 4 wires: red + yellow (+12 V), black (return), blue (PWM) | **Pod trunk**, then a **3-core** drop per pod | Trunk and drops meet at the pod breakout (below) |
 | Rear EL360 L / R | 4: black (negative), grey (running), red (brake), yellow (indicator) | **Rear trunk**, then a **4-core** drop per lamp | Trunk and drops meet at the rear breakout (below) |
-| Front EL359 L / R | 3: black (negative), red (running, assumed), yellow (indicator, assumed) | **Front trunk**, then a **3-core** drop per lamp | Colours confirmed by the owner 2026-12-25; the function mapping is **[TO CONFIRM]** on the bench (§2) |
+| Front EL359 L / R | 3: black (negative), red (running), yellow (indicator) | **Front trunk**, then a **3-core** drop per lamp | Colours confirmed by the owner 2026-12-25, functions 2027-01-01 |
 
 **Lamp trunks, splits and MT 090 joints (2026-12-26; plug position 2027-01-01).** Each trunk runs
 from its gland to a split near its pair of lamps. There its cores are spliced to one 1.0 mm² leg per
@@ -173,14 +169,16 @@ lamp (3-core front, 4-core rear). **The MT 090 plug is at the lamp end of the le
 half is on the lamp's own wires, so a lamp comes off without disturbing the split. The pods are the
 same (plug position: coordinator's choice, shown to the owner 2027-01-01).
 The trunk's 2.0 mm² return is spliced to two 1.0 mm² wires at the split, so **every terminal on the
-trunk side of a plug is the 1.0 mm² size**. The mating half crimps onto the lamp's or pod's own
-wires: their gauge and insulation OD are **[TO CONFIRM]**, and may need a smaller terminal and seal.
+trunk side of a plug is the 1.0 mm² size**. **The lamps and pods are
+already in MT 090 housings** (owner, 2027-01-01; wires about 1.5 mm OD on the lamps, 2 mm on the
+pods), so nothing is crimped on their side. Make up only the trunk-side half, and match it to the
+fitted half **by cavity position**.
 
 | Sealed crimp splices at the split | With leg cables | 7-core only, split white |
 |---|---|---|
 | Front lamps | 5 (4 straight, 1 white to two blacks) | 1 (white to two white tails) |
 | Rear lamps | 7 (6 straight, 1 white to two blacks) | 1 (white to two white tails) |
-| Pods | 5 (4 straight, 1 white to two blacks) | not used for the pods |
+| Pods | 5 (4 straight, 1 white to two blacks), plus 1 per leg at the plug for the split red: **7 in all** | not used for the pods |
 
 Use one build per trunk. The front and rear may differ, since they are separate trunks. With leg
 cables, the cores join like this (leg colours are below and in the wiring guide):
@@ -188,8 +186,8 @@ cables, the cores join like this (leg colours are below and in the wiring guide)
 | Trunk core (colour) | Board tail | Split (leg build) | MT 090 plug, at the lamp | Lamp wire |
 |---|---|---|---|---|
 | **Front trunk** | | | | |
-| 1.0 mm² **black** | J3.1 `FL_DRL` | 1 splice to the leg | FL | red (running, assumed) |
-| 1.0 mm² **yellow** | J3.2 `FL_IND` | 1 splice to the leg | FL | yellow (indicator, assumed) |
+| 1.0 mm² **black** | J3.1 `FL_DRL` | 1 splice to the leg | FL | red (running) |
+| 1.0 mm² **yellow** | J3.2 `FL_IND` | 1 splice to the leg | FL | yellow (indicator) |
 | 1.0 mm² **brown** | J3.3 `FR_DRL` | 1 splice to the leg | FR | red |
 | 1.0 mm² **green** | J3.4 `FR_IND` | 1 splice to the leg | FR | yellow |
 | 2.0 mm² **white** | J12.1 `GND` | 1 splice, to both legs' black | FL and FR | **black** |
@@ -208,8 +206,7 @@ with blue as the right brake). Warnings:
 - **WHITE is the return on every trunk, not a feed.** It is the 2.0 mm² core here.
 - **LAMP BLACK -> TRUNK WHITE.** Each lamp's own black is its return and joins the trunk's white,
   **not** the trunk's black, which is the left running light.
-- The EL360's red is brake. The EL359's red is **assumed** to be the running light, still
-  **[TO CONFIRM]** on the bench (§2).
+- The EL360's red is brake. The EL359's red is the running light (owner, 2027-01-01).
 
 **Pod trunk, breakout and MT 090 joints (owner, 2026-12-28).** Both pods share one 5-core
 1.0 mm² cable (6.3 mm OD), from its gland to a breakout near the pods. There it splits into two
@@ -218,34 +215,43 @@ instead of two.
 
 | Trunk core (colour) | Board tail | Breakout (sealed crimp splices, adhesive-lined heatshrink) | Pod drop core | Pod wire |
 |---|---|---|---|---|
-| 1.0 mm² **red** | J10.1 `POD_L_P` | 1 splice | L core 1 (red) | red + yellow, spliced at the plug |
+| 1.0 mm² **red** | J10.1 `POD_L_P` | 1 splice | L core 1 (red) | red and yellow, through the leg's split red |
 | 1.0 mm² **white** | J10.2 `GND_IN` | 1 splice, to both legs' core 2 | L and R core 2 (black) | **black** |
 | 1.0 mm² **green** | J10.3 `POD_L_PWM` | 1 splice | L core 3 (green) | blue |
-| 1.0 mm² **yellow** | J11.1 `POD_R_P` | 1 splice | R core 1 (red) | red + yellow, spliced at the plug |
+| 1.0 mm² **yellow** | J11.1 `POD_R_P` | 1 splice | R core 1 (red) | red and yellow, through the leg's split red |
 | 1.0 mm² **brown** | J11.2 `POD_R_PWM` | 1 splice | R core 3 (green) | blue |
 
 Core colours **confirmed by the owner, 2026-12-28**. White is the return here too, as on the lamp
 trunks; trunk yellow is a +12 V feed, so a yellow-to-yellow slip cannot put 12 V on a PWM core.
-- **L POD YELLOW -> TRUNK RED.** The left pod's yellow is its second +12 V input and joins its red
-  on the trunk's **red**, never a PWM core. The right pod's red and yellow join the trunk's
-  **yellow**.
+- **L POD YELLOW -> TRUNK RED.** The left pod's yellow is its second +12 V input. Both it and the
+  pod's red are fed from the trunk's **red**, never a PWM core. The right pod's red and yellow are
+  both fed from the trunk's **yellow**.
 - **One broken return loses both pods.** The white core is the only return for both. If it, its
   splice or its solder joint opens, both pods go dark together (their return current then has
   only the PWM inputs' 2.4 kΩ, a few mA that the PWM clamp takes). Before the trunk, each pod had
   its own return. Inspect the breakout splice at each service (§6).
 
-**MT 090 pin table per pod drop** (housing cavity numbers TBD, from the housing's own marking):
+**Pod plug: 4-way, pod red and yellow in separate cavities (owner, 2027-01-01).** The pod's own plug
+is left as supplied; cavity numbers are **[TO CONFIRM]** from the housing.
 
-| Drop core | Net | Pod wire(s) |
+| Pod wire facing the cavity | Our side | Net |
 |---|---|---|
-| 1 | `POD_x_P` | red + yellow, spliced at the plug |
-| 2 | `GND_IN` | black |
-| 3 | `POD_x_PWM` | blue (PWM input, 2.4 kΩ to black inside the pod) |
+| red | leg red, first wire of the split | `POD_x_P` |
+| yellow (second +12 V) | leg red, second wire of the split | `POD_x_P` |
+| black | leg black | `GND_IN` |
+| blue (PWM input, 2.4 kΩ to black inside the pod) | leg green | `POD_x_PWM` |
+
+- **Splitting the red** (coordinator's proposal, shown to the owner 2027-01-01): just before the
+  plug, one sealed crimp splice takes the leg's red to two 1.0 mm² wires. Each has its own terminal
+  and seal: never two wires through one seal. All four cavities are used.
+- **Contact current:** red and yellow are separate inside the pod (2026-12-02), so each contact
+  carries its own share of the pod's 3.2 A, not measured separately. 3.2 A is the upper bound on
+  either, and if one contact fails, that part of the pod goes dark rather than loading the other.
+- **PWM:** pod yellow is a +12 V input and never goes to a PWM core.
 
 **3-core leg colours, confirmed by the owner 2026-12-29.** Pod legs: red = +12 V (pod red +
 yellow), black = return, green = PWM (pod blue). EL359 legs: red = running light, black = return,
-green = indicator (EL359 yellow); the EL359's own wire functions are still **[TO CONFIRM]** on the
-bench. **LEG BLACK -> TRUNK WHITE at every breakout**, never the lamp
+green = indicator (EL359 yellow). **LEG BLACK -> TRUNK WHITE at every breakout**, never the lamp
 trunk's black. Full tables in [`wiring-guide.md`](wiring-guide.md).
 
 **Rear 4-core leg colours, confirmed by the owner 2027-01-01.** Red = brake (EL360 red), green =
@@ -372,19 +378,20 @@ glands, as before.
   slack (below).
 
 **MT 090 terminal and seal sizing** (fill from the owner's parts):
-- **Terminal:** on the leg or trunk side, the MT 090 sealed terminal whose crimp range covers
-  **1.0 mm²** (the trunks' 2.0 mm² returns are spliced to 1.0 mm² before the plug). On the lamp or
-  pod side, the size that fits that unit's own wires; on the pods, red and yellow share one contact. The part numbers are TBD.
+- **Only the trunk-side half is made up.** The lamps' and pods' halves come fitted.
+- **Terminal:** the MT 090 sealed terminal whose crimp range covers
+  **1.0 mm²** (the trunks' 2.0 mm² returns are spliced to 1.0 mm² before the plug). The part numbers are TBD.
   Crimp with the matching die.
 - **Wire seal:** chosen by the **insulation OD of a single core**, not the cable jacket. The MT 090
-  seals each wire in its cavity. Measure the core OD of both cables, the trailer trunk's and the
-  lamp drops' (thin-wall 1.0 mm² is about 1.9–2.0 mm, standard-wall about 2.4–2.7 mm); if they
-  differ, each side of the joint takes its own seal. Seal part numbers are TBD.
+  seals each wire in its cavity. Measure the core OD of the cable that reaches the plug: the 3-core or
+  4-core leg, or in the 7-core-only build the trunk core and the white tail (thin-wall 1.0 mm² is
+  about 1.9–2.0 mm, standard-wall about 2.4–2.7 mm). Seal part numbers are TBD.
 - **The cable jacket is not sealed by the connector.** Where the jacket is stripped back to the MT
   090, seal its cut end with adhesive-lined heatshrink or a boot (see "The cable must be sheathed"
   below), or water wicks between the cores.
 - **Current rating** of the MT 090 terminal: confirm from Sumitomo's catalogue that it is at least
-  3.2 A continuous **[TO CONFIRM]**.
+  3.2 A continuous **[TO CONFIRM]**. A retailer's listing (Eastern Beaver, 3-pin MT 090) gives 15 A per
+  contact, well above it, but no Sumitomo figure was found.
 
 ### The cable must be sheathed, and this is not a detail
 
@@ -533,9 +540,7 @@ harness build must honour:
 | Harness fuse part, position and holder | Must open within 10 minutes at 13.5 A (§2, pod cable protection); catalogue lookup, trial fit |
 | Gland sizes | Five glands since 2026-12-28. Lamp trunks 8.3 mm (M16 or M20 covering 8.3 mm), pod trunk 6.3 mm. Feed and CAN cable ODs still to measure. Gland spacing against the enclosure wall (tail positions in §2) |
 | Trailer and drop cable core ODs and colours | Measure and record (§2): MT 090 seal size and the short relief loop's bend radius |
-| Gauge and insulation OD of the lamps' and pods' own wires | Measure (§2): MT 090 terminal and seal for the mating half |
-| MT 090 housing, terminal, wire-seal and cavity-plug part numbers | Copy from the owner's parts (bought 2026-12-25); the terminal must cover 1.0 mm² and the seal the core OD |
-| EL359 wire functions (colours known: black, red, yellow) | Bench test: 12 V current-limited on each wire (§2) |
+| MT 090 trunk-side housing, terminal, wire-seal and cavity-plug part numbers, and the cavity position of each wire | Copy from the owner's parts (bought 2026-12-25) and the lamps' and pods' fitted halves; the terminal must cover 1.0 mm² and the seal the core OD |
 | Whether keyed module-joint variants exist | Catalogue lookup -- would supersede colour coding |
 | CAN tap point and CAN wire colours | The owner is still looking (2026-12-29); vehicle inspection (§5) |
 | 4-core leg cable OD and temperature data | Cable listing or measurement (§2): MT 090 seal size |

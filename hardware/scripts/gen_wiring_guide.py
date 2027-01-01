@@ -41,6 +41,7 @@ def guide_text():
         o.append("| %s | %s |" % (code, name))
     o.append("")
     o.append("Wire colours confirmed by the owner: the three trunks 2026-12-28, the feed (J1) 2026-12-29.")
+    o.append("The lamps' wire functions are the owner's: EL360 2026-11-07, EL359 2027-01-01.")
     o.append("The CAN (J8) wire colours are **[TO CONFIRM]**, so the board prints their function only.")
     o.append("")
     o.append("## Before you start")
@@ -50,6 +51,8 @@ def guide_text():
     o.append("- Seal every cut sheath end (adhesive-lined heatshrink or a boot), at the box and at the far end.")
     o.append("- Splices at the split (the breakout) are sealed crimp splices under adhesive-lined heatshrink. No tap connectors.")
     o.append("")
+    o.insert(len(o) - 1, "- The lamps and pods come with their half of each MT 090 joint already fitted: do not re-crimp it.")
+    o.insert(len(o) - 1, "  Make up only the trunk-side half, and match it to the lamp's or pod's half **by cavity position**.")
     for cab in wiring.CABLES:
         o.append("## %s" % cab["title"])
         o.append("")
@@ -87,6 +90,17 @@ def guide_text():
             o.append("")
             for c, t in leg_warns:
                 o.append("- ⚠ **%s:** %s" % (c, t))
+            o.append("")
+        if "plug" in cab:
+            intro, cavities, after = cab["plug"]
+            o.append(intro)
+            o.append("")
+            o.append("| Pod wire facing the cavity | Our side |")
+            o.append("|---|---|")
+            for pod, ours in cavities:
+                o.append("| %s | %s |" % (pod, ours))
+            o.append("")
+            o.append(after)
             o.append("")
         if "alt" in cab:
             o.append("### Alternate build: no legs, split white (%s)" % cab["silk"].lower())

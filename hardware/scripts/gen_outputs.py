@@ -491,7 +491,7 @@ for (bref, cref, ypos, oe_net, ser1, pd, dz, ser2, net) in (
 # --- the pod trunk (owner, 2026-12-28): both pods on one 5-core 1.0 mm2 cable (6.3 mm OD), one core
 # per net: each pod's +12 V and PWM, and the two pods' shared return.  J10 (west of the feed J1)
 # takes the left pod and the return, J11 (east of it) the right pod.  Measured 2026-12-02: BLUE is
-# the pod's PWM input; yellow is a second +12 V input, joined to red at the pod's plug.
+# the pod's PWM input; yellow is a second +12 V input, fed by the leg's split red.
 TX2, ty2 = 368.3, 337.82
 for jref, side, n, val, desc, nets in (
         ("J10", "L", 3, "POD trunk L + return (5-core)",
